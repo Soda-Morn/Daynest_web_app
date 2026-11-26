@@ -1,0 +1,46 @@
+{
+  "tasks": {
+    "addTo": "Add to {name}",
+    "addTask": "Add a task",
+    "noList": "No list",
+    "empty": {
+      "title": "No tasks here",
+      "text": "Add a task above, or change the filters."
+    }
+  },
+  "upcoming": {
+    "summary": {
+      "one": "{count} open task in the next {days} days",
+      "other": "{count} open tasks in the next {days} days"
+    },
+    "overdue": "Overdue",
+    "lookFurther": "Look further ahead",
+    "empty": {
+      "title": "All clear ahead",
+      "text": "Tasks with upcoming dates will show up here."
+    }
+  },
+  "completed": {
+    "summaryLabel": "Productivity summary",
+    "thisMonth": "This month",
+    "dayStreak": "Day streak",
+    "allTime": "All time",
+    "empty": {
+      "title": "Nothing completed yet",
+      "text": "Finished tasks collect here so you can look back on your progress."
+    }
+  },
+  "search": {
+    "placeholder": "Search tasks, notes, lists…",
+    "label": "Search tasks",
+    "results": { "one": "{count} result", "other": "{count} results" },
+    "noMatches": {
+      "title": "No matches",
+      "text": "Try a different word or remove a filter."
+    },
+    "intro": {
+      "title": "Search your tasks",
+      "text": "Titles, notes, subtasks, calendars and lists are all searchable."
+    }
+  }
+}

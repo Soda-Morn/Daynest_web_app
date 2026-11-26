@@ -5,6 +5,7 @@ import Dropdown from '@/components/ui/Dropdown.vue'
 import MiniCalendar from '@/components/ui/MiniCalendar.vue'
 import { addDays, formatDate, weekday } from '@/utils/date'
 import { useUiStore } from '@/stores/ui'
+import { t as tr } from '@/i18n'
 
 /** Quick reschedule menu: common choices + a month picker. */
 defineProps({
@@ -21,10 +22,10 @@ const options = computed(() => {
   const sat = addDays(t, (6 - wd + 7) % 7 || 7)
   const nextMon = addDays(t, (1 - wd + 7) % 7 || 7)
   return [
-    { label: 'Today', date: t, icon: Sun },
-    { label: 'Tomorrow', date: addDays(t, 1), icon: Sunrise },
-    { label: 'This weekend', date: wd === 6 || wd === 0 ? t : sat, icon: Sofa },
-    { label: 'Next week', date: nextMon, icon: CalendarDays },
+    { id: 'today', label: tr('common.date.today'), date: t, icon: Sun },
+    { id: 'tomorrow', label: tr('common.date.tomorrow'), date: addDays(t, 1), icon: Sunrise },
+    { id: 'weekend', label: tr('tasks.dateMenu.thisWeekend'), date: wd === 6 || wd === 0 ? t : sat, icon: Sofa },
+    { id: 'nextWeek', label: tr('common.date.nextWeek'), date: nextMon, icon: CalendarDays },
   ]
 })
 
@@ -35,19 +36,19 @@ function choose(d, close) {
 </script>
 
 <template>
-  <Dropdown :placement="placement" :width="268" label="Choose date">
+  <Dropdown :placement="placement" :width="268" :label="tr('tasks.dateMenu.chooseDate')">
     <template #trigger="{ toggle, open }">
       <slot :toggle="toggle" :open="open" />
     </template>
     <template #default="{ close }">
-      <button v-for="o in options" :key="o.label" type="button" role="menuitem" class="menu-item" @click="choose(o.date, close)">
+      <button v-for="o in options" :key="o.id" type="button" role="menuitem" class="menu-item" @click="choose(o.date, close)">
         <component :is="o.icon" />
         {{ o.label }}
         <span class="hint">{{ formatDate(o.date, { weekday: 'short' }) }}</span>
       </button>
       <button v-if="allowClear && modelValue" type="button" role="menuitem" class="menu-item" @click="choose(null, close)">
         <CalendarX2 />
-        No date
+        {{ tr('common.date.noDate') }}
       </button>
       <div class="menu-sep" />
       <div class="pad">

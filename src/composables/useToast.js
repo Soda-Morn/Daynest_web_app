@@ -1,4 +1,5 @@
 import { shallowRef } from 'vue'
+import { t } from '@/i18n'
 
 const toasts = shallowRef([])
 const timers = new Map()
@@ -36,6 +37,6 @@ export function useToast() {
     dismiss,
     error: (message) => show(message, { tone: 'error', timeout: 5000 }),
     /** Shows a message with an "Undo" button. */
-    undoable: (message, undo) => show(message, { action: { label: 'Undo', run: undo } }),
+    undoable: (message, undo) => show(message, { action: { label: t('common.actions.undo'), run: undo } }),
   }
 }

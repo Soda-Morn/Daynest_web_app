@@ -1,0 +1,64 @@
+{
+  "views": {
+    "month": "ខែ",
+    "week": "សប្ដាហ៍",
+    "day": "ថ្ងៃ",
+    "agenda": "កាលវិភាគ"
+  },
+  "title": {
+    "weekSameMonth": "{start} – {end} {month} {year}",
+    "weekSameYear": "{start} – {end} {year}",
+    "range": "{start} – {end}",
+    "shortWeekSameMonth": "{start}–{end} {month}"
+  },
+  "filter": {
+    "label": "បង្ហាញកិច្ចការតាមគោលដៅ",
+    "allTasks": "កិច្ចការទាំងអស់",
+    "goalOption": "គោលដៅ៖ {title}",
+    "clear": "បង្ហាញកិច្ចការទាំងអស់"
+  },
+  "more": "+{count} ទៀត",
+  "month": {
+    "showTasksFor": "បង្ហាញកិច្ចការសម្រាប់ {date}"
+  },
+  "timeGrid": {
+    "openDay": "បើក {date}"
+  },
+  "event": {
+    "habit": "ទម្លាប់៖ {title}",
+    "at": "{label} ម៉ោង {time}",
+    "withTime": "{label}, {time}",
+    "completed": "{label}, បានបញ្ចប់",
+    "goalTask": "កិច្ចការនៃគោលដៅ"
+  },
+  "agenda": {
+    "emptyTitle": "មិនទាន់មានអ្វីក្នុងកាលវិភាគទេ",
+    "emptyText": "កិច្ចការដែលមានកាលបរិច្ឆេទក្នុងប៉ុន្មានសប្ដាហ៍ខាងមុខ នឹងបង្ហាញនៅទីនេះ។",
+    "dayWithDate": "{day} · {date}",
+    "showMoreUntil": "បង្ហាញបន្ថែម · រហូតដល់ {date}"
+  },
+  "dayModal": {
+    "dayView": "មើលតាមថ្ងៃ",
+    "openInDayView": "បើកថ្ងៃនេះក្នុងទិដ្ឋភាពថ្ងៃ",
+    "nothingPlanned": "មិនមានគម្រោងអ្វីទេ",
+    "done": "ធ្វើរួច {count}",
+    "left": "នៅសល់ {count}",
+    "empty": "មិនទាន់មានកិច្ចការសម្រាប់ថ្ងៃនេះនៅឡើយទេ។",
+    "addPlaceholder": "បន្ថែមកិច្ចការសម្រាប់ថ្ងៃនេះ",
+    "moreOptions": "ជម្រើសច្រើនទៀត",
+    "moreOptionsTitle": "បន្ថែមជាមួយម៉ោង ប្រតិទិន ការធ្វើម្តងទៀត…"
+  },
+  "weekStrip": {
+    "heading": "{month} {year}",
+    "previousWeek": "សប្ដាហ៍មុន",
+    "nextWeek": "សប្ដាហ៍ក្រោយ",
+    "days": "ថ្ងៃក្នុងសប្ដាហ៍",
+    "isToday": "{date}, ថ្ងៃនេះ"
+  },
+  "habitToast": {
+    "notYet": "អ្នកអាចធីក “{name}” បាននៅ {date}។",
+    "done": "បានធីក “{name}” សម្រាប់{when}",
+    "unchecked": "បានដកការធីក “{name}” សម្រាប់{when}",
+    "today": "ថ្ងៃនេះ"
+  }
+}

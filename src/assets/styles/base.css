@@ -36,6 +36,23 @@ body {
 h1, h2, h3, h4, p { margin: 0; }
 h1, h2, h3 { letter-spacing: -0.015em; line-height: var(--leading-tight); }
 
+/* ---------- Khmer typography ----------
+   Khmer stacks vowels and subscript consonants above and below the line,
+   so it needs more line height; letter-spacing breaks how its letters join
+   (and the small uppercase labels make no sense for Khmer); and the tiniest
+   sizes are hard to read, so only those grow a little. */
+html:lang(km) {
+  --leading: 1.75;
+  --leading-tight: 1.5;
+  --text-xs: 0.8125rem;  /* 13 (was 12) */
+  --text-sm: 0.84375rem; /* 13.5 (was 13) */
+}
+html:lang(km) body *,
+[lang='km'] {
+  letter-spacing: normal !important;
+}
+html:lang(km) :where(h1, h2, h3, h4) { line-height: var(--leading-tight); }
+
 button, input, select, textarea {
   font: inherit;
   color: inherit;

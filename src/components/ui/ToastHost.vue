@@ -1,6 +1,7 @@
 <script setup>
 import { X } from 'lucide-vue-next'
 import { useToast } from '@/composables/useToast'
+import { t as tr } from '@/i18n'
 
 const { toasts, dismiss } = useToast()
 
@@ -16,7 +17,7 @@ function runAction(t) {
       <div v-for="t in toasts" :key="t.id" class="toast" :class="t.tone">
         <span class="msg">{{ t.message }}</span>
         <button v-if="t.action" type="button" class="action" @click="runAction(t)">{{ t.action.label }}</button>
-        <button type="button" class="close" aria-label="Dismiss" @click="dismiss(t.id)"><X /></button>
+        <button type="button" class="close" :aria-label="tr('ui.toast.dismiss')" @click="dismiss(t.id)"><X /></button>
       </div>
     </TransitionGroup>
   </div>
@@ -56,6 +57,8 @@ function runAction(t) {
 }
 .toast.error { background: var(--danger); color: var(--plum); }
 .msg { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Khmer messages run longer: let them wrap instead of being cut off. */
+html:lang(km) .msg { white-space: normal; padding: 4px 0; }
 .action {
   height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-sm);
   background: transparent; color: var(--toast-action); font-weight: var(--weight-semibold);

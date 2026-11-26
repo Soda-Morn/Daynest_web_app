@@ -1,4 +1,5 @@
 import { shallowRef } from 'vue'
+import { t } from '@/i18n'
 
 /**
  * Promise-based confirm and "which occurrences?" dialogs, so business code
@@ -18,7 +19,7 @@ export function confirmDialog(opts) {
       kind: 'confirm',
       title: opts.title,
       message: opts.message,
-      confirmLabel: opts.confirmLabel ?? 'Confirm',
+      confirmLabel: opts.confirmLabel ?? t('common.actions.confirm'),
       danger: opts.danger ?? false,
       resolve: (ok) => {
         close()

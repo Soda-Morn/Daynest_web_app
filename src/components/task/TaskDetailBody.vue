@@ -38,6 +38,8 @@ import { useToast } from '@/composables/useToast'
 import { addDays, diffDays, formatDate, formatTime, relativeDayLabel } from '@/utils/date'
 import { describeRecurrence } from '@/utils/recurrence'
 import { isOverdue } from '@/utils/task'
+import { intlLocale, t as tr } from '@/i18n'
+import { priorityLabel, reminderLabel as reminderText, statusLabel } from '@/i18n/labels'
 
 /**
  * Task details content. Every field
@@ -126,7 +128,7 @@ function saveTitle() {
   if (!inst.value) return
   if (!t) {
     title.value = inst.value.title
-    toast.show('A task needs a title')
+    toast.show(tr('tasks.detail.needsTitle'))
     return
   }
   if (t !== inst.value.title) apply({ title: t })
@@ -149,7 +151,7 @@ function setDate(d) {
   const i = inst.value
   if (!i) return
   if (d === null) {
-    if (i.occurrence) return toast.show('Recurring tasks need a date')
+    if (i.occurrence) return toast.show(tr('tasks.recurringNeedsDate'))
     apply({ startDate: null, dueDate: null, startTime: null, endTime: null, recurrence: null })
     return
   }
@@ -182,13 +184,13 @@ function addReminder(mins) {
   apply({ reminders: [...new Set([...i.task.reminders, +mins])] }, 'all')
 }
 
-const reminderLabel = (m) => REMINDER_OPTIONS.find((o) => o.value === m)?.label ?? `${m} min before`
+const reminderLabel = (m) => (REMINDER_OPTIONS.some((o) => o.value === m) ? reminderText(m) : tr('tasks.detail.minBefore', { count: m }))
 
 const created = computed(() =>
-  inst.value ? new Date(inst.value.task.createdAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '',
+  inst.value ? new Date(inst.value.task.createdAt).toLocaleString(intlLocale.value, { dateStyle: 'medium', timeStyle: 'short' }) : '',
 )
 const updated = computed(() =>
-  inst.value ? new Date(inst.value.task.updatedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '',
+  inst.value ? new Date(inst.value.task.updatedAt).toLocaleString(intlLocale.value, { dateStyle: 'medium', timeStyle: 'short' }) : '',
 )
 
 /* ---- Clean layout: title, subtasks and notes up front; the rest folds away ---- */
@@ -214,7 +216,7 @@ function toggleDetails(force) {
 /** Header date chip, e.g. "Nov 18, Today · 12pm – 1pm". */
 const dateLabel = computed(() => {
   const i = inst.value
-  if (!i?.startDate) return 'No date'
+  if (!i?.startDate) return tr('common.date.noDate')
   const rel = relativeDayLabel(i.startDate, ui.today)
   const abs = formatDate(i.startDate, { month: 'short', day: 'numeric' })
   return rel === abs ? abs : `${abs}, ${rel}`
@@ -232,11 +234,11 @@ const summary = computed(() => {
   if (!i) return []
   const out = []
   if (i.task.recurrence) out.push({ key: 'repeat', icon: Repeat, text: describeRecurrence(i.task.recurrence, i.startDate) })
-  if (i.priority !== 'medium') out.push({ key: 'prio', icon: Flag, text: PRIORITIES.find((p) => p.value === i.priority)?.label, cls: `p-${i.priority}` })
-  if (i.status !== 'todo' && i.status !== 'completed') out.push({ key: 'status', icon: CircleDot, text: STATUSES.find((s) => s.value === i.status)?.label })
+  if (i.priority !== 'medium') out.push({ key: 'prio', icon: Flag, text: priorityLabel(i.priority), cls: `p-${i.priority}` })
+  if (i.status !== 'todo' && i.status !== 'completed') out.push({ key: 'status', icon: CircleDot, text: statusLabel(i.status) })
   const list = i.task.listId ? collections.listById.get(i.task.listId) : null
   if (list) out.push({ key: 'list', icon: FolderOpen, text: list.name })
-  if (i.startTime && i.task.reminders.length) out.push({ key: 'rem', icon: Bell, text: i.task.reminders.length === 1 ? reminderLabel(i.task.reminders[0]) : `${i.task.reminders.length} reminders` })
+  if (i.startTime && i.task.reminders.length) out.push({ key: 'rem', icon: Bell, text: i.task.reminders.length === 1 ? reminderLabel(i.task.reminders[0]) : tr('tasks.detail.remindersCount', { count: i.task.reminders.length }) })
   return out
 })
 const subtaskProgress = computed(() => {
@@ -244,11 +246,7 @@ const subtaskProgress = computed(() => {
   return s.length ? `${s.filter((x) => x.done).length}/${s.length}` : ''
 })
 
-const scopeOptions = [
-  { value: 'this', label: 'This' },
-  { value: 'future', label: 'Following' },
-  { value: 'all', label: 'All' },
-]
+const scopeOptions = computed(() => ['this', 'future', 'all'].map((value) => ({ value, label: tr(`tasks.detail.scope.${value}`) })))
 
 function close() {
   ui.closeTask()
@@ -265,11 +263,11 @@ function onPanelKey(e) {
 <template>
   <div v-if="inst" class="detail" @keydown="onPanelKey">
         <header class="head">
-          <TaskCheck :checked="inst.status === 'completed'" :priority="inst.priority" :label="`Complete ${inst.title}`" @toggle="actions.toggleComplete(inst)" />
+          <TaskCheck :checked="inst.status === 'completed'" :priority="inst.priority" :label="tr('tasks.item.complete', { title: inst.title })" @toggle="actions.toggleComplete(inst)" />
           <span class="head-sep" aria-hidden="true" />
           <DateMenu :model-value="inst.startDate" :allow-clear="!inst.occurrence" @pick="setDate">
             <template #default="{ toggle }">
-              <button type="button" class="date-chip" :class="{ late: isOverdue(inst, ui.today), empty: !inst.startDate }" aria-label="Change date" @click="toggle">
+              <button type="button" class="date-chip" :class="{ late: isOverdue(inst, ui.today), empty: !inst.startDate }" :aria-label="tr('tasks.detail.changeDate')" @click="toggle">
                 <CalendarDays />
                 <span>{{ dateLabel }}</span>
                 <span v-if="timeLabel" class="date-time">{{ timeLabel }}</span>
@@ -277,17 +275,17 @@ function onPanelKey(e) {
             </template>
           </DateMenu>
           <span class="spacer" />
-          <Dropdown placement="bottom-end" :width="190" label="Task actions">
+          <Dropdown placement="bottom-end" :width="190" :label="tr('tasks.detail.taskActions')">
             <template #trigger="{ toggle }">
-              <button type="button" class="icon-btn sm" aria-label="More actions" title="More" @click="toggle"><Ellipsis /></button>
+              <button type="button" class="icon-btn sm" :aria-label="tr('tasks.detail.moreActions')" :title="tr('common.actions.more')" @click="toggle"><Ellipsis /></button>
             </template>
             <template #default="{ close: closeMenu }">
-              <button type="button" role="menuitem" class="menu-item" @click="toggleDetails(true); closeMenu()"><SlidersHorizontal />Show details</button>
-              <button type="button" role="menuitem" class="menu-item" @click="actions.duplicate(inst); closeMenu()"><Copy />Duplicate</button>
-              <button type="button" role="menuitem" class="menu-item danger" @click="closeMenu(); actions.remove(inst)"><Trash2 />Delete</button>
+              <button type="button" role="menuitem" class="menu-item" @click="toggleDetails(true); closeMenu()"><SlidersHorizontal />{{ tr('tasks.detail.showDetails') }}</button>
+              <button type="button" role="menuitem" class="menu-item" @click="actions.duplicate(inst); closeMenu()"><Copy />{{ tr('common.actions.duplicate') }}</button>
+              <button type="button" role="menuitem" class="menu-item danger" @click="closeMenu(); actions.remove(inst)"><Trash2 />{{ tr('common.actions.delete') }}</button>
             </template>
           </Dropdown>
-          <button type="button" class="icon-btn sm" aria-label="Close details" title="Close" @click="close"><X /></button>
+          <button type="button" class="icon-btn sm" :aria-label="tr('tasks.detail.closeDetails')" :title="tr('common.actions.close')" @click="close"><X /></button>
         </header>
 
         <div class="scroll">
@@ -298,7 +296,7 @@ function onPanelKey(e) {
             :class="{ done: inst.status === 'completed' }"
             rows="1"
             maxlength="200"
-            aria-label="Title"
+            :aria-label="tr('tasks.fields.title')"
             autocomplete="off"
             data-1p-ignore
             data-lpignore="true"
@@ -316,25 +314,25 @@ function onPanelKey(e) {
 
           <div v-if="isRecurring" class="scope">
             <Repeat class="ico" />
-            <span>Edits apply to</span>
-            <Segmented v-model="scope" :options="scopeOptions" label="Apply edits to" />
+            <span>{{ tr('tasks.detail.editsApplyTo') }}</span>
+            <Segmented v-model="scope" :options="scopeOptions" :label="tr('tasks.detail.applyEditsTo')" />
           </div>
 
           <!-- Calendar + whatever else is set, at a glance. Tap to edit. -->
           <button type="button" class="meta" :aria-expanded="showDetails" aria-controls="task-props" @click="toggleDetails()">
             <span class="meta-chip"><span class="dot" :style="{ '--c': cal?.color }" />{{ cal?.name }}</span>
             <span v-for="s in summary" :key="s.key" class="meta-chip" :class="s.cls"><component :is="s.icon" />{{ s.text }}</span>
-            <span class="meta-more">{{ showDetails ? 'Less' : 'Details' }}<ChevronDown :class="{ up: showDetails }" /></span>
+            <span class="meta-more">{{ showDetails ? tr('common.actions.less') : tr('tasks.detail.details') }}<ChevronDown :class="{ up: showDetails }" /></span>
           </button>
 
           <dl v-show="showDetails" id="task-props" class="props">
             <div class="prop">
-              <dt><CalendarDays class="ico" />Date</dt>
+              <dt><CalendarDays class="ico" />{{ tr('tasks.fields.date') }}</dt>
               <dd class="row">
                 <DateMenu :model-value="inst.startDate" :allow-clear="!inst.occurrence" @pick="setDate">
                   <template #default="{ toggle }">
                     <button type="button" class="val" :class="{ late: isOverdue(inst, ui.today), empty: !inst.startDate }" @click="toggle">
-                      {{ inst.startDate ? formatDate(inst.startDate, { weekday: 'short', month: 'short', day: 'numeric', year: inst.startDate.slice(0, 4) !== ui.today.slice(0, 4) ? 'numeric' : undefined }) : 'No date' }}
+                      {{ inst.startDate ? formatDate(inst.startDate, { weekday: 'short', month: 'short', day: 'numeric', year: inst.startDate.slice(0, 4) !== ui.today.slice(0, 4) ? 'numeric' : undefined }) : tr('common.date.noDate') }}
                     </button>
                   </template>
                 </DateMenu>
@@ -342,8 +340,8 @@ function onPanelKey(e) {
                   <span class="to">→</span>
                   <DateMenu :model-value="inst.dueDate" :allow-clear="false" @pick="setEndDate">
                     <template #default="{ toggle }">
-                      <button type="button" class="val" :class="{ empty: inst.dueDate === inst.startDate }" aria-label="End date" @click="toggle">
-                        {{ inst.dueDate && inst.dueDate !== inst.startDate ? formatDate(inst.dueDate, { month: 'short', day: 'numeric' }) : 'End date' }}
+                      <button type="button" class="val" :class="{ empty: inst.dueDate === inst.startDate }" :aria-label="tr('tasks.fields.endDate')" @click="toggle">
+                        {{ inst.dueDate && inst.dueDate !== inst.startDate ? formatDate(inst.dueDate, { month: 'short', day: 'numeric' }) : tr('tasks.fields.endDate') }}
                       </button>
                     </template>
                   </DateMenu>
@@ -353,26 +351,26 @@ function onPanelKey(e) {
             </div>
 
             <div v-if="inst.startDate" class="prop">
-              <dt><Clock class="ico" />Time</dt>
+              <dt><Clock class="ico" />{{ tr('tasks.fields.time') }}</dt>
               <dd class="row">
-                <input class="input time" type="time" :value="inst.startTime ?? ''" aria-label="Start time" @change="setTime('startTime', ($event.target).value)" />
+                <input class="input time" type="time" :value="inst.startTime ?? ''" :aria-label="tr('tasks.fields.startTime')" @change="setTime('startTime', ($event.target).value)" />
                 <span class="to">–</span>
-                <input class="input time" type="time" :value="inst.endTime ?? ''" :disabled="!inst.startTime" aria-label="End time" @change="setTime('endTime', ($event.target).value)" />
-                <button v-if="inst.startTime" type="button" class="btn btn-ghost btn-sm" @click="apply({ startTime: null, endTime: null })">All day</button>
+                <input class="input time" type="time" :value="inst.endTime ?? ''" :disabled="!inst.startTime" :aria-label="tr('tasks.fields.endTime')" @change="setTime('endTime', ($event.target).value)" />
+                <button v-if="inst.startTime" type="button" class="btn btn-ghost btn-sm" @click="apply({ startTime: null, endTime: null })">{{ tr('common.time.allDay') }}</button>
               </dd>
             </div>
 
             <div class="prop">
-              <dt><Repeat class="ico" />Repeat</dt>
+              <dt><Repeat class="ico" />{{ tr('tasks.fields.repeat') }}</dt>
               <dd>
                 <RecurrenceEditor :model-value="inst.task.recurrence" :start="inst.startDate" @update:model-value="(r) => apply({ recurrence: r }, 'all')" />
               </dd>
             </div>
 
             <div class="prop">
-              <dt><Flag class="ico" />Priority</dt>
+              <dt><Flag class="ico" />{{ tr('common.priority.label') }}</dt>
               <dd>
-                <div class="prio" role="radiogroup" aria-label="Priority">
+                <div class="prio" role="radiogroup" :aria-label="tr('common.priority.label')">
                   <button
                     v-for="p in PRIORITIES"
                     :key="p.value"
@@ -383,94 +381,94 @@ function onPanelKey(e) {
                     :aria-checked="inst.priority === p.value"
                     @click="apply({ priority: p.value })"
                   >
-                    <Flag />{{ p.label }}
+                    <Flag />{{ priorityLabel(p.value) }}
                   </button>
                 </div>
               </dd>
             </div>
 
             <div class="prop">
-              <dt><CircleDot class="ico" />Status</dt>
+              <dt><CircleDot class="ico" />{{ tr('common.status.label') }}</dt>
               <dd>
-                <select class="select" :value="inst.status" aria-label="Status" @change="setStatus(($event.target).value)">
-                  <option v-for="s in STATUSES" :key="s.value" :value="s.value">{{ s.label }}</option>
+                <select class="select" :value="inst.status" :aria-label="tr('common.status.label')" @change="setStatus(($event.target).value)">
+                  <option v-for="s in STATUSES" :key="s.value" :value="s.value">{{ statusLabel(s.value) }}</option>
                 </select>
               </dd>
             </div>
 
             <div class="prop">
-              <dt><Palette class="ico" />Calendar</dt>
+              <dt><Palette class="ico" />{{ tr('tasks.fields.calendar') }}</dt>
               <dd>
-                <select class="select" :value="inst.task.calendarId" aria-label="Calendar" @change="apply({ calendarId: ($event.target).value }, 'all')">
+                <select class="select" :value="inst.task.calendarId" :aria-label="tr('tasks.fields.calendar')" @change="apply({ calendarId: ($event.target).value }, 'all')">
                   <option v-for="c in collections.sortedCalendars" :key="c.id" :value="c.id">{{ c.name }}</option>
                 </select>
               </dd>
             </div>
 
             <div class="prop">
-              <dt><FolderOpen class="ico" />List</dt>
+              <dt><FolderOpen class="ico" />{{ tr('tasks.fields.list') }}</dt>
               <dd>
-                <select class="select" :value="inst.task.listId ?? ''" aria-label="List" @change="apply({ listId: ($event.target).value || null }, 'all')">
-                  <option value="">No list</option>
+                <select class="select" :value="inst.task.listId ?? ''" :aria-label="tr('tasks.fields.list')" @change="apply({ listId: ($event.target).value || null }, 'all')">
+                  <option value="">{{ tr('tasks.fields.noList') }}</option>
                   <option v-for="l in collections.sortedLists" :key="l.id" :value="l.id">{{ l.name }}</option>
                 </select>
               </dd>
             </div>
 
             <div v-if="goalOptions.length || goal" class="prop">
-              <dt><Target class="ico" />Goal</dt>
+              <dt><Target class="ico" />{{ tr('tasks.fields.goal') }}</dt>
               <dd class="row">
-                <select class="select" :value="inst.task.goalId ?? ''" aria-label="Goal" @change="setGoal(($event.target).value)">
-                  <option value="">No goal</option>
+                <select class="select" :value="inst.task.goalId ?? ''" :aria-label="tr('tasks.fields.goal')" @change="setGoal(($event.target).value)">
+                  <option value="">{{ tr('tasks.fields.noGoal') }}</option>
                   <option v-for="g in goalOptions" :key="g.id" :value="g.id">{{ g.title }}</option>
                 </select>
-                <select v-if="goal && goals.milestonesOf(goal.id).length" class="select" :value="milestone?.id ?? ''" aria-label="Milestone" @change="setMilestone(($event.target).value)">
-                  <option value="">No milestone</option>
+                <select v-if="goal && goals.milestonesOf(goal.id).length" class="select" :value="milestone?.id ?? ''" :aria-label="tr('tasks.fields.milestone')" @change="setMilestone(($event.target).value)">
+                  <option value="">{{ tr('tasks.fields.noMilestone') }}</option>
                   <option v-for="m in goals.milestonesOf(goal.id)" :key="m.id" :value="m.id">{{ m.title }}</option>
                 </select>
               </dd>
             </div>
 
             <div class="prop">
-              <dt><Timer class="ico" />Duration</dt>
+              <dt><Timer class="ico" />{{ tr('tasks.detail.duration') }}</dt>
               <dd class="row">
                 <label class="mins">
-                  <input class="input num" type="number" min="0" max="100000" step="5" inputmode="numeric" placeholder="–" :value="inst.task.estimateMinutes ?? ''" aria-label="Estimated minutes" @change="setMinutes('estimateMinutes', ($event.target).value)" />
-                  <span>min estimated</span>
+                  <input class="input num" type="number" min="0" max="100000" step="5" inputmode="numeric" placeholder="–" :value="inst.task.estimateMinutes ?? ''" :aria-label="tr('tasks.detail.estimatedMinutes')" @change="setMinutes('estimateMinutes', ($event.target).value)" />
+                  <span>{{ tr('tasks.detail.minEstimated') }}</span>
                 </label>
                 <label class="mins">
-                  <input class="input num" type="number" min="0" max="100000" step="5" inputmode="numeric" placeholder="–" :value="inst.task.actualMinutes ?? ''" aria-label="Actual minutes" @change="setMinutes('actualMinutes', ($event.target).value)" />
-                  <span>min actual</span>
+                  <input class="input num" type="number" min="0" max="100000" step="5" inputmode="numeric" placeholder="–" :value="inst.task.actualMinutes ?? ''" :aria-label="tr('tasks.detail.actualMinutes')" @change="setMinutes('actualMinutes', ($event.target).value)" />
+                  <span>{{ tr('tasks.detail.minActual') }}</span>
                 </label>
               </dd>
             </div>
 
             <div v-if="inst.startTime" class="prop">
-              <dt><Bell class="ico" />Remind</dt>
+              <dt><Bell class="ico" />{{ tr('tasks.detail.remind') }}</dt>
               <dd class="rem">
                 <span v-for="m in inst.task.reminders" :key="m" class="chip">
                   {{ reminderLabel(m) }}
-                  <button type="button" class="x" :aria-label="`Remove reminder ${reminderLabel(m)}`" @click="apply({ reminders: inst.task.reminders.filter((x) => x !== m) }, 'all')"><X /></button>
+                  <button type="button" class="x" :aria-label="tr('tasks.detail.removeReminder', { label: reminderLabel(m) })" @click="apply({ reminders: inst.task.reminders.filter((x) => x !== m) }, 'all')"><X /></button>
                 </span>
-                <select class="select add-rem" value="" aria-label="Add reminder" @change="addReminder(($event.target).value); ($event.target).value = ''">
-                  <option value="" disabled>Add reminder…</option>
-                  <option v-for="o in REMINDER_OPTIONS.filter((o) => !inst.task.reminders.includes(o.value))" :key="o.value" :value="o.value">{{ o.label }}</option>
+                <select class="select add-rem" value="" :aria-label="tr('tasks.detail.addReminder')" @change="addReminder(($event.target).value); ($event.target).value = ''">
+                  <option value="" disabled>{{ tr('tasks.detail.addReminderOption') }}</option>
+                  <option v-for="o in REMINDER_OPTIONS.filter((o) => !inst.task.reminders.includes(o.value))" :key="o.value" :value="o.value">{{ reminderText(o.value) }}</option>
                 </select>
               </dd>
             </div>
           </dl>
 
           <section class="block">
-            <h3 class="section-title"><ListChecks class="ico" />Subtasks<span v-if="subtaskProgress" class="sub-count">{{ subtaskProgress }}</span></h3>
+            <h3 class="section-title"><ListChecks class="ico" />{{ tr('tasks.fields.subtasks') }}<span v-if="subtaskProgress" class="sub-count">{{ subtaskProgress }}</span></h3>
             <SubtaskList :model-value="inst.subtasks" @update:model-value="(s) => apply({ subtasks: s })" />
           </section>
 
           <section class="block">
-            <h3 class="section-title"><AlignLeft class="ico" />Notes</h3>
+            <h3 class="section-title"><AlignLeft class="ico" />{{ tr('tasks.fields.notes') }}</h3>
             <NotesEditor :model-value="inst.description" :task-key="inst.key" @save="saveDescription" />
           </section>
 
-          <p v-if="showDetails" class="stamps">Created {{ created }} · Updated {{ updated }}</p>
+          <p v-if="showDetails" class="stamps">{{ tr('tasks.detail.stamps', { created, updated }) }}</p>
         </div>
   </div>
 </template>
@@ -539,7 +537,7 @@ function onPanelKey(e) {
 .scope span { flex: 1; }
 .props { margin: 0; display: grid; gap: 2px; }
 .prop { display: grid; grid-template-columns: 104px 1fr; align-items: start; gap: var(--space-2); padding: 6px 0; }
-dt { display: flex; align-items: center; gap: var(--space-2); height: 36px; color: var(--text-3); font-size: var(--text-sm); }
+dt { display: flex; align-items: center; gap: var(--space-2); min-height: 36px; min-width: 0; color: var(--text-3); font-size: var(--text-sm); overflow-wrap: anywhere; }
 dd { margin: 0; min-width: 0; }
 .ico { width: 15px; height: 15px; flex-shrink: 0; }
 .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 36px; }
@@ -603,5 +601,9 @@ dd { margin: 0; min-width: 0; }
 .mins { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); color: var(--text-3); }
 .num { width: 84px; height: 34px; }
 .stamps { margin-top: var(--space-5); font-size: var(--text-xs); color: var(--text-3); }
+/* Khmer script needs more vertical room than the Latin-tuned sizes above. */
+/* (Plain `html:lang(km) .x`: in scoped CSS `:global(html…) .x` would drop `.x`.) */
+html:lang(km) .meta-chip { height: auto; min-height: 24px; padding-top: 2px; padding-bottom: 2px; }
+html:lang(km) .title { line-height: 1.5; }
 
 </style>

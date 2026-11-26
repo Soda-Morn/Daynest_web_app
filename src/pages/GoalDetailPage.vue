@@ -33,8 +33,9 @@ import { useUiStore } from '@/stores/ui'
 import { useGoalActions } from '@/composables/useGoalActions'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { diffDays, formatDate, relativeDayLabel } from '@/utils/date'
-import { formatMinutes, GOAL_STATUSES, isGoalOverdue } from '@/utils/goals'
+import { formatMinutes, goalStatusLabel, isGoalOverdue } from '@/utils/goals'
 import { compareByDate, compareByOrder, isDone } from '@/utils/task'
+import { t } from '@/i18n'
 
 /** A goal's workspace: overview, milestones with their tasks, all action items, timeline and notes. */
 const route = useRoute()
@@ -49,7 +50,7 @@ const goal = computed(() => goals.goalById.get(String(route.params.id)))
 const p = computed(() => (goal.value ? goals.goalProgress(goal.value.id) : null))
 const milestones = computed(() => (goal.value ? goals.milestonesOf(goal.value.id) : []))
 const overdue = computed(() => !!goal.value && isGoalOverdue(goal.value, p.value, ui.today))
-const statusLabel = computed(() => GOAL_STATUSES.find((s) => s.value === goal.value?.status)?.label)
+const statusLabel = computed(() => goalStatusLabel(goal.value?.status))
 
 /** The goal's tasks as list instances (recurring tasks: their next open occurrence). */
 const items = computed(() => {
@@ -73,15 +74,17 @@ const EMPTY = []
 const itemsOf = (id) => byMilestone.value.get(id ?? '') ?? EMPTY
 
 /* ---- Tabs (kept in the URL) ---- */
-const TABS = [
-  { value: 'overview', label: 'Overview' },
-  { value: 'milestones', label: 'Milestones' },
-  { value: 'tasks', label: 'Action items' },
-  { value: 'timeline', label: 'Timeline' },
-  { value: 'notes', label: 'Notes' },
-]
-const tab = computed(() => (TABS.some((t) => t.value === route.query.tab) ? route.query.tab : 'overview'))
-const setTab = (t) => router.replace({ query: { ...route.query, tab: t === 'overview' ? undefined : t } })
+const TAB_KEYS = ['overview', 'milestones', 'tasks', 'timeline', 'notes']
+const TABS = computed(() => TAB_KEYS.map((value) => ({ value, label: t(`goals.detail.tabs.${value}`) })))
+const tab = computed(() => (TAB_KEYS.includes(route.query.tab) ? route.query.tab : 'overview'))
+const setTab = (v) => router.replace({ query: { ...route.query, tab: v === 'overview' ? undefined : v } })
+
+/** Splits a "{n} done"-style message around its number, so the number can be bold in any word order. */
+const MARK = '\u0000'
+function around(key, n) {
+  const [before = '', after = ''] = t(key, { n: MARK, count: n }).split(MARK)
+  return { before, after }
+}
 
 /* ---- Overview ---- */
 const open = computed(() => items.value.filter((i) => !isDone(i.status)))
@@ -106,12 +109,15 @@ const daysLeft = computed(() => (goal.value?.targetDate ? diffDays(ui.today, goa
 const estimate = computed(() => {
   let est = 0
   let actual = 0
-  for (const t of goal.value ? goals.tasksOf(goal.value.id) : []) {
-    est += t.estimateMinutes ?? 0
-    actual += t.actualMinutes ?? 0
+  for (const task of goal.value ? goals.tasksOf(goal.value.id) : []) {
+    est += task.estimateMinutes ?? 0
+    actual += task.actualMinutes ?? 0
   }
   return { est, actual }
 })
+const daysText = computed(() =>
+  daysLeft.value === null ? { before: '', after: '' } : daysLeft.value < 0 ? around('goals.detail.daysOverdue', -daysLeft.value) : around('goals.detail.daysLeft', daysLeft.value),
+)
 const fmt = (d) => formatDate(d, { month: 'short', day: 'numeric', year: d.slice(0, 4) !== ui.today.slice(0, 4) ? 'numeric' : undefined })
 const msDone = computed(() => milestones.value.filter((m) => goals.milestoneProgress(m.id).complete).length)
 
@@ -126,11 +132,11 @@ const groups = computed(() => {
     else out.upcoming.push(i)
   }
   return [
-    { id: 'overdue', label: 'Overdue', tone: 'late', items: out.overdue.sort(compareByDate) },
-    { id: 'today', label: 'Today', items: out.today.sort(compareByDate) },
-    { id: 'upcoming', label: 'Upcoming', items: out.upcoming.sort(compareByDate) },
-    { id: 'none', label: 'No date', items: out.none.sort(compareByOrder) },
-    { id: 'done', label: 'Completed', items: out.done.sort((a, b) => ((b.completedAt ?? '') > (a.completedAt ?? '') ? 1 : -1)) },
+    { id: 'overdue', label: t('goals.detail.groups.overdue'), tone: 'late', items: out.overdue.sort(compareByDate) },
+    { id: 'today', label: t('common.date.today'), items: out.today.sort(compareByDate) },
+    { id: 'upcoming', label: t('goals.detail.groups.upcoming'), items: out.upcoming.sort(compareByDate) },
+    { id: 'none', label: t('common.date.noDate'), items: out.none.sort(compareByOrder) },
+    { id: 'done', label: t('goals.detail.groups.completed'), items: out.done.sort((a, b) => ((b.completedAt ?? '') > (a.completedAt ?? '') ? 1 : -1)) },
   ]
 })
 const goalDefaults = computed(() => ({ goalId: goal.value?.id ?? null }))
@@ -193,7 +199,7 @@ onBeforeUnmount(() => notesTimer && saveNotes())
 <template>
   <div class="page">
     <div v-if="goal" class="page-inner gd" :style="{ '--c': goal.color || 'var(--primary)' }">
-      <RouterLink to="/goals" class="back"><ArrowLeft />Goals</RouterLink>
+      <RouterLink to="/goals" class="back"><ArrowLeft />{{ t('goals.detail.back') }}</RouterLink>
 
       <header class="card hero">
         <div class="hero-top">
@@ -206,24 +212,24 @@ onBeforeUnmount(() => notesTimer && saveNotes())
               <PriorityFlag :priority="goal.priority" />
               <span v-if="goal.startDate || goal.targetDate" class="dates" :class="{ late: overdue }">
                 <CalendarDays />
-                <template v-if="goal.startDate">{{ fmt(goal.startDate) }} → </template>{{ goal.targetDate ? fmt(goal.targetDate) : 'no target date' }}
+                <template v-if="goal.startDate">{{ fmt(goal.startDate) }} → </template>{{ goal.targetDate ? fmt(goal.targetDate) : t('goals.detail.noTargetDate') }}
               </span>
             </p>
           </div>
           <div class="hero-actions">
-            <button type="button" class="btn btn-secondary btn-sm" @click="editOpen = true"><Pencil /><span class="hide-sm">Edit</span></button>
-            <Dropdown placement="bottom-end" :width="200" label="Goal actions">
-              <template #trigger="{ toggle: t }">
-                <button type="button" class="icon-btn sm" aria-label="Goal actions" @click="t"><Ellipsis /></button>
+            <button type="button" class="btn btn-secondary btn-sm" @click="editOpen = true"><Pencil /><span class="hide-sm">{{ t('common.actions.edit') }}</span></button>
+            <Dropdown placement="bottom-end" :width="200" :label="t('goals.detail.actions')">
+              <template #trigger="{ toggle: openMenu }">
+                <button type="button" class="icon-btn sm" :aria-label="t('goals.detail.actions')" @click="openMenu"><Ellipsis /></button>
               </template>
               <template #default="{ close }">
-                <button v-if="goal.status === 'active' || goal.status === 'paused'" type="button" role="menuitem" class="menu-item" @click="close(); actions.setStatus(goal, 'completed')"><CircleCheckBig />Mark completed</button>
-                <button v-if="goal.status === 'active'" type="button" role="menuitem" class="menu-item" @click="close(); actions.setStatus(goal, 'paused')"><Pause />Pause</button>
-                <button v-if="goal.status === 'paused' || goal.status === 'completed'" type="button" role="menuitem" class="menu-item" @click="close(); actions.setStatus(goal, 'active')"><Play />{{ goal.status === 'paused' ? 'Resume' : 'Reopen' }}</button>
-                <button v-if="goal.status !== 'archived'" type="button" role="menuitem" class="menu-item" @click="close(); actions.setStatus(goal, 'archived')"><Archive />Archive</button>
-                <button v-else type="button" role="menuitem" class="menu-item" @click="close(); actions.setStatus(goal, 'active')"><RotateCcw />Restore</button>
+                <button v-if="goal.status === 'active' || goal.status === 'paused'" type="button" role="menuitem" class="menu-item" @click="close(); actions.setStatus(goal, 'completed')"><CircleCheckBig />{{ t('goals.detail.markCompleted') }}</button>
+                <button v-if="goal.status === 'active'" type="button" role="menuitem" class="menu-item" @click="close(); actions.setStatus(goal, 'paused')"><Pause />{{ t('goals.detail.pause') }}</button>
+                <button v-if="goal.status === 'paused' || goal.status === 'completed'" type="button" role="menuitem" class="menu-item" @click="close(); actions.setStatus(goal, 'active')"><Play />{{ goal.status === 'paused' ? t('goals.detail.resume') : t('goals.detail.reopen') }}</button>
+                <button v-if="goal.status !== 'archived'" type="button" role="menuitem" class="menu-item" @click="close(); actions.setStatus(goal, 'archived')"><Archive />{{ t('goals.detail.archive') }}</button>
+                <button v-else type="button" role="menuitem" class="menu-item" @click="close(); actions.setStatus(goal, 'active')"><RotateCcw />{{ t('goals.detail.restore') }}</button>
                 <div class="menu-sep" />
-                <button type="button" role="menuitem" class="menu-item danger" @click="close(); actions.removeGoal(goal)"><Trash2 />Delete goal</button>
+                <button type="button" role="menuitem" class="menu-item danger" @click="close(); actions.removeGoal(goal)"><Trash2 />{{ t('goals.detail.deleteGoal') }}</button>
               </template>
             </Dropdown>
           </div>
@@ -232,60 +238,60 @@ onBeforeUnmount(() => notesTimer && saveNotes())
         <div class="prog">
           <div class="prog-num"><strong>{{ p.percent }}</strong>%</div>
           <div class="prog-body">
-            <ProgressBar :percent="p.percent" :color="goal.color" :label="`${goal.title}: ${p.percent}% complete`" />
+            <ProgressBar :percent="p.percent" :color="goal.color" :label="t('goals.progress.named', { title: goal.title, percent: p.percent })" />
             <p class="prog-meta">
-              <span><strong>{{ p.done }}</strong> done</span>
-              <span><strong>{{ p.remaining }}</strong> remaining</span>
-              <span v-if="milestones.length"><strong>{{ msDone }}/{{ milestones.length }}</strong> milestones</span>
+              <span>{{ around('goals.detail.done', p.done).before }}<strong>{{ p.done }}</strong>{{ around('goals.detail.done', p.done).after }}</span>
+              <span>{{ around('goals.detail.remaining', p.remaining).before }}<strong>{{ p.remaining }}</strong>{{ around('goals.detail.remaining', p.remaining).after }}</span>
+              <span v-if="milestones.length">{{ around('goals.detail.milestones', milestones.length).before }}<strong>{{ msDone }}/{{ milestones.length }}</strong>{{ around('goals.detail.milestones', milestones.length).after }}</span>
               <span v-if="daysLeft !== null && goal.status !== 'completed'" :class="{ late: daysLeft < 0 }">
-                <strong>{{ Math.abs(daysLeft) }}</strong> {{ daysLeft < 0 ? 'days overdue' : daysLeft === 1 ? 'day left' : 'days left' }}
+                {{ daysText.before }}<strong>{{ Math.abs(daysLeft) }}</strong>{{ daysText.after }}
               </span>
             </p>
           </div>
         </div>
       </header>
 
-      <div class="tabs"><Segmented :model-value="tab" :options="TABS" label="Goal sections" @update:model-value="setTab" /></div>
+      <div class="tabs"><Segmented :model-value="tab" :options="TABS" :label="t('goals.detail.sections')" @update:model-value="setTab" /></div>
 
       <!-- Overview -->
       <section v-if="tab === 'overview'" class="ov">
         <div v-if="!milestones.length && !items.length" class="card start">
-          <h2 class="h2">Plan your first steps</h2>
-          <p class="muted">Break “{{ goal.title }}” into a few milestones — the big stages — then add small tasks with dates. Or just add a first task now.</p>
+          <h2 class="h2">{{ t('goals.detail.startTitle') }}</h2>
+          <p class="muted">{{ t('goals.detail.startText', { title: goal.title }) }}</p>
           <div class="start-actions">
-            <button type="button" class="btn btn-primary" @click="editMilestone()"><Plus />Add a milestone</button>
+            <button type="button" class="btn btn-primary" @click="editMilestone()"><Plus />{{ t('goals.detail.addMilestone') }}</button>
           </div>
-          <InlineAdd :defaults="goalDefaults" placeholder="Add a first task — try “Read the docs tomorrow”" />
+          <InlineAdd :defaults="goalDefaults" :placeholder="t('goals.detail.firstTaskPlaceholder')" />
         </div>
 
         <template v-else>
           <div class="ov-grid">
             <div class="card box">
-              <h2 class="section-title">Next up</h2>
+              <h2 class="section-title">{{ t('goals.detail.nextUp') }}</h2>
               <TaskItem v-if="nextTask" :inst="nextTask" :show-goal="false" />
-              <p v-else class="muted pad">{{ p.total ? 'Every task is done. 🎉 Add more, or mark the goal completed.' : 'No tasks yet.' }}</p>
+              <p v-else class="muted pad">{{ p.total ? t('goals.detail.allTasksDone') : t('goals.detail.noTasks') }}</p>
             </div>
             <div class="card box">
-              <h2 class="section-title">Current milestone</h2>
+              <h2 class="section-title">{{ t('goals.detail.currentMilestone') }}</h2>
               <button v-if="currentMilestone" type="button" class="cm" @click="setTab('milestones')">
                 <span class="cm-title">{{ currentMilestone.title }}</span>
                 <ProgressBar :percent="goals.milestoneProgress(currentMilestone.id).percent" :color="goal.color" />
                 <span class="cm-meta">
-                  {{ goals.milestoneProgress(currentMilestone.id).done }}/{{ goals.milestoneProgress(currentMilestone.id).total }} tasks
-                  <template v-if="currentMilestone.dueDate"> · due {{ relativeDayLabel(currentMilestone.dueDate, ui.today) }}</template>
+                  {{ t('goals.progress.tasks', { done: goals.milestoneProgress(currentMilestone.id).done, total: goals.milestoneProgress(currentMilestone.id).total }) }}
+                  <template v-if="currentMilestone.dueDate"> · {{ t('goals.detail.dueRelative', { date: relativeDayLabel(currentMilestone.dueDate, ui.today) }) }}</template>
                 </span>
               </button>
-              <p v-else class="muted pad">{{ milestones.length ? 'All milestones are complete.' : 'No milestones yet.' }}</p>
+              <p v-else class="muted pad">{{ milestones.length ? t('goals.detail.allMilestonesComplete') : t('goals.detail.noMilestones') }}</p>
             </div>
           </div>
 
           <div v-if="goal.description" class="card box">
-            <h2 class="section-title">Why it matters</h2>
+            <h2 class="section-title">{{ t('goals.dialog.whyItMatters') }}</h2>
             <p class="desc">{{ goal.description }}</p>
           </div>
 
           <div v-if="upcomingDeadlines.length" class="card box">
-            <h2 class="section-title">Milestone deadlines</h2>
+            <h2 class="section-title">{{ t('goals.detail.deadlines') }}</h2>
             <ul class="dl">
               <li v-for="m in upcomingDeadlines" :key="m.id">
                 <span class="dl-title">{{ m.title }}</span>
@@ -295,12 +301,12 @@ onBeforeUnmount(() => notesTimer && saveNotes())
           </div>
 
           <div v-if="recentDone.length" class="card box">
-            <h2 class="section-title">Recently completed</h2>
+            <h2 class="section-title">{{ t('goals.detail.recentlyCompleted') }}</h2>
             <TaskItem v-for="i in recentDone" :key="i.key" :inst="i" :show-goal="false" />
           </div>
 
           <p v-if="estimate.est || estimate.actual" class="muted time-total">
-            Estimated {{ formatMinutes(estimate.est) || '—' }} · Spent {{ formatMinutes(estimate.actual) || '—' }}
+            {{ t('goals.detail.timeTotals', { estimated: formatMinutes(estimate.est) || '—', spent: formatMinutes(estimate.actual) || '—' }) }}
           </p>
         </template>
       </section>
@@ -308,7 +314,7 @@ onBeforeUnmount(() => notesTimer && saveNotes())
       <!-- Milestones -->
       <section v-else-if="tab === 'milestones'" class="mss">
         <div v-if="milestones.length" class="mss-tools">
-          <button type="button" class="btn btn-ghost btn-sm" @click="toggleAll">{{ allCollapsed ? 'Expand all' : 'Collapse all' }}</button>
+          <button type="button" class="btn btn-ghost btn-sm" @click="toggleAll">{{ allCollapsed ? t('goals.detail.expandAll') : t('goals.detail.collapseAll') }}</button>
         </div>
         <MilestoneSection
           v-for="(m, idx) in milestones"
@@ -332,16 +338,16 @@ onBeforeUnmount(() => notesTimer && saveNotes())
         />
         <form class="add-ms" @submit.prevent="addMilestone">
           <Plus aria-hidden="true" />
-          <input v-model="newMilestone" class="add-ms-input" type="text" maxlength="120" placeholder="Add a milestone — e.g. “Build a custom module”" aria-label="New milestone" autocomplete="off" data-1p-ignore data-lpignore="true" data-form-type="other" />
-          <button v-if="newMilestone.trim()" type="submit" class="btn btn-primary btn-sm">Add</button>
+          <input v-model="newMilestone" class="add-ms-input" type="text" maxlength="120" :placeholder="t('goals.detail.newMilestonePlaceholder')" :aria-label="t('goals.detail.newMilestone')" autocomplete="off" data-1p-ignore data-lpignore="true" data-form-type="other" />
+          <button v-if="newMilestone.trim()" type="submit" class="btn btn-primary btn-sm">{{ t('common.actions.add') }}</button>
         </form>
       </section>
 
       <!-- Action items -->
       <section v-else-if="tab === 'tasks'" class="ai">
-        <InlineAdd :defaults="goalDefaults" placeholder="Add a task to this goal" />
+        <InlineAdd :defaults="goalDefaults" :placeholder="t('goals.milestone.addTaskToGoal')" />
         <GroupedTaskList :groups="groups" :show-goal="false" />
-        <EmptyState v-if="!items.length" mood="sleepy" title="No action items yet" text="Add tasks here, or inside a milestone. Give them a date to see them in Today and on your calendar." />
+        <EmptyState v-if="!items.length" mood="sleepy" :title="t('goals.detail.noActionItemsTitle')" :text="t('goals.detail.noActionItemsText')" />
       </section>
 
       <!-- Timeline -->
@@ -351,14 +357,14 @@ onBeforeUnmount(() => notesTimer && saveNotes())
 
       <!-- Notes -->
       <section v-else class="card box">
-        <label for="goal-notes" class="section-title">Notes</label>
-        <textarea id="goal-notes" v-model="notes" class="textarea notes" maxlength="20000" placeholder="Resources, links, reflections, lessons learned…" @input="onNotesInput" @blur="saveNotes" />
+        <label for="goal-notes" class="section-title">{{ t('goals.detail.notes') }}</label>
+        <textarea id="goal-notes" v-model="notes" class="textarea notes" maxlength="20000" :placeholder="t('goals.detail.notesPlaceholder')" @input="onNotesInput" @blur="saveNotes" />
       </section>
     </div>
 
     <div v-else class="page-inner">
-      <EmptyState mood="sad" title="Goal not found" text="It may have been deleted, or it hasn’t synced to this device yet.">
-        <RouterLink to="/goals" class="btn btn-primary">Back to goals</RouterLink>
+      <EmptyState mood="sad" :title="t('goals.detail.notFoundTitle')" :text="t('goals.detail.notFoundText')">
+        <RouterLink to="/goals" class="btn btn-primary">{{ t('goals.detail.backToGoals') }}</RouterLink>
       </EmptyState>
     </div>
 
@@ -380,6 +386,7 @@ onBeforeUnmount(() => notesTimer && saveNotes())
 .hero-top { display: flex; align-items: flex-start; gap: var(--space-4); min-width: 0; }
 .hero-text { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .title { font-size: var(--text-2xl); font-weight: var(--weight-bold); letter-spacing: -0.02em; line-height: 1.2; overflow-wrap: anywhere; }
+html:lang(km) .hero .title { line-height: 1.5; }
 .sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: var(--text-sm); color: var(--text-3); }
 .status { padding: 1px 8px; border-radius: var(--radius-full); background: var(--surface-sunken); font-size: var(--text-xs); font-weight: var(--weight-semibold); }
 .st-active { background: var(--primary-soft); color: var(--primary-text); }

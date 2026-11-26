@@ -11,6 +11,7 @@ import { useSettingsStore } from '@/stores/settings'
 import { useTaskActions } from '@/composables/useTaskActions'
 import { formatTime, relativeDayLabel } from '@/utils/date'
 import { isDone, isOverdue } from '@/utils/task'
+import { t } from '@/i18n'
 
 /**
  * A task row used by every list page. Pure presentation + quick actions;
@@ -79,7 +80,7 @@ function onKey(e) {
     :data-reorder-key="inst.key"
     tabindex="0"
     role="button"
-    :aria-label="`${inst.title}${when ? ', ' + when : ''}${done ? ', completed' : ''}`"
+    :aria-label="`${inst.title}${when ? ', ' + when : ''}${done ? t('tasks.item.completedSuffix') : ''}`"
     @click="open"
     @keydown="onKey"
   >
@@ -87,14 +88,14 @@ function onKey(e) {
       v-if="reorderable"
       type="button"
       class="grip"
-      aria-label="Drag to reorder (Alt + arrow keys)"
+      :aria-label="t('tasks.item.dragToReorder')"
       tabindex="-1"
       @pointerdown.prevent="emit('grab', $event)"
       @click.stop
     >
       <GripVertical />
     </button>
-    <TaskCheck :checked="inst.status === 'completed'" :priority="inst.priority" :label="`Complete ${inst.title}`" @toggle="actions.toggleComplete(inst)" />
+    <TaskCheck :checked="inst.status === 'completed'" :priority="inst.priority" :label="t('tasks.item.complete', { title: inst.title })" @toggle="actions.toggleComplete(inst)" />
     <div class="body">
       <div class="title-row">
         <span class="title">{{ inst.title }}</span>
@@ -102,19 +103,19 @@ function onKey(e) {
       </div>
       <div class="meta">
         <span v-if="when" class="when" :class="{ late: overdue }">{{ when }}</span>
-        <Repeat v-if="inst.task.recurrence" class="mi" aria-label="Recurring" />
+        <Repeat v-if="inst.task.recurrence" class="mi" :aria-label="t('tasks.item.recurring')" />
         <span v-if="inst.subtasks.length" class="sub"><ListChecks class="mi" />{{ subDone }}/{{ inst.subtasks.length }}</span>
-        <AlignLeft v-if="inst.description" class="mi" aria-label="Has notes" />
+        <AlignLeft v-if="inst.description" class="mi" :aria-label="t('tasks.item.hasNotes')" />
         <span v-if="cal" class="tag"><span class="dot" />{{ cal.name }}</span>
         <span v-if="showList && list" class="tag list">{{ list.name }}</span>
-        <RouterLink v-if="goal" :to="`/goals/${goal.id}`" class="tag goal" :style="{ '--gc': goal.color || 'var(--primary)' }" :title="`Open goal “${goal.title}”`" @click.stop @keydown.stop>
+        <RouterLink v-if="goal" :to="`/goals/${goal.id}`" class="tag goal" :style="{ '--gc': goal.color || 'var(--primary)' }" :title="t('tasks.item.openGoal', { title: goal.title })" @click.stop @keydown.stop>
           <Target class="mi" /><span class="gname">{{ goal.title }}</span>
         </RouterLink>
       </div>
     </div>
     <DateMenu v-if="!done" :model-value="inst.startDate" :allow-clear="!inst.occurrence" placement="bottom-end" @pick="(d) => actions.move(inst, d)">
       <template #default="{ toggle }">
-        <button type="button" class="icon-btn sm resched" aria-label="Reschedule" title="Reschedule" @click.stop="toggle">
+        <button type="button" class="icon-btn sm resched" :aria-label="t('tasks.item.reschedule')" :title="t('tasks.item.reschedule')" @click.stop="toggle">
           <CalendarClock />
         </button>
       </template>

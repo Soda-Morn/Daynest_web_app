@@ -5,6 +5,7 @@ import CollectionsPanel from '@/components/layout/CollectionsPanel.vue'
 import SyncStatus from '@/components/layout/SyncStatus.vue'
 import { canInstall, promptInstall } from '@/pwa/pwa'
 import { useUiStore } from '@/stores/ui'
+import { t } from '@/i18n'
 
 /** Mobile "More" tab: secondary pages, calendars and lists. */
 const ui = useUiStore()
@@ -13,17 +14,17 @@ const ui = useUiStore()
 <template>
   <div class="page">
     <div class="page-inner more">
-      <nav class="card links" aria-label="More">
-        <RouterLink to="/goals" class="link"><Target class="ic" />Goals &amp; planner<ChevronRight class="chev" /></RouterLink>
-        <RouterLink to="/habits" class="link"><Sprout class="ic" />Habits<ChevronRight class="chev" /></RouterLink>
-        <RouterLink to="/completed" class="link"><CircleCheckBig class="ic" />Completed<ChevronRight class="chev" /></RouterLink>
-        <RouterLink to="/search" class="link"><Search class="ic" />Search &amp; filters<ChevronRight class="chev" /></RouterLink>
-        <RouterLink v-if="cloudEnabled" to="/account" class="link"><CircleUser class="ic" />Account<ChevronRight class="chev" /></RouterLink>
-        <button type="button" class="link" @click="ui.settingsOpen = true"><Settings class="ic" />Settings &amp; data<ChevronRight class="chev" /></button>
+      <nav class="card links" :aria-label="t('nav.more')">
+        <RouterLink to="/goals" class="link"><Target class="ic" />{{ t('nav.moreLinks.goals') }}<ChevronRight class="chev" /></RouterLink>
+        <RouterLink to="/habits" class="link"><Sprout class="ic" />{{ t('nav.habits') }}<ChevronRight class="chev" /></RouterLink>
+        <RouterLink to="/completed" class="link"><CircleCheckBig class="ic" />{{ t('nav.completed') }}<ChevronRight class="chev" /></RouterLink>
+        <RouterLink to="/search" class="link"><Search class="ic" />{{ t('nav.moreLinks.search') }}<ChevronRight class="chev" /></RouterLink>
+        <RouterLink v-if="cloudEnabled" to="/account" class="link"><CircleUser class="ic" />{{ t('nav.account') }}<ChevronRight class="chev" /></RouterLink>
+        <button type="button" class="link" @click="ui.settingsOpen = true"><Settings class="ic" />{{ t('nav.moreLinks.settings') }}<ChevronRight class="chev" /></button>
       </nav>
       <div class="card status">
         <SyncStatus />
-        <button v-if="canInstall" type="button" class="btn btn-primary btn-sm" @click="promptInstall()">Install Daynest</button>
+        <button v-if="canInstall" type="button" class="btn btn-primary btn-sm" @click="promptInstall()">{{ t('app.install.button') }}</button>
       </div>
       <div class="card panel">
         <CollectionsPanel />

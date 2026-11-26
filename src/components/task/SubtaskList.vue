@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { Plus, X } from 'lucide-vue-next'
 import TaskCheck from '@/components/ui/TaskCheck.vue'
 import { uid } from '@/utils/validation'
+import { t as tr } from '@/i18n'
 
 const props = defineProps({
   modelValue: { type: Array, required: true },
@@ -43,11 +44,11 @@ function remove(id) {
 <template>
   <div class="subs">
     <div v-for="s in modelValue" :key="s.id" class="sub" :class="{ done: s.done }">
-      <TaskCheck size="sm" :checked="s.done" priority="low" :label="`Complete ${s.title}`" @toggle="toggle(s.id)" />
+      <TaskCheck size="sm" :checked="s.done" priority="low" :label="tr('tasks.item.complete', { title: s.title })" @toggle="toggle(s.id)" />
       <input
         class="sub-input"
         :value="s.title"
-        :aria-label="`Subtask: ${s.title}`"
+        :aria-label="tr('tasks.subtasks.label', { title: s.title })"
         maxlength="200"
         autocomplete="off"
         data-1p-ignore
@@ -56,11 +57,11 @@ function remove(id) {
         @change="rename(s.id, ($event.target).value)"
         @keydown.enter="($event.target).blur()"
       />
-      <button type="button" class="icon-btn sm del" :aria-label="`Remove ${s.title}`" @click="remove(s.id)"><X /></button>
+      <button type="button" class="icon-btn sm del" :aria-label="tr('tasks.subtasks.remove', { title: s.title })" @click="remove(s.id)"><X /></button>
     </div>
     <form class="add" autocomplete="off" @submit.prevent="add">
       <Plus class="plus" aria-hidden="true" />
-      <input v-model="draft" class="sub-input" type="text" placeholder="Add subtask" aria-label="Add subtask" maxlength="200" autocomplete="off" data-1p-ignore data-lpignore="true" data-form-type="other" />
+      <input v-model="draft" class="sub-input" type="text" :placeholder="tr('tasks.subtasks.add')" :aria-label="tr('tasks.subtasks.add')" maxlength="200" autocomplete="off" data-1p-ignore data-lpignore="true" data-form-type="other" />
     </form>
   </div>
 </template>

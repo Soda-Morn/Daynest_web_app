@@ -10,6 +10,7 @@ import { confirmDialog } from '@/composables/useDialogs'
 import { collectionDialog, closeCollectionDialog } from '@/composables/useCollectionDialog'
 import { ValidationError } from '@/utils/validation'
 import { useTaskStore } from '@/stores/tasks'
+import { t } from '@/i18n'
 
 /** Create / rename / recolour / delete a calendar or task list. */
 const collections = useCollectionsStore()
@@ -26,8 +27,11 @@ const editing = computed(() => {
   if (!s?.id) return null
   return s.kind === 'calendar' ? (collections.calendarById.get(s.id) ?? null) : (collections.listById.get(s.id) ?? null)
 })
-const noun = computed(() => (state.value?.kind === 'calendar' ? 'calendar' : 'list'))
-const title = computed(() => (editing.value ? `Edit ${noun.value}` : `New ${noun.value}`))
+const title = computed(() => {
+  const cal = state.value?.kind === 'calendar'
+  if (editing.value) return cal ? t('nav.collections.editCalendar') : t('nav.collections.editList')
+  return cal ? t('nav.collections.newCalendar') : t('nav.collections.newList')
+})
 
 watch(state, (s) => {
   if (!s) return
@@ -50,7 +54,7 @@ function save() {
     }
     closeCollectionDialog()
   } catch (e) {
-    error.value = e instanceof ValidationError ? e.message : 'Could not save'
+    error.value = e instanceof ValidationError ? e.message : t('common.errors.couldNotSave')
   }
 }
 
@@ -58,25 +62,25 @@ async function remove() {
   const item = editing.value
   const s = state.value
   if (!item || !s) return
-  const count = tasks.tasks.filter((t) => (s.kind === 'calendar' ? t.calendarId === item.id : t.listId === item.id)).length
+  const count = tasks.tasks.filter((task) => (s.kind === 'calendar' ? task.calendarId === item.id : task.listId === item.id)).length
   const message =
     s.kind === 'calendar'
       ? count
-        ? `Its ${count} task${count === 1 ? '' : 's'} will move to another calendar.`
-        : 'This calendar has no tasks.'
+        ? t('nav.collections.calendarMoveTasks', { count })
+        : t('nav.collections.calendarEmpty')
       : count
-        ? `Its ${count} task${count === 1 ? '' : 's'} will be kept without a list.`
-        : 'This list has no tasks.'
-  const ok = await confirmDialog({ title: `Delete “${item.name}”?`, message, confirmLabel: 'Delete', danger: true })
+        ? t('nav.collections.listKeepTasks', { count })
+        : t('nav.collections.listEmpty')
+  const ok = await confirmDialog({ title: t('nav.collections.deleteTitle', { name: item.name }), message, confirmLabel: t('common.actions.delete'), danger: true })
   if (!ok) return
   try {
     if (s.kind === 'calendar') {
       const fallback = collections.deleteCalendar(item.id)
-      if (count) toast.show(`Tasks moved to ${fallback.name}`)
+      if (count) toast.show(t('nav.collections.tasksMoved', { name: fallback.name }))
     } else collections.deleteList(item.id)
     closeCollectionDialog()
   } catch (e) {
-    toast.error(e instanceof ValidationError ? e.message : 'Could not delete')
+    toast.error(e instanceof ValidationError ? e.message : t('common.errors.couldNotDelete'))
   }
 }
 </script>
@@ -85,19 +89,19 @@ async function remove() {
   <Modal :open="!!state" :title="title" size="sm" @close="closeCollectionDialog">
     <form class="form" @submit.prevent="save">
       <label class="field">
-        <span class="field-label">Name</span>
-        <input v-model="name" class="input" type="text" maxlength="60" autocomplete="off" data-1p-ignore data-lpignore="true" data-form-type="other" required data-autofocus :aria-invalid="!!error" :placeholder="state?.kind === 'calendar' ? 'e.g. Side project' : 'e.g. Groceries'" />
+        <span class="field-label">{{ t('nav.collections.name') }}</span>
+        <input v-model="name" class="input" type="text" maxlength="60" autocomplete="off" data-1p-ignore data-lpignore="true" data-form-type="other" required data-autofocus :aria-invalid="!!error" :placeholder="state?.kind === 'calendar' ? t('nav.collections.calendarPlaceholder') : t('nav.collections.listPlaceholder')" />
       </label>
       <p v-if="error" class="err" role="alert">{{ error }}</p>
       <div class="field">
-        <span class="field-label">Colour</span>
+        <span class="field-label">{{ t('common.colors.label') }}</span>
         <ColorPicker v-model="color" />
       </div>
       <div class="actions">
-        <button v-if="editing" type="button" class="btn btn-ghost danger" @click="remove"><Trash2 />Delete</button>
+        <button v-if="editing" type="button" class="btn btn-ghost danger" @click="remove"><Trash2 />{{ t('common.actions.delete') }}</button>
         <span class="spacer" />
-        <button type="button" class="btn btn-secondary" @click="closeCollectionDialog">Cancel</button>
-        <button type="submit" class="btn btn-primary" :disabled="!name.trim()">{{ editing ? 'Save' : 'Create' }}</button>
+        <button type="button" class="btn btn-secondary" @click="closeCollectionDialog">{{ t('common.actions.cancel') }}</button>
+        <button type="submit" class="btn btn-primary" :disabled="!name.trim()">{{ editing ? t('common.actions.save') : t('common.actions.create') }}</button>
       </div>
     </form>
   </Modal>

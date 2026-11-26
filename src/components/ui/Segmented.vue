@@ -31,6 +31,7 @@ defineEmits(['update:modelValue'])
   transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
 }
 .seg-btn:hover { color: var(--text); }
+html:lang(km) .seg-btn { height: auto; min-height: 28px; }
 .seg-btn[aria-checked='true'] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
-@media (pointer: coarse) { .seg-btn { height: 34px; } }
+@media (pointer: coarse) { .seg-btn { height: 34px; } html:lang(km) .seg-btn { min-height: 34px; } }
 </style>

@@ -13,6 +13,7 @@ import { dragState, startTaskDrag, wasDragging } from '@/composables/useDragTask
 import { layoutTimed, layoutWeekRow } from '@/utils/calendarLayout'
 import { formatDate, formatHourLabel, formatTime, minutesToTime, timeToMinutes } from '@/utils/date'
 import { isDone, isMultiDay } from '@/utils/task'
+import { t } from '@/i18n'
 
 /**
  * Week and day views: an all-day lane on top and a scrollable 24h grid.
@@ -187,6 +188,12 @@ const draggingKey = computed(() => dragState.value?.inst.key ?? null)
 
 const blockTime = (i) =>
   i.endTime ? `${formatTime(i.startTime, fmt.value)} – ${formatTime(i.endTime, fmt.value)}` : formatTime(i.startTime, fmt.value)
+/** "Habit: Read, 9am – 9:30am, completed" (screen readers). */
+function blockLabel(i) {
+  const name = i.habit ? t('calendar.event.habit', { title: i.title }) : i.title
+  const label = t('calendar.event.withTime', { label: name, time: blockTime(i) })
+  return isDone(i.status) ? t('calendar.event.completed', { label }) : label
+}
 const colorOf = (i) => habitCal.colorOf(i)
 const isSingle = computed(() => props.days.length === 1)
 </script>
@@ -202,7 +209,7 @@ const isSingle = computed(() => props.days.length === 1)
         type="button"
         class="day-head"
         :class="{ today: d === ui.today, selected: d === ui.selectedDate && !isSingle }"
-        :aria-label="`Open ${formatDate(d, { weekday: 'long', month: 'long', day: 'numeric' })}`"
+        :aria-label="t('calendar.timeGrid.openDay', { date: formatDate(d, { weekday: 'long', month: 'long', day: 'numeric' }) })"
         @click="emit('openDay', d)"
       >
         <span class="dname">{{ formatDate(d, { weekday: 'short' }) }}</span>
@@ -213,9 +220,9 @@ const isSingle = computed(() => props.days.length === 1)
     <!-- All-day lane -->
     <div class="allday-row">
       <div class="gutter allday-label">
-        <span>All day</span>
+        <span>{{ t('common.time.allDay') }}</span>
         <button v-if="allDay.hidden.some((h) => h > 0) || expanded" type="button" class="expand" @click="expanded = !expanded">
-          {{ expanded ? 'Less' : 'More' }}
+          {{ expanded ? t('common.actions.less') : t('common.actions.more') }}
         </button>
       </div>
       <div class="allday" :style="{ height: `${Math.max(1, allDay.lanes) * 24 + 8}px` }">
@@ -230,7 +237,7 @@ const isSingle = computed(() => props.days.length === 1)
         </div>
         <template v-for="(n, col) in allDay.hidden" :key="'h' + col">
           <button v-if="n > 0" type="button" class="more" :style="{ left: `calc(${(col / days.length) * 100}% + 3px)`, top: `${4 + (ALLDAY_LANES - 1) * 24}px`, width: `calc(${100 / days.length}% - 6px)` }" @click="expanded = true">
-            +{{ n }} more
+            {{ t('calendar.more', { count: n }) }}
           </button>
         </template>
       </div>
@@ -263,7 +270,7 @@ const isSingle = computed(() => props.days.length === 1)
               :style="{ ...blockStyle(b), '--c': colorOf(b.inst) }"
               role="button"
               tabindex="0"
-              :aria-label="`${b.inst.habit ? 'Habit: ' : ''}${b.inst.title}, ${blockTime(b.inst)}${isDone(b.inst.status) ? ', completed' : ''}`"
+              :aria-label="blockLabel(b.inst)"
               @pointerdown.stop="onBlockDown($event, b.inst)"
               @click.stop="onBlockClick(b.inst)"
               @keydown.enter="onBlockClick(b.inst)"
@@ -440,5 +447,14 @@ const isSingle = computed(() => props.days.length === 1)
   .tg { --gutter: 48px; }
   .cards { --gutter: 56px; }
   .hour { right: 6px; font-size: 10px; }
+}
+
+/* Khmer: "9 ព្រឹក" / "ពេញមួយថ្ងៃ" are wider than "9 AM" / "All day". */
+html:lang(km) .tg { --gutter: 68px; }
+html:lang(km) .cards { --gutter: 72px; }
+html:lang(km) .allday-label { text-align: right; line-height: 1.4; }
+@media (max-width: 767px) {
+  html:lang(km) .tg { --gutter: 58px; }
+  html:lang(km) .cards { --gutter: 62px; }
 }
 </style>

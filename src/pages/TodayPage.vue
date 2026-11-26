@@ -8,7 +8,8 @@ import TaskItem from '@/components/task/TaskItem.vue'
 import InlineAdd from '@/components/task/InlineAdd.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import SunnyMascot from '@/components/brand/SunnyMascot.vue'
-import { MOTIVATION } from '@/constants'
+import { MOTIVATION_COUNT } from '@/constants'
+import { t } from '@/i18n'
 import { useTaskStore } from '@/stores/tasks'
 import { useUiStore } from '@/stores/ui'
 import { useSettingsStore } from '@/stores/settings'
@@ -26,14 +27,17 @@ const toast = useToast()
 
 const greeting = computed(() => {
   const h = ui.now.getHours()
-  const part = h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
+  const part = h < 5 ? 'night' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'
   const name = settings.settings.userName.trim().split(/\s+/)[0]
-  return name ? `${part}, ${name}` : part
+  return name ? t(`today.greeting.${part}Name`, { name }) : t(`today.greeting.${part}`)
 })
 const motivation = computed(() => {
   const n = +ui.today.replace(/-/g, '')
-  return MOTIVATION[n % MOTIVATION.length]
+  return t(`today.motivation.${n % MOTIVATION_COUNT}`)
 })
+
+/** Splits a message around one {slot} so the number can be styled (word order differs per language). */
+const around = (key, slot, params) => t(key, params).split(`{${slot}}`)
 
 /**
  * Everything on today's date (across all calendars): open tasks first, timed
@@ -64,7 +68,7 @@ function moveOverdueToToday() {
     const s = store.moveInstance(i, ui.today)
     for (const [k, v] of s) if (!snap.has(k)) snap.set(k, v)
   }
-  toast.undoable(`Moved ${snap.size} task${snap.size === 1 ? '' : 's'} to today`, () => store.restore(snap))
+  toast.undoable(t('today.overdue.moved', { count: snap.size }), () => store.restore(snap))
 }
 
 /** Sunny follows the day: cheers when all is done, dozes late at night. */
@@ -108,50 +112,50 @@ const maxBar = computed(() => Math.max(1, ...stats.week.value.counts))
       <header class="head">
         <div class="head-text">
           <p class="date">{{ formatDate(ui.today, { weekday: 'long', month: 'long', day: 'numeric' }) }}</p>
-          <h1 class="greet display">{{ greeting }}.</h1>
+          <h1 class="greet display">{{ greeting }}</h1>
           <p class="motto">{{ motivation }}</p>
         </div>
-        <div class="head-sunny" :title="allDone ? 'All done — Sunny is proud of you!' : 'Hi, I’m Sunny!'"><SunnyMascot :mood="sunnyMood" /></div>
+        <div class="head-sunny" :title="allDone ? t('today.sunny.proud') : t('today.sunny.hi')"><SunnyMascot :mood="sunnyMood" /></div>
         <div class="progress">
-          <p class="p-text"><strong>{{ completed }}</strong> of {{ total }} done</p>
+          <p class="p-text">{{ around('today.progress.text', 'done', { total })[0] }}<strong>{{ completed }}</strong>{{ around('today.progress.text', 'done', { total })[1] }}</p>
           <div
             class="bar-track"
             role="progressbar"
             :aria-valuenow="completed"
             aria-valuemin="0"
             :aria-valuemax="total"
-            :aria-label="`${completed} of ${total} tasks completed`"
+            :aria-label="t('ui.progress.tasksCompleted', { done: completed, total })"
           >
             <span class="bar-fill" :style="{ transform: `scaleX(${total ? completed / total : 0})` }" />
           </div>
         </div>
       </header>
 
-      <dl class="ledger" aria-label="Today's overview">
-        <div><dt>Planned</dt><dd>{{ total }}</dd></div>
-        <div><dt>Done</dt><dd>{{ completed }}</dd></div>
-        <div><dt>Left</dt><dd>{{ total - completed }}</dd></div>
-        <div :class="{ warn: overdue.length }"><dt>Overdue</dt><dd>{{ overdue.length }}</dd></div>
+      <dl class="ledger" :aria-label="t('today.ledger.label')">
+        <div><dt>{{ t('today.ledger.planned') }}</dt><dd>{{ total }}</dd></div>
+        <div><dt>{{ t('today.ledger.done') }}</dt><dd>{{ completed }}</dd></div>
+        <div><dt>{{ t('today.ledger.left') }}</dt><dd>{{ total - completed }}</dd></div>
+        <div :class="{ warn: overdue.length }"><dt>{{ t('today.ledger.overdue') }}</dt><dd>{{ overdue.length }}</dd></div>
       </dl>
 
       <section v-if="overdue.length" class="block">
         <div class="block-head">
-          <h2 class="b-title late">Overdue</h2>
+          <h2 class="b-title late">{{ t('today.overdue.title') }}</h2>
           <span class="count">{{ overdue.length }}</span>
-          <button type="button" class="btn btn-soft btn-sm" @click="moveOverdueToToday">Move all to today<ArrowRight /></button>
+          <button type="button" class="btn btn-soft btn-sm" @click="moveOverdueToToday">{{ t('today.overdue.moveAll') }}<ArrowRight /></button>
         </div>
         <div class="list">
           <TaskItem v-for="i in overdue.slice(0, 20)" :key="i.key" :inst="i" />
         </div>
-        <RouterLink v-if="overdue.length > 20" to="/tasks?filter=overdue" class="see-all">See all {{ overdue.length }} overdue tasks</RouterLink>
+        <RouterLink v-if="overdue.length > 20" to="/tasks?filter=overdue" class="see-all">{{ t('today.overdue.seeAll', { count: overdue.length }) }}</RouterLink>
       </section>
 
       <section class="block">
         <div class="block-head">
-          <h2 class="b-title">Today</h2>
+          <h2 class="b-title">{{ t('common.date.today') }}</h2>
           <span class="count">{{ todayItems.length }}</span>
         </div>
-        <InlineAdd class="add-top" :defaults="addDefaults" placeholder="Add a task for today — try “Call mom at 6pm”" />
+        <InlineAdd class="add-top" :defaults="addDefaults" :placeholder="t('today.add.placeholder')" />
         <TransitionGroup tag="div" name="list" class="list">
           <!-- Timed tasks follow the clock; only tasks without a time can be dragged into order. -->
           <TaskItem
@@ -169,34 +173,34 @@ const maxBar = computed(() => Math.max(1, ...stats.week.value.counts))
           <div v-if="allDone" class="all-done" role="status">
             <div class="ad-sunny"><SunnyMascot mood="happy" /></div>
             <div>
-              <p class="ad-title">All done for today!</p>
-              <p class="ad-text">Every task is ticked off. Time to rest — Sunny is proud of you.</p>
+              <p class="ad-title">{{ t('today.allDone.title') }}</p>
+              <p class="ad-text">{{ t('today.allDone.text') }}</p>
             </div>
           </div>
         </Transition>
-        <EmptyState v-if="!todayItems.length" mood="happy" title="Your day is wide open" text="Add something you would like to get done today." />
+        <EmptyState v-if="!todayItems.length" mood="happy" :title="t('today.empty.title')" :text="t('today.empty.text')" />
       </section>
 
       <section v-if="activeGoals.length" class="block" aria-labelledby="today-goals">
         <div class="block-head">
-          <h2 id="today-goals" class="b-title">Goals</h2>
-          <RouterLink to="/goals" class="all-goals">All goals<ArrowRight /></RouterLink>
+          <h2 id="today-goals" class="b-title">{{ t('today.goals.title') }}</h2>
+          <RouterLink to="/goals" class="all-goals">{{ t('today.goals.all') }}<ArrowRight /></RouterLink>
         </div>
         <div class="goal-list">
           <RouterLink v-for="g in activeGoals" :key="g.id" :to="`/goals/${g.id}`" class="goal-row">
             <GoalIcon :icon="g.icon" :color="g.color" :size="32" />
             <span class="gr-body">
               <span class="gr-title">{{ g.title }}</span>
-              <ProgressBar :percent="goals.goalProgress(g.id).percent" :color="g.color" :label="`${g.title}: ${goals.goalProgress(g.id).percent}%`" />
+              <ProgressBar :percent="goals.goalProgress(g.id).percent" :color="g.color" :label="t('today.goals.progressLabel', { title: g.title, percent: goals.goalProgress(g.id).percent })" />
               <span v-if="nextDeadline(g.id)" class="gr-meta" :class="{ late: nextDeadline(g.id).dueDate < ui.today }">
-                Next: {{ nextDeadline(g.id).title }} · {{ relativeDayLabel(nextDeadline(g.id).dueDate, ui.today) }}
+                {{ t('today.goals.next', { title: nextDeadline(g.id).title, when: relativeDayLabel(nextDeadline(g.id).dueDate, ui.today) }) }}
               </span>
             </span>
             <span class="gr-pct">{{ goals.goalProgress(g.id).percent }}%</span>
           </RouterLink>
         </div>
         <div v-if="milestoneDeadlines.length" class="ms-due">
-          <p class="ms-due-title">Milestone deadlines</p>
+          <p class="ms-due-title">{{ t('today.goals.milestoneDeadlines') }}</p>
           <RouterLink v-for="d in milestoneDeadlines" :key="d.m.id" :to="`/goals/${d.g.id}?tab=milestones`" class="ms-due-row">
             <span class="dot" :style="{ '--c': d.g.color || 'var(--primary)' }" />
             <span class="mdr-title">{{ d.m.title }} <span class="mdr-goal">· {{ d.g.title }}</span></span>
@@ -205,22 +209,22 @@ const maxBar = computed(() => Math.max(1, ...stats.week.value.counts))
         </div>
       </section>
 
-      <section class="block" aria-label="This week">
+      <section class="block" :aria-label="t('common.date.thisWeek')">
         <div class="block-head">
-          <h2 class="b-title">This week</h2>
-          <span v-if="stats.streak.value" class="streak" :title="`${stats.streak.value}-day streak`"><Flame />{{ stats.streak.value }}-day streak</span>
+          <h2 class="b-title">{{ t('common.date.thisWeek') }}</h2>
+          <span v-if="stats.streak.value" class="streak" :title="t('today.week.streak', { count: stats.streak.value })"><Flame />{{ t('today.week.streak', { count: stats.streak.value }) }}</span>
         </div>
         <div class="week-body">
-          <div class="bars" role="img" :aria-label="`Completed per day this week: ${stats.week.value.counts.join(', ')}`">
+          <div class="bars" role="img" :aria-label="t('today.week.chartLabel', { counts: stats.week.value.counts.join(', ') })">
             <div v-for="(c, idx) in stats.week.value.counts" :key="idx" class="bar-col">
               <span class="bar" :class="{ today: stats.week.value.days[idx] === ui.today }" :style="{ transform: `scaleY(${Math.max(0.04, c / maxBar)})` }" />
               <span class="bar-lbl">{{ formatDate(stats.week.value.days[idx], { weekday: 'narrow' }) }}</span>
             </div>
           </div>
           <p class="ins-nums">
-            <span><strong>{{ stats.week.value.total }}</strong> done this week</span>
-            <span><strong>{{ stats.week.value.lastWeek }}</strong> last week</span>
-            <span><strong>{{ stats.month.value.total }}</strong> this month</span>
+            <span>{{ around('today.week.doneThisWeek', 'n')[0] }}<strong>{{ stats.week.value.total }}</strong>{{ around('today.week.doneThisWeek', 'n')[1] }}</span>
+            <span>{{ around('today.week.lastWeek', 'n')[0] }}<strong>{{ stats.week.value.lastWeek }}</strong>{{ around('today.week.lastWeek', 'n')[1] }}</span>
+            <span>{{ around('today.week.thisMonth', 'n')[0] }}<strong>{{ stats.month.value.total }}</strong>{{ around('today.week.thisMonth', 'n')[1] }}</span>
           </p>
         </div>
       </section>
@@ -234,9 +238,13 @@ const maxBar = computed(() => Math.max(1, ...stats.week.value.counts))
 .head-text { flex: 1; min-width: 0; }
 .date { font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--primary-text); text-transform: uppercase; letter-spacing: 0.08em; }
 .greet { font-size: var(--text-3xl); line-height: 1.15; margin: 6px 0 4px; color: var(--brand-ink); }
+html:lang(km) .greet { line-height: 1.5; }
 .motto { color: var(--text-2); }
 .progress { width: 180px; display: grid; gap: 8px; padding-bottom: 4px; }
 .p-text { font-size: var(--text-sm); color: var(--text-3); text-align: right; }
+.ledger > div { min-width: 0; }
+.ledger dt { overflow-wrap: anywhere; }
+.block-head { flex-wrap: wrap; }
 .p-text strong { color: var(--text); font-weight: var(--weight-semibold); }
 .bar-track { height: 6px; border-radius: 3px; background: var(--surface-sunken); overflow: hidden; }
 .bar-fill { display: block; height: 100%; background: var(--primary); transform-origin: left; transition: transform var(--dur-slow) var(--ease-out); }

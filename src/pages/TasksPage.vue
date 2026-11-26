@@ -9,6 +9,7 @@ import { useTaskStore } from '@/stores/tasks'
 import { useCollectionsStore } from '@/stores/collections'
 import { useGoalStore } from '@/stores/goals'
 import { useUiStore } from '@/stores/ui'
+import { t } from '@/i18n'
 import { emptyFilter, makePredicate } from '@/utils/filters'
 import { compareByDate, compareInstances } from '@/utils/task'
 
@@ -60,7 +61,7 @@ const groups = computed(() => {
     byList.set(k, arr)
   }
   const out = collections.sortedLists.map((l) => ({ id: l.id, label: l.name, items: (byList.get(l.id) ?? []).sort(sort) }))
-  out.push({ id: 'none', label: 'No list', items: (byList.get('') ?? []).sort(sort) })
+  out.push({ id: 'none', label: t('pages.tasks.noList'), items: (byList.get('') ?? []).sort(sort) })
   return out
 })
 
@@ -72,12 +73,12 @@ const addDefaults = computed(() => ({ listId: listId.value }))
     <div class="page-inner">
       <header class="ph">
         <h1 v-if="activeList" class="pt"><span class="dot" :style="{ '--c': activeList.color }" />{{ activeList.name }}</h1>
-        <p class="sub">{{ matched.length }} task{{ matched.length === 1 ? '' : 's' }}</p>
+        <p class="sub">{{ t('common.count.tasks', { count: matched.length }) }}</p>
       </header>
       <FilterBar v-model="filter" :hide-lists="!!listId" class="fb" />
-      <InlineAdd :defaults="addDefaults" :placeholder="activeList ? `Add to ${activeList.name}` : 'Add a task'" class="ia" />
+      <InlineAdd :defaults="addDefaults" :placeholder="activeList ? t('pages.tasks.addTo', { name: activeList.name }) : t('pages.tasks.addTask')" class="ia" />
       <GroupedTaskList :groups="groups" :show-list="false" />
-      <EmptyState v-if="!matched.length" mood="sleepy" title="No tasks here" text="Add a task above, or change the filters." />
+      <EmptyState v-if="!matched.length" mood="sleepy" :title="t('pages.tasks.empty.title')" :text="t('pages.tasks.empty.text')" />
     </div>
   </div>
 </template>

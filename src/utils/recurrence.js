@@ -1,4 +1,5 @@
-import { addDays, addMonths, addYears, daysInMonth, diffDays, fromKey, makeKey, startOfWeek, weekday } from './date'
+import { locale, t } from '@/i18n'
+import { addDays, addMonths, addYears, daysInMonth, diffDays, formatDate, fromKey, makeKey, startOfWeek, weekday, weekdayNames } from './date'
 
 /**
  * Recurrence expansion.
@@ -135,22 +136,29 @@ export function isOccurrence(seriesStart, rule, date) {
   return occurrencesInRange(seriesStart, rule, date, date).length === 1
 }
 
-const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-
+/**
+ * "Every week on Mon, Wed", "Every 2 months on day 5"… in the app language.
+ * English output is fixed (tests assert it); Khmer uses full weekday names.
+ */
 export function describeRecurrence(rule, seriesStart) {
   const n = Math.max(1, rule.interval || 1)
-  const unit = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' }[rule.freq]
-  let text = n === 1 ? `Every ${unit}` : `Every ${n} ${unit}s`
-  if (rule.freq === 'daily' && n === 1) text = 'Daily'
+  let text = n === 1 ? t(`tasks.recurrence.every.${rule.freq}`) : t(`tasks.recurrence.everyN.${rule.freq}`, { n })
+  if (rule.freq === 'daily' && n === 1) text = t('tasks.recurrence.daily')
   if (rule.freq === 'weekly') {
     const days = rule.byWeekday?.length ? [...rule.byWeekday].sort() : seriesStart ? [weekday(seriesStart)] : []
     const isWeekdays = days.length === 5 && [1, 2, 3, 4, 5].every((d) => days.includes(d))
-    if (isWeekdays && n === 1) text = 'Every weekday'
-    else if (days.length) text += ` on ${days.map((d) => WEEKDAY_NAMES[d]).join(', ')}`
+    if (isWeekdays && n === 1) text = t('tasks.recurrence.everyWeekday')
+    else if (days.length) {
+      const names = weekdayNames(0, locale.value === 'km' ? 'long' : 'short')
+      text = t('tasks.recurrence.onDays', { text, days: days.map((d) => names[d]).join(', ') })
+    }
   }
-  if (rule.freq === 'monthly' && rule.lastDayOfMonth) text += ' on the last day'
-  else if (rule.freq === 'monthly' && seriesStart) text += ` on day ${fromKey(seriesStart).getDate()}`
-  if (rule.until) text += ` until ${rule.until}`
-  if (rule.count) text += `, ${rule.count} times`
+  if (rule.freq === 'monthly' && rule.lastDayOfMonth) text = t('tasks.recurrence.onLastDay', { text })
+  else if (rule.freq === 'monthly' && seriesStart) text = t('tasks.recurrence.onDay', { text, day: fromKey(seriesStart).getDate() })
+  if (rule.until) {
+    const date = locale.value === 'km' ? formatDate(rule.until, { day: 'numeric', month: 'short', year: 'numeric' }) : rule.until
+    text = t('tasks.recurrence.until', { text, date })
+  }
+  if (rule.count) text = t('tasks.recurrence.times', { text, count: rule.count })
   return text
 }

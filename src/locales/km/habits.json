@@ -1,0 +1,74 @@
+{
+  "frequency": {
+    "daily": "រាល់ថ្ងៃ",
+    "weekly": "រាល់សប្ដាហ៍",
+    "monthly": "រាល់ខែ",
+    "everyDay": "រាល់ថ្ងៃ",
+    "onceWeek": "សប្ដាហ៍ម្ដង",
+    "twiceWeek": "សប្ដាហ៍ពីរដង",
+    "timesWeek": "{count} ដងក្នុងមួយសប្ដាហ៍",
+    "onceMonth": "ខែម្ដង",
+    "twiceMonth": "ខែពីរដង",
+    "timesMonth": "{count} ដងក្នុងមួយខែ"
+  },
+  "period": {
+    "day": "ថ្ងៃ",
+    "week": "សប្ដាហ៍",
+    "month": "ខែ"
+  },
+  "streak": {
+    "day": "{count} ថ្ងៃ",
+    "week": "{count} សប្ដាហ៍",
+    "month": "{count} ខែ",
+    "dayTitle": "{count} ថ្ងៃជាប់ៗគ្នា",
+    "weekTitle": "{count} សប្ដាហ៍ជាប់ៗគ្នា",
+    "monthTitle": "{count} ខែជាប់ៗគ្នា"
+  },
+  "progress": {
+    "daily": "{count}/{target} ថ្ងៃនេះ",
+    "weekly": "{count}/{target} សប្ដាហ៍នេះ",
+    "monthly": "{count}/{target} ខែនេះ"
+  },
+  "summary": {
+    "label": "សង្ខេបទម្លាប់",
+    "doneToday": "ធ្វើរួចថ្ងៃនេះ",
+    "goalsMet": "បានសម្រេចគោលដៅ",
+    "bestStreak": "ជាប់ៗគ្នាយូរបំផុត"
+  },
+  "page": {
+    "newHabit": "ទម្លាប់ថ្មី",
+    "edit": "កែសម្រួល {name}",
+    "lastDays": "{name}, {count} ថ្ងៃចុងក្រោយ",
+    "dayCheck": "{name} — {date}"
+  },
+  "empty": {
+    "title": "កសាងទម្លាប់ ម្ដងមួយថ្ងៃៗ",
+    "text": "តាមដានរឿងតូចៗដែលអ្នកចង់ធ្វើជាប្រចាំ — រាល់ថ្ងៃ ពីរបីដងក្នុងមួយសប្ដាហ៍ ឬរាល់ខែ។",
+    "cta": "បង្កើតទម្លាប់ដំបូងរបស់អ្នក"
+  },
+  "dialog": {
+    "newTitle": "ទម្លាប់ថ្មី",
+    "editTitle": "កែសម្រួលទម្លាប់",
+    "name": "ឈ្មោះ",
+    "namePlaceholder": "ឧ. ផឹកទឹក, អានសៀវភៅ 20 ទំព័រ",
+    "howOften": "ញឹកញាប់ប៉ុណ្ណា",
+    "goal": "គោលដៅ",
+    "fewerDays": "បន្ថយថ្ងៃ",
+    "moreDays": "បន្ថែមថ្ងៃ",
+    "perWeek": "ថ្ងៃក្នុងមួយសប្ដាហ៍",
+    "perMonth": "ថ្ងៃក្នុងមួយខែ",
+    "time": "ម៉ោង",
+    "timeHintSet": "បង្ហាញលើប្រតិទិនរបស់អ្នកនៅម៉ោងនេះ។",
+    "timeHintEmpty": "បន្ថែមម៉ោង ដើម្បីបង្ហាញទម្លាប់នេះលើប្រតិទិនរបស់អ្នក។",
+    "note": "កំណត់ចំណាំ",
+    "notePlaceholder": "ហេតុអ្វីវាសំខាន់ ឬអ្នកនឹងធ្វើវាដោយរបៀបណា",
+    "deleteTitle": "លុប “{name}” មែនទេ?",
+    "deleteMessage": "ការធីក {count} របស់វាក៏នឹងត្រូវលុបដែរ។",
+    "deleteNoCheckins": "ទម្លាប់នេះមិនទាន់មានការធីកនៅឡើយទេ។",
+    "deleted": "បានលុប “{name}”"
+  },
+  "validation": {
+    "nameRequired": "សូមដាក់ឈ្មោះឲ្យទម្លាប់របស់អ្នក",
+    "nameTooLong": "ឈ្មោះត្រូវមានតិចជាង 80 តួអក្សរ"
+  }
+}

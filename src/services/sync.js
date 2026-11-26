@@ -1,6 +1,7 @@
 import { shallowRef } from 'vue'
 import { deleteMany, getAll, getOne, openDb, requestToPromise, txDone } from './db'
-import { enableOutbox, persistence } from './persistence'
+import { conflictFieldLabels, enableOutbox, persistence } from './persistence'
+import { t } from '@/i18n'
 import { sb } from './supabase'
 import {
   CATEGORY_COLUMNS,
@@ -483,7 +484,7 @@ export class SyncEngine {
       // Edited on another device after we last saw it: keep the newer version.
       const kept = rowToTask(server)
       await this.adopt(kept)
-      this.handlers.notify(`“${kept.title}” was changed on another device, so it was kept.`)
+      this.handlers.notify(t('sync.conflict.deviceKept', { title: kept.title }))
       return
     }
 
@@ -535,13 +536,13 @@ export class SyncEngine {
         if (!resurrect)
           this.handlers.notify(
             conflicts.length
-              ? `“${merged.title}” was also changed on another device. Kept your latest edit for: ${conflicts.join(', ')}.`
-              : `“${merged.title}” was also changed on another device. Both changes were kept.`,
+              ? t('sync.conflict.deviceKeptLatest', { title: merged.title, fields: conflictFieldLabels(conflicts) })
+              : t('sync.conflict.deviceBothKept', { title: merged.title }),
           )
         return
       }
     }
-    throw new Error('Could not resolve a conflicting edit; will retry.')
+    throw new Error(t('sync.conflict.unresolved'))
   }
 
   /**

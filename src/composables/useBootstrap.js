@@ -11,6 +11,7 @@ import { useHabitStore } from '@/stores/habits'
 import { useSettingsStore } from '@/stores/settings'
 import { useUiStore } from '@/stores/ui'
 import { useToast } from './useToast'
+import { t } from '@/i18n'
 
 const status = ref('idle')
 const error = ref(null)
@@ -19,6 +20,9 @@ let engine = null
 let loadedFor = null
 let unloading = null
 let generation = 0
+
+/** True while a workspace is loaded, so its settings can be saved. */
+export const workspaceReady = () => status.value === 'ready'
 
 /** The active sync engine (cloud mode, signed in), if any. */
 export const currentSync = () => engine
@@ -42,7 +46,7 @@ export function useBootstrap() {
       // Changes are kept and retried; tell the user once, not on every retry.
       if (Date.now() - lastErrorToast > 60_000) {
         lastErrorToast = Date.now()
-        toast.error('Couldn’t save your latest change. Daynest will keep retrying.')
+        toast.error(t('sync.saveError'))
       }
     })
     // Another window/tab of Daynest saved something: refresh just that.
@@ -125,7 +129,7 @@ export function useBootstrap() {
           hydrate(snap, false)
           sync.start().catch(() => {}) // status shows in the sync indicator
         } else {
-          if (!navigator.onLine) throw new Error('Connect to the internet to load your account on this device for the first time')
+          if (!navigator.onLine) throw new Error(t('sync.firstLoadOffline'))
           await sync.start()
           const snap = await persistence.loadAll()
           if (!current()) return

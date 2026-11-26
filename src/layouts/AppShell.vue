@@ -14,6 +14,7 @@ import { useIsMobile } from '@/composables/useMediaQuery'
 import { useShortcuts } from '@/composables/useShortcuts'
 import { useReminders } from '@/composables/useReminders'
 import { useUiStore } from '@/stores/ui'
+import { t } from '@/i18n'
 
 // Dialogs that aren't needed for first paint are split out.
 const loadQuickAdd = () => import('@/components/task/QuickAdd.vue')
@@ -41,12 +42,12 @@ const toast = useToast()
 watch(
   updateReady,
   (ready) => {
-    if (ready) toast.show('A new version of Daynest is ready.', { action: { label: 'Reload', run: applyUpdate }, timeout: 24 * 3600_000 })
+    if (ready) toast.show(t('app.update.ready'), { action: { label: t('common.actions.reload'), run: applyUpdate }, timeout: 24 * 3600_000 })
   },
   { immediate: true },
 )
 watch(online, (on) => {
-  if (!on) toast.show('You’re offline. Keep going — changes are saved on this device.', { timeout: 5000 })
+  if (!on) toast.show(t('app.offlineToast'), { timeout: 5000 })
 })
 const currentRoute = useRoute()
 const router = useRouter()
@@ -64,7 +65,7 @@ watch(
 
 <template>
   <div class="shell" :class="{ mobile: isMobile }">
-    <a href="#main" class="skip">Skip to content</a>
+    <a href="#main" class="skip">{{ t('app.skipToContent') }}</a>
     <Sidebar v-if="!isMobile" />
     <div class="main-col">
       <TopBar ref="topbar" />

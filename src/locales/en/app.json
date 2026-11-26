@@ -1,0 +1,15 @@
+{
+  "boot": {
+    "errorTitle": "Daynest couldn’t open your data",
+    "loading": "Loading Daynest"
+  },
+  "update": {
+    "ready": "A new version of Daynest is ready."
+  },
+  "offlineToast": "You’re offline. Keep going — changes are saved on this device.",
+  "skipToContent": "Skip to content",
+  "install": {
+    "button": "Install Daynest",
+    "done": "Daynest is installed. You can open it from your apps."
+  }
+}

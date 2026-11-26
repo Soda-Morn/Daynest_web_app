@@ -8,7 +8,8 @@ import AppShell from '@/layouts/AppShell.vue'
 // so people who are already signed in never download them.
 const AuthLayout = defineAsyncComponent(() => import('@/layouts/AuthLayout.vue'))
 import DaynestLogo from '@/components/brand/DaynestLogo.vue'
-import { APP_TAGLINE } from '@/constants/brand'
+import { locale, t } from '@/i18n'
+import { updateDocumentTitle } from '@/router'
 import { useBootstrap } from '@/composables/useBootstrap'
 import { useAuthStore } from '@/stores/auth'
 import { cloudEnabled } from '@/services/supabase'
@@ -17,6 +18,9 @@ const { status, error, load, unload, loadedFor } = useBootstrap()
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
+
+// Keep the browser tab title in the current language.
+watch(locale, () => updateDocumentTitle(route))
 
 /** Sign-in pages render without the app shell. */
 const authPage = computed(() => !!route.meta.auth)
@@ -70,13 +74,13 @@ function retry() {
   <AppShell v-else-if="status === 'ready'" />
   <div v-else-if="status === 'error'" class="boot" role="alert">
     <DaynestLogo :size="40" />
-    <p class="t">Daynest couldn’t open your data</p>
+    <p class="t">{{ t('app.boot.errorTitle') }}</p>
     <p class="m">{{ error }}.</p>
-    <button type="button" class="btn btn-primary" @click="retry"><RotateCcw />Try again</button>
+    <button type="button" class="btn btn-primary" @click="retry"><RotateCcw />{{ t('common.actions.retry') }}</button>
   </div>
-  <div v-else class="boot" aria-busy="true" aria-label="Loading Daynest">
+  <div v-else class="boot" aria-busy="true" :aria-label="t('app.boot.loading')">
     <DaynestLogo :size="40" class="pulse" />
-    <p class="tag">{{ APP_TAGLINE }}</p>
+    <p class="tag">{{ t('common.tagline') }}</p>
   </div>
 </template>
 

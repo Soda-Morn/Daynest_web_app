@@ -1,0 +1,101 @@
+{
+  "appName": "Daynest",
+  "tagline": "Make room for what matters.",
+  "actions": {
+    "add": "Add",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "undo": "Undo",
+    "create": "Create",
+    "remove": "Remove",
+    "retry": "Try again",
+    "back": "Back",
+    "more": "More",
+    "less": "Less",
+    "clear": "Clear",
+    "confirm": "Confirm",
+    "done": "Done",
+    "reload": "Reload",
+    "showMore": "Show more",
+    "seeAll": "See all",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "duplicate": "Duplicate",
+    "rename": "Rename",
+    "open": "Open"
+  },
+  "date": {
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "yesterday": "Yesterday",
+    "noDate": "No date",
+    "thisWeek": "This week",
+    "nextWeek": "Next week",
+    "later": "Later",
+    "earlier": "Earlier",
+    "day": "Day",
+    "week": "Week",
+    "month": "Month",
+    "year": "Year"
+  },
+  "time": {
+    "am": "AM",
+    "pm": "PM",
+    "allDay": "All day",
+    "minutes": { "one": "{count} minute", "other": "{count} minutes" },
+    "hours": { "one": "{count} hour", "other": "{count} hours" },
+    "days": { "one": "{count} day", "other": "{count} days" }
+  },
+  "priority": {
+    "label": "Priority",
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "urgent": "Urgent",
+    "flagTitle": "{level} priority"
+  },
+  "status": {
+    "label": "Status",
+    "todo": "To do",
+    "in_progress": "In progress",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
+  },
+  "reminder": {
+    "atStart": "At start time",
+    "minutesBefore": { "one": "{count} minute before", "other": "{count} minutes before" },
+    "hoursBefore": { "one": "{count} hour before", "other": "{count} hours before" },
+    "daysBefore": { "one": "{count} day before", "other": "{count} days before" }
+  },
+  "colors": {
+    "softPurple": "Soft purple",
+    "lilac": "Lilac",
+    "softBlue": "Soft blue",
+    "softGreen": "Soft green",
+    "warmYellow": "Warm yellow",
+    "mutedRose": "Muted rose",
+    "label": "Colour"
+  },
+  "language": {
+    "label": "Language",
+    "labelBoth": "Language / ភាសា",
+    "choose": "Choose language",
+    "en": "English",
+    "km": "ភាសាខ្មែរ",
+    "switchTo": "Switch to {name}"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "couldNotSave": "Could not save",
+    "couldNotDelete": "Could not delete"
+  },
+  "loading": "Loading…",
+  "optional": "(optional)",
+  "count": {
+    "tasks": { "one": "{count} task", "other": "{count} tasks" },
+    "of": "{done} of {total}"
+  }
+}

@@ -39,9 +39,9 @@ function daynestServiceWorker() {
       const urls = new Set(['/', '/index.html'])
       for (const [fileName, item] of Object.entries(bundle)) {
         if (fileName.endsWith('.map')) continue
-        // Only the Latin font subsets are precached; extended/Vietnamese
-        // subsets are cached the first time a page actually needs them.
-        if (fileName.endsWith('.woff2') && !/-latin-(?:wght|opsz)-/.test(fileName)) continue
+        // Only the Latin UI font and the Khmer font are precached (so both
+        // languages work offline); other subsets are cached when first needed.
+        if (fileName.endsWith('.woff2') && !/plus-jakarta-sans-latin-(?:wght|opsz)-|noto-sans-khmer-khmer-wght-/.test(fileName)) continue
         urls.add('/' + fileName)
         hash.update(fileName)
         hash.update(item.type === 'chunk' ? item.code : item.source)

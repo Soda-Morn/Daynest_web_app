@@ -6,6 +6,7 @@ import { addDays, fromKey, timeToMinutes } from '@/utils/date'
 import { isDone } from '@/utils/task'
 import { showNotification } from '@/pwa/pwa'
 import { useToast } from './useToast'
+import { t } from '@/i18n'
 
 /**
  * Task reminders, checked on the shared 30s clock for yesterday–tomorrow
@@ -56,10 +57,10 @@ export function useReminders() {
 }
 
 function describe(mins) {
-  if (mins === 0) return 'Starting now'
-  if (mins % (24 * 60) === 0) return `Tomorrow at this time`
-  if (mins >= 60) return `Starts in ${mins / 60} h`
-  return `Starts in ${mins} min`
+  if (mins === 0) return t('tasks.reminders.startingNow')
+  if (mins % (24 * 60) === 0) return t('tasks.reminders.tomorrowAtThisTime')
+  if (mins >= 60) return t('tasks.reminders.startsInHours', { count: mins / 60 })
+  return t('tasks.reminders.startsInMinutes', { count: mins })
 }
 
 export function notificationSupport() {

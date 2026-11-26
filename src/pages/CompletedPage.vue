@@ -7,6 +7,7 @@ import { useUiStore } from '@/stores/ui'
 import { useStats } from '@/composables/useStats'
 import { relativeDayLabel, toKey } from '@/utils/date'
 import { occurrenceInstance, oneOffInstance } from '@/utils/task'
+import { t as tr } from '@/i18n'
 
 /** Completed tasks (and recurring occurrences), newest first, grouped by day. */
 const store = useTaskStore()
@@ -35,7 +36,7 @@ const groups = computed(() => {
   }
   return [...map].map(([k, items]) => ({
     id: k,
-    label: k === 'unknown' ? 'Earlier' : relativeDayLabel(k, ui.today),
+    label: k === 'unknown' ? tr('common.date.earlier') : relativeDayLabel(k, ui.today),
     items,
   }))
 })
@@ -44,18 +45,20 @@ const groups = computed(() => {
 <template>
   <div class="page">
     <div class="page-inner">
-      <dl class="ledger summary" aria-label="Productivity summary">
-        <div><dt>This week</dt><dd>{{ stats.week.value.total }}</dd></div>
-        <div><dt>This month</dt><dd>{{ stats.month.value.total }}</dd></div>
-        <div><dt>Day streak</dt><dd>{{ stats.streak.value }}</dd></div>
-        <div><dt>All time</dt><dd>{{ completed.length }}</dd></div>
+      <dl class="ledger summary" :aria-label="tr('pages.completed.summaryLabel')">
+        <div><dt>{{ tr('common.date.thisWeek') }}</dt><dd>{{ stats.week.value.total }}</dd></div>
+        <div><dt>{{ tr('pages.completed.thisMonth') }}</dt><dd>{{ stats.month.value.total }}</dd></div>
+        <div><dt>{{ tr('pages.completed.dayStreak') }}</dt><dd>{{ stats.streak.value }}</dd></div>
+        <div><dt>{{ tr('pages.completed.allTime') }}</dt><dd>{{ completed.length }}</dd></div>
       </dl>
       <GroupedTaskList :groups="groups" />
-      <EmptyState v-if="!completed.length" mood="look" title="Nothing completed yet" text="Finished tasks collect here so you can look back on your progress." />
+      <EmptyState v-if="!completed.length" mood="look" :title="tr('pages.completed.empty.title')" :text="tr('pages.completed.empty.text')" />
     </div>
   </div>
 </template>
 
 <style scoped>
 .summary { margin-bottom: var(--space-6); }
+.summary > div { min-width: 0; }
+.summary dt { overflow-wrap: anywhere; }
 </style>

@@ -1,0 +1,205 @@
+{
+  "recurringNeedsDate": "Recurring tasks need a date",
+  "fields": {
+    "title": "Title",
+    "date": "Date",
+    "endDate": "End date",
+    "time": "Time",
+    "start": "Start",
+    "end": "End",
+    "startTime": "Start time",
+    "endTime": "End time",
+    "repeat": "Repeat",
+    "calendar": "Calendar",
+    "list": "List",
+    "noList": "No list",
+    "goal": "Goal",
+    "noGoal": "No goal",
+    "milestone": "Milestone",
+    "noMilestone": "No milestone",
+    "description": "Description",
+    "subtasks": "Subtasks",
+    "notes": "Notes"
+  },
+  "item": {
+    "completedSuffix": ", completed",
+    "dragToReorder": "Drag to reorder (Alt + arrow keys)",
+    "complete": "Complete {title}",
+    "recurring": "Recurring",
+    "hasNotes": "Has notes",
+    "openGoal": "Open goal “{title}”",
+    "reschedule": "Reschedule"
+  },
+  "detail": {
+    "title": "Task details",
+    "changeDate": "Change date",
+    "taskActions": "Task actions",
+    "moreActions": "More actions",
+    "showDetails": "Show details",
+    "closeDetails": "Close details",
+    "editsApplyTo": "Edits apply to",
+    "applyEditsTo": "Apply edits to",
+    "scope": {
+      "this": "This",
+      "future": "Following",
+      "all": "All"
+    },
+    "details": "Details",
+    "duration": "Duration",
+    "estimatedMinutes": "Estimated minutes",
+    "actualMinutes": "Actual minutes",
+    "minEstimated": "min estimated",
+    "minActual": "min actual",
+    "remind": "Remind",
+    "removeReminder": "Remove reminder {label}",
+    "addReminder": "Add reminder",
+    "addReminderOption": "Add reminder…",
+    "minBefore": "{count} min before",
+    "remindersCount": "{count} reminders",
+    "stamps": "Created {created} · Updated {updated}",
+    "needsTitle": "A task needs a title"
+  },
+  "quickAdd": {
+    "title": "New task",
+    "placeholder": "What do you need to do?",
+    "inputLabel": "Task title — dates, times and #calendar are understood",
+    "try": "Try:",
+    "plainHint": "Type your task, then use the buttons below to set its date, time and priority.",
+    "descriptionPlaceholder": "Add a description (optional)",
+    "addAnother": "Add another",
+    "enterKey": "Enter",
+    "enterToSave": "{key} to save",
+    "addTask": "Add task"
+  },
+  "inlineAdd": {
+    "placeholder": "Add a task",
+    "priority": {
+      "low": "low",
+      "medium": "medium",
+      "high": "high",
+      "urgent": "urgent"
+    }
+  },
+  "filters": {
+    "quickFilters": "Quick filters",
+    "all": "All",
+    "upcoming": "Upcoming",
+    "overdue": "Overdue",
+    "filters": "Filters",
+    "clearFilters": "Clear filters"
+  },
+  "list": {
+    "showMoreRemaining": "Show more ({count} remaining)"
+  },
+  "subtasks": {
+    "label": "Subtask: {title}",
+    "remove": "Remove {title}",
+    "add": "Add subtask"
+  },
+  "notes": {
+    "formatting": "Formatting",
+    "toolHint": "{label} ({hint})",
+    "tools": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "strikethrough": "Strikethrough",
+      "heading": "Heading",
+      "bulletedList": "Bulleted list",
+      "numberedList": "Numbered list",
+      "checklist": "Checklist",
+      "quote": "Quote",
+      "code": "Code",
+      "link": "Link"
+    },
+    "placeholder": "Write notes… use the toolbar for bold, lists and more",
+    "tip": {
+      "bold": "**bold**",
+      "italic": "*italic*",
+      "list": "- list",
+      "todo": "- [ ] to-do"
+    },
+    "empty": "Add notes, links or a checklist…",
+    "viewLabel": "Notes — press Enter to edit",
+    "checklistItem": "Checklist item",
+    "linkPlaceholder": "link"
+  },
+  "repeat": {
+    "doesNotRepeat": "Does not repeat",
+    "everyDay": "Every day",
+    "everyWeekday": "Every weekday (Mon–Fri)",
+    "everyWeekOn": "Every week on {day}",
+    "everyMonthOnDay": "Every month on day {day}",
+    "everyMonthLastDay": "Every month on the last day",
+    "everyYear": "Every year",
+    "custom": "Custom…",
+    "setDateFirst": "Set a date to make it repeat.",
+    "every": "Every",
+    "interval": "Interval",
+    "unit": "Unit",
+    "units": {
+      "daily": "day(s)",
+      "weekly": "week(s)",
+      "monthly": "month(s)",
+      "yearly": "year(s)"
+    },
+    "daysOfWeek": "Days of week",
+    "ends": "Ends",
+    "never": "Never",
+    "onDate": "On date",
+    "after": "After",
+    "occurrences": "Occurrences",
+    "times": "times",
+    "apply": "Apply"
+  },
+  "recurrence": {
+    "every": {
+      "daily": "Every day",
+      "weekly": "Every week",
+      "monthly": "Every month",
+      "yearly": "Every year"
+    },
+    "everyN": {
+      "daily": "Every {n} days",
+      "weekly": "Every {n} weeks",
+      "monthly": "Every {n} months",
+      "yearly": "Every {n} years"
+    },
+    "daily": "Daily",
+    "everyWeekday": "Every weekday",
+    "onDays": "{text} on {days}",
+    "onLastDay": "{text} on the last day",
+    "onDay": "{text} on day {day}",
+    "until": "{text} until {date}",
+    "times": "{text}, {count} times"
+  },
+  "dateMenu": {
+    "chooseDate": "Choose date",
+    "thisWeekend": "This weekend"
+  },
+  "toast": {
+    "added": "Task added",
+    "addedOn": "Task added · {day}",
+    "completed": "Completed \"{title}\"",
+    "deleted": "Task deleted",
+    "duplicated": "Task duplicated",
+    "dateRemoved": "Date removed",
+    "movedTo": "Moved to {day}",
+    "movedToOccurrence": "Moved to {day} (this occurrence)"
+  },
+  "dialogs": {
+    "editRecurring": "Edit recurring task",
+    "applyTo": "Apply to",
+    "deleteRecurring": "Delete recurring task",
+    "deleteTitle": "Delete task?",
+    "deleteMessage": "\"{title}\" will be deleted. You can undo right after."
+  },
+  "reminders": {
+    "startingNow": "Starting now",
+    "tomorrowAtThisTime": "Tomorrow at this time",
+    "startsInHours": "Starts in {count} h",
+    "startsInMinutes": "Starts in {count} min"
+  },
+  "validation": {
+    "titleRequired": "Task title is required"
+  }
+}

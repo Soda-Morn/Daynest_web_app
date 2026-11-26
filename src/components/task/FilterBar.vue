@@ -5,6 +5,8 @@ import Dropdown from '@/components/ui/Dropdown.vue'
 import { PRIORITIES } from '@/constants'
 import { useCollectionsStore } from '@/stores/collections'
 import { useGoalStore } from '@/stores/goals'
+import { t } from '@/i18n'
+import { priorityLabel } from '@/i18n/labels'
 const props = defineProps({
   modelValue: { type: Object, required: true },
   quick: { type: Array, default: () => ['all', 'today', 'upcoming', 'overdue', 'unscheduled', 'completed'] },
@@ -16,13 +18,13 @@ const goals = useGoalStore()
 const goalIds = computed(() => props.modelValue.goalIds ?? [])
 const goalOptions = computed(() => goals.sortedGoals.filter((g) => g.status !== 'archived' || goalIds.value.includes(g.id)))
 
-const LABELS = {
-  all: 'All',
-  today: 'Today',
-  upcoming: 'Upcoming',
-  overdue: 'Overdue',
-  unscheduled: 'No date',
-  completed: 'Completed',
+const LABEL_KEYS = {
+  all: 'tasks.filters.all',
+  today: 'common.date.today',
+  upcoming: 'tasks.filters.upcoming',
+  overdue: 'tasks.filters.overdue',
+  unscheduled: 'common.date.noDate',
+  completed: 'common.status.completed',
 }
 
 const extraCount = computed(
@@ -40,7 +42,7 @@ function toggle(key, value) {
 
 <template>
   <div class="filters">
-    <div class="quick" role="toolbar" aria-label="Quick filters">
+    <div class="quick" role="toolbar" :aria-label="t('tasks.filters.quickFilters')">
       <button
         v-for="q in quick"
         :key="q"
@@ -49,16 +51,16 @@ function toggle(key, value) {
         :aria-pressed="modelValue.quick === q"
         @click="set({ quick: q })"
       >
-        {{ LABELS[q] }}
+        {{ t(LABEL_KEYS[q]) }}
       </button>
     </div>
-    <Dropdown placement="bottom-end" :width="260" label="Filters">
-      <template #trigger="{ toggle: t }">
-        <button type="button" class="chip" :class="{ active: extraCount }" @click="t">
-          <SlidersHorizontal />Filters<span v-if="extraCount" class="count">{{ extraCount }}</span>
+    <Dropdown placement="bottom-end" :width="260" :label="t('tasks.filters.filters')">
+      <template #trigger="{ toggle: openMenu }">
+        <button type="button" class="chip" :class="{ active: extraCount }" @click="openMenu">
+          <SlidersHorizontal />{{ t('tasks.filters.filters') }}<span v-if="extraCount" class="count">{{ extraCount }}</span>
         </button>
       </template>
-      <div class="menu-label">Priority</div>
+      <div class="menu-label">{{ t('common.priority.label') }}</div>
       <button
         v-for="p in PRIORITIES"
         :key="p.value"
@@ -68,11 +70,11 @@ function toggle(key, value) {
         :aria-checked="modelValue.priorities.includes(p.value)"
         @click="toggle('priorities', p.value)"
       >
-        <Flag :class="`p-${p.value}`" />{{ p.label }}
+        <Flag :class="`p-${p.value}`" />{{ priorityLabel(p.value) }}
         <Check v-if="modelValue.priorities.includes(p.value)" class="tick" />
       </button>
       <div class="menu-sep" />
-      <div class="menu-label">Calendar</div>
+      <div class="menu-label">{{ t('tasks.fields.calendar') }}</div>
       <button
         v-for="c in collections.sortedCalendars"
         :key="c.id"
@@ -87,7 +89,7 @@ function toggle(key, value) {
       </button>
       <template v-if="!hideLists">
         <div class="menu-sep" />
-        <div class="menu-label">List</div>
+        <div class="menu-label">{{ t('tasks.fields.list') }}</div>
         <button
           v-for="l in collections.sortedLists"
           :key="l.id"
@@ -103,7 +105,7 @@ function toggle(key, value) {
       </template>
       <template v-if="goalOptions.length">
         <div class="menu-sep" />
-        <div class="menu-label">Goal</div>
+        <div class="menu-label">{{ t('tasks.fields.goal') }}</div>
         <button
           v-for="g in goalOptions"
           :key="g.id"
@@ -118,8 +120,8 @@ function toggle(key, value) {
         </button>
       </template>
     </Dropdown>
-    <button v-if="extraCount" type="button" class="chip" aria-label="Clear filters" @click="set({ priorities: [], calendarIds: [], listIds: [], goalIds: [] })">
-      <X />Clear
+    <button v-if="extraCount" type="button" class="chip" :aria-label="t('tasks.filters.clearFilters')" @click="set({ priorities: [], calendarIds: [], listIds: [], goalIds: [] })">
+      <X />{{ t('common.actions.clear') }}
     </button>
   </div>
 </template>

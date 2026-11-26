@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { t } from '@/i18n'
 
 /**
  * The single Supabase client for the app.
@@ -56,14 +57,14 @@ export function sb() {
 export function friendlyError(e) {
   const err = e
   const msg = err?.message ?? String(e)
-  if (/Failed to fetch|NetworkError|network/i.test(msg)) return 'Can’t reach the server. Check your internet connection.'
-  if (/Invalid login credentials/i.test(msg)) return 'Email or password is incorrect.'
-  if (/Email not confirmed/i.test(msg)) return 'Please confirm your email first. Check your inbox for the link.'
-  if (/User already registered/i.test(msg)) return 'An account with this email already exists. Try signing in.'
-  if (/Password should|weak password|password.*characters/i.test(msg))
-    return 'Choose a password with at least 6 characters.'
-  if (/rate limit|too many/i.test(msg)) return 'Too many attempts. Please wait a minute and try again.'
-  if (/same_password|different from the old/i.test(msg)) return 'Choose a password you haven’t used for this account.'
-  if (err?.code === '42501' || /row-level security/i.test(msg)) return 'You don’t have permission to do that.'
-  return msg || 'Something went wrong. Please try again.'
+  if (/Failed to fetch|NetworkError|network/i.test(msg)) return t('auth.server.offline')
+  if (/Invalid login credentials/i.test(msg)) return t('auth.server.badLogin')
+  if (/Email not confirmed/i.test(msg)) return t('auth.server.notConfirmed')
+  if (/User already registered/i.test(msg)) return t('auth.server.exists')
+  if (/Password should|weak password|password.*characters/i.test(msg)) return t('auth.server.weakPassword')
+  if (/rate limit|too many/i.test(msg)) return t('auth.server.rateLimit')
+  if (/same_password|different from the old/i.test(msg)) return t('auth.server.samePassword')
+  if (err?.code === '42501' || /row-level security/i.test(msg)) return t('auth.server.forbidden')
+  // Anything else is the server's own (English) message.
+  return msg || t('common.errors.generic')
 }

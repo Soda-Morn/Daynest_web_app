@@ -8,6 +8,7 @@ import { useUiStore } from '@/stores/ui'
 import { useSettingsStore } from '@/stores/settings'
 import { addDays, formatDate, relativeDayLabel, startOfWeek } from '@/utils/date'
 import { useIncremental } from '@/composables/useIncremental'
+import { t } from '@/i18n'
 
 /**
  * Chronological list grouped into Today / Tomorrow / This week / Next week /
@@ -29,11 +30,11 @@ const groups = computed(() => {
   const thisWeekEnd = addDays(weekStart, 6)
   const nextWeekEnd = addDays(weekStart, 13)
   const buckets = [
-    { id: 'today', label: 'Today', days: [] },
-    { id: 'tomorrow', label: 'Tomorrow', days: [] },
-    { id: 'week', label: 'This week', days: [] },
-    { id: 'next', label: 'Next week', days: [] },
-    { id: 'later', label: 'Later', days: [] },
+    { id: 'today', label: t('common.date.today'), days: [] },
+    { id: 'tomorrow', label: t('common.date.tomorrow'), days: [] },
+    { id: 'week', label: t('common.date.thisWeek'), days: [] },
+    { id: 'next', label: t('common.date.nextWeek'), days: [] },
+    { id: 'later', label: t('common.date.later'), days: [] },
   ]
   const seen = new Set()
   const keys = [...map.value.keys()].sort()
@@ -65,14 +66,14 @@ const setSentinel = (el) => (sentinel.value = el ?? null)
 function dayLabel(d) {
   return d === ui.today || d === addDays(ui.today, 1)
     ? formatDate(d, { weekday: 'long', month: 'short', day: 'numeric' })
-    : relativeDayLabel(d, ui.today) + ' · ' + formatDate(d, { month: 'short', day: 'numeric' })
+    : t('calendar.agenda.dayWithDate', { day: relativeDayLabel(d, ui.today), date: formatDate(d, { month: 'short', day: 'numeric' }) })
 }
 </script>
 
 <template>
   <div class="agenda page">
     <div class="page-inner">
-      <EmptyState v-if="!groups.length" mood="sleepy" title="Nothing scheduled" text="Tasks with a date in the next weeks will appear here." />
+      <EmptyState v-if="!groups.length" mood="sleepy" :title="t('calendar.agenda.emptyTitle')" :text="t('calendar.agenda.emptyText')" />
       <div class="rows">
         <template v-for="r in visible" :key="r.key">
           <h2 v-if="r.kind === 'group'" class="g-title">{{ r.label }}</h2>
@@ -81,10 +82,12 @@ function dayLabel(d) {
         </template>
       </div>
       <div v-if="hasMore" :ref="setSentinel" class="more-wrap">
-        <button type="button" class="btn btn-ghost btn-sm" @click="more">Show more</button>
+        <button type="button" class="btn btn-ghost btn-sm" @click="more">{{ t('common.actions.showMore') }}</button>
       </div>
       <div v-else class="more-wrap">
-        <button type="button" class="btn btn-secondary btn-sm" @click="days += 60">Show more · until {{ formatDate(addDays(end, 60), { month: 'short', day: 'numeric' }) }}</button>
+        <button type="button" class="btn btn-secondary btn-sm" @click="days += 60">
+          {{ t('calendar.agenda.showMoreUntil', { date: formatDate(addDays(end, 60), { month: 'short', day: 'numeric' }) }) }}
+        </button>
       </div>
     </div>
   </div>

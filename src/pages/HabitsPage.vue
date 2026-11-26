@@ -6,8 +6,9 @@ import HabitDialog from '@/components/habit/HabitDialog.vue'
 import { useHabitStore } from '@/stores/habits'
 import { useSettingsStore } from '@/stores/settings'
 import { useUiStore } from '@/stores/ui'
-import { addDays, formatTime, fromKey } from '@/utils/date'
-import { frequencyLabel, periodNoun, progressOn, streakOf } from '@/utils/habits'
+import { addDays, formatDate, formatTime, fromKey } from '@/utils/date'
+import { frequencyLabel, periodUnit, progressOn, streakOf } from '@/utils/habits'
+import { t } from '@/i18n'
 
 /** Habits: check off the last seven days, see this period's progress and the streak. */
 const store = useHabitStore()
@@ -18,12 +19,11 @@ const DAYS = 7
 const days = computed(() =>
   Array.from({ length: DAYS }, (_, i) => {
     const key = addDays(ui.today, i - (DAYS - 1))
-    const d = fromKey(key)
     return {
       key,
-      weekday: d.toLocaleDateString(undefined, { weekday: 'narrow' }),
-      day: d.getDate(),
-      long: d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }),
+      weekday: formatDate(key, { weekday: 'narrow' }),
+      day: fromKey(key).getDate(),
+      long: formatDate(key, { weekday: 'long', month: 'long', day: 'numeric' }),
       isToday: key === ui.today,
     }
   }),
@@ -51,7 +51,9 @@ const summary = computed(() => {
   }
 })
 
-const periodWord = (f) => (f === 'weekly' ? 'this week' : f === 'monthly' ? 'this month' : 'today')
+const progressLabel = (r) => t(`habits.progress.${r.habit.frequency}`, { count: r.progress.count, target: r.progress.target })
+const streakLabel = (r) => t(`habits.streak.${periodUnit(r.habit.frequency)}`, { count: r.streak })
+const streakTitle = (r) => t(`habits.streak.${periodUnit(r.habit.frequency)}Title`, { count: r.streak })
 
 const dialogOpen = ref(false)
 const editingId = ref(null)
@@ -69,12 +71,12 @@ function openEdit(id) {
   <div class="page">
     <div class="page-inner habits">
       <div class="head">
-        <dl v-if="rows.length" class="ledger summary" aria-label="Habit summary">
-          <div><dt>Done today</dt><dd>{{ summary.doneToday }}<span class="of">/{{ summary.dueToday }}</span></dd></div>
-          <div><dt>Goals met</dt><dd>{{ summary.onTrack }}<span class="of">/{{ rows.length }}</span></dd></div>
-          <div><dt>Best streak</dt><dd>{{ summary.best }}</dd></div>
+        <dl v-if="rows.length" class="ledger summary" :aria-label="t('habits.summary.label')">
+          <div><dt>{{ t('habits.summary.doneToday') }}</dt><dd>{{ summary.doneToday }}<span class="of">/{{ summary.dueToday }}</span></dd></div>
+          <div><dt>{{ t('habits.summary.goalsMet') }}</dt><dd>{{ summary.onTrack }}<span class="of">/{{ rows.length }}</span></dd></div>
+          <div><dt>{{ t('habits.summary.bestStreak') }}</dt><dd>{{ summary.best }}</dd></div>
         </dl>
-        <button type="button" class="btn btn-primary new" @click="openNew"><Plus />New habit</button>
+        <button type="button" class="btn btn-primary new" @click="openNew"><Plus />{{ t('habits.page.newHabit') }}</button>
       </div>
 
       <template v-if="rows.length">
@@ -90,7 +92,7 @@ function openEdit(id) {
         <ul class="list">
           <li v-for="r in rows" :key="r.habit.id" class="card row" :style="{ '--c': r.habit.color }">
             <div class="info">
-              <button type="button" class="name-btn" :title="`Edit ${r.habit.name}`" @click="openEdit(r.habit.id)">
+              <button type="button" class="name-btn" :title="t('habits.page.edit', { name: r.habit.name })" @click="openEdit(r.habit.id)">
                 <span class="name">{{ r.habit.name }}</span>
                 <Pencil class="edit-ic" aria-hidden="true" />
               </button>
@@ -98,14 +100,14 @@ function openEdit(id) {
               <p class="meta">
                 <span>{{ frequencyLabel(r.habit) }}<template v-if="r.habit.time"> · {{ formatTime(r.habit.time, settings.settings.timeFormat) }}</template></span>
                 <span v-if="r.habit.frequency !== 'daily'" class="prog" :class="{ met: r.progress.met }">
-                  {{ r.progress.count }}/{{ r.progress.target }} {{ periodWord(r.habit.frequency) }}
+                  {{ progressLabel(r) }}
                 </span>
-                <span v-if="r.streak" class="streak" :title="`${r.streak} ${periodNoun(r.habit.frequency, r.streak)} in a row`">
-                  <Flame aria-hidden="true" />{{ r.streak }} {{ periodNoun(r.habit.frequency, r.streak) }}
+                <span v-if="r.streak" class="streak" :title="streakTitle(r)">
+                  <Flame aria-hidden="true" />{{ streakLabel(r) }}
                 </span>
               </p>
             </div>
-            <div class="days" role="group" :aria-label="`${r.habit.name}, last ${DAYS} days`">
+            <div class="days" role="group" :aria-label="t('habits.page.lastDays', { name: r.habit.name, count: DAYS })">
               <button
                 v-for="d in days"
                 :key="d.key"
@@ -113,7 +115,7 @@ function openEdit(id) {
                 class="check"
                 :class="{ on: r.done.has(d.key), today: d.isToday }"
                 :aria-pressed="r.done.has(d.key)"
-                :aria-label="`${r.habit.name} — ${d.long}`"
+                :aria-label="t('habits.page.dayCheck', { name: r.habit.name, date: d.long })"
                 :title="d.long"
                 @click="store.toggle(r.habit.id, d.key)"
               >
@@ -124,8 +126,8 @@ function openEdit(id) {
         </ul>
       </template>
 
-      <EmptyState v-else mood="happy" title="Build a habit, one day at a time" text="Track the small things you want to do regularly — daily, a few times a week, or each month.">
-        <button type="button" class="btn btn-primary" @click="openNew"><Plus />Create your first habit</button>
+      <EmptyState v-else mood="happy" :title="t('habits.empty.title')" :text="t('habits.empty.text')">
+        <button type="button" class="btn btn-primary" @click="openNew"><Plus />{{ t('habits.empty.cta') }}</button>
       </EmptyState>
     </div>
     <HabitDialog :open="dialogOpen" :habit-id="editingId" @close="dialogOpen = false" />

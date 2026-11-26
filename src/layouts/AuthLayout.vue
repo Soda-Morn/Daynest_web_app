@@ -4,7 +4,9 @@ import DaynestLogo from '@/components/brand/DaynestLogo.vue'
 import SunnyMascot from '@/components/brand/SunnyMascot.vue'
 import AuthSticker from '@/components/auth/AuthSticker.vue'
 import ToastHost from '@/components/ui/ToastHost.vue'
-import { APP_TAGLINE } from '@/constants/brand'
+import LanguageFlags from '@/components/i18n/LanguageFlags.vue'
+import { t } from '@/i18n'
+import { formatDate, todayKey } from '@/utils/date'
 
 /**
  * Layout for sign-in pages: the form card with "Sunny" peeking over it,
@@ -62,21 +64,21 @@ onMounted(() => {
 
 /* ---------------- "Today" preview (wide screens) ---------------- */
 
-const demo = [
-  { title: 'Morning stretch', time: '7:30' },
-  { title: 'Reply to emails', time: '9:00' },
-  { title: 'Water the plants', time: '18:00' },
-]
+const demo = computed(() => [
+  { key: 'stretch', title: t('auth.preview.stretch'), time: '7:30' },
+  { key: 'emails', title: t('auth.preview.emails'), time: '9:00' },
+  { key: 'plants', title: t('auth.preview.plants'), time: '18:00' },
+])
 const step = ref(1)
 let demoTimer = null
 const reduceMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 const wide = typeof matchMedia !== 'undefined' && matchMedia('(min-width: 960px)').matches
 onMounted(() => {
   if (reduceMotion || !wide) return
-  demoTimer = setInterval(() => (step.value = (step.value + 1) % (demo.length + 2)), 1500)
+  demoTimer = setInterval(() => (step.value = (step.value + 1) % (demo.value.length + 2)), 1500)
 })
-const doneCount = computed(() => Math.min(step.value, demo.length))
-const todayLabel = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })
+const doneCount = computed(() => Math.min(step.value, demo.value.length))
+const todayLabel = computed(() => formatDate(todayKey(), { weekday: 'long', month: 'short', day: 'numeric' }))
 
 onBeforeUnmount(() => {
   observer?.disconnect()
@@ -118,13 +120,16 @@ const vars = (s) => ({ '--x': s.x, '--y': s.y, '--size': s.size, '--r': s.r, '--
       <AuthSticker v-for="s in pageStickers" :key="s.name" :name="s.name" :style="vars(s)" />
     </div>
 
+    <!-- No top bar or profile menu before signing in: the language flags sit in the corner. -->
+    <LanguageFlags class="auth-langs" />
+
     <main class="shell">
       <section class="form-col">
         <header class="brand">
           <DaynestLogo :size="36" />
         </header>
 
-        <div class="mascot" title="Hi, I’m Sunny!" @mouseenter="doCheer" @click="doCheer">
+        <div class="mascot" :title="t('auth.mascotHello')" @mouseenter="doCheer" @click="doCheer">
           <SunnyMascot :mood="mood" animated />
         </div>
 
@@ -132,20 +137,20 @@ const vars = (s) => ({ '--x': s.x, '--y': s.y, '--size': s.size, '--r': s.r, '--
           <slot />
         </section>
 
-        <p class="tagline">{{ APP_TAGLINE }}</p>
+        <p class="tagline">{{ t('common.tagline') }}</p>
       </section>
 
       <aside class="art" aria-hidden="true">
         <div class="art-copy">
-          <p class="eyebrow">Your calm little planner</p>
-          <h2 class="art-title">Plan your day,<br />gently.</h2>
-          <p class="art-text">Tasks, calendar and reminders together in one cosy place, on every device.</p>
+          <p class="eyebrow">{{ t('auth.panel.eyebrow') }}</p>
+          <h2 class="art-title">{{ t('auth.panel.titleLine1') }}<br />{{ t('auth.panel.titleLine2') }}</h2>
+          <p class="art-text">{{ t('auth.panel.text') }}</p>
         </div>
 
         <div class="stage">
           <div class="mock">
             <div class="mock-head">
-              <span class="mock-title">Today</span>
+              <span class="mock-title">{{ t('common.date.today') }}</span>
               <span class="mock-date">{{ todayLabel }}</span>
             </div>
             <div class="mock-progress">
@@ -153,12 +158,12 @@ const vars = (s) => ({ '--x': s.x, '--y': s.y, '--size': s.size, '--r': s.r, '--
               <span class="mock-count">{{ doneCount }}/{{ demo.length }}</span>
             </div>
             <ul class="mock-list">
-              <li v-for="(t, i) in demo" :key="t.title" class="mock-row" :class="{ on: i < step }">
+              <li v-for="(d, i) in demo" :key="d.key" class="mock-row" :class="{ on: i < step }">
                 <span class="box">
                   <svg viewBox="0 0 16 16"><path d="M4 8.5 l2.6 2.6 L12 5.5" /></svg>
                 </span>
-                <span class="txt">{{ t.title }}</span>
-                <span class="time">{{ t.time }}</span>
+                <span class="txt">{{ d.title }}</span>
+                <span class="time">{{ d.time }}</span>
               </li>
             </ul>
           </div>
@@ -222,6 +227,7 @@ const vars = (s) => ({ '--x': s.x, '--y': s.y, '--size': s.size, '--r': s.r, '--
   justify-items: center;
 }
 .brand { margin-bottom: var(--space-2); animation: rise 500ms var(--ease-out) both; }
+.auth-langs { position: fixed; top: calc(var(--space-4) + env(safe-area-inset-top)); right: var(--space-4); z-index: 5; box-shadow: var(--shadow-xs); }
 .mascot {
   position: relative;
   z-index: 2;
@@ -295,6 +301,8 @@ const vars = (s) => ({ '--x': s.x, '--y': s.y, '--size': s.size, '--r': s.r, '--
   line-height: 1.08;
   letter-spacing: -0.03em;
 }
+/* Khmer script needs taller lines (stacked vowels/subscripts). */
+html:lang(km) .art-title { line-height: 1.45; letter-spacing: 0; }
 .art-text { margin-top: var(--space-3); max-width: 340px; font-size: var(--text-md); line-height: var(--leading); opacity: 0.88; }
 .art-copy > * { animation: rise 700ms var(--ease-out) both; }
 .art-copy > :nth-child(2) { animation-delay: 120ms; }

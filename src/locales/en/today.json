@@ -1,0 +1,67 @@
+{
+  "greeting": {
+    "night": "Good night.",
+    "morning": "Good morning.",
+    "afternoon": "Good afternoon.",
+    "evening": "Good evening.",
+    "nightName": "Good night, {name}.",
+    "morningName": "Good morning, {name}.",
+    "afternoonName": "Good afternoon, {name}.",
+    "eveningName": "Good evening, {name}."
+  },
+  "motivation": [
+    "Let's make today productive.",
+    "Small steps still move you forward.",
+    "One task at a time. You have got this.",
+    "Focus on what matters most today.",
+    "Progress, not perfection.",
+    "A calm plan makes a good day.",
+    "Start with the easiest win.",
+    "Future you will be grateful."
+  ],
+  "sunny": {
+    "hi": "Hi, I’m Sunny!",
+    "proud": "All done — Sunny is proud of you!"
+  },
+  "progress": {
+    "text": "{done} of {total} done"
+  },
+  "ledger": {
+    "label": "Today's overview",
+    "planned": "Planned",
+    "done": "Done",
+    "left": "Left",
+    "overdue": "Overdue"
+  },
+  "overdue": {
+    "title": "Overdue",
+    "moveAll": "Move all to today",
+    "moved": { "one": "Moved {count} task to today", "other": "Moved {count} tasks to today" },
+    "seeAll": "See all {count} overdue tasks"
+  },
+  "add": {
+    "placeholder": "Add a task for today — try “Call mom at 6pm”"
+  },
+  "allDone": {
+    "title": "All done for today!",
+    "text": "Every task is ticked off. Time to rest — Sunny is proud of you."
+  },
+  "empty": {
+    "title": "Your day is wide open",
+    "text": "Add something you would like to get done today."
+  },
+  "goals": {
+    "title": "Goals",
+    "all": "All goals",
+    "next": "Next: {title} · {when}",
+    "progressLabel": "{title}: {percent}%",
+    "milestoneDeadlines": "Milestone deadlines"
+  },
+  "week": {
+    "streak": "{count}-day streak",
+    "chartLabel": "Completed per day this week: {counts}",
+    "doneThisWeek": "{n} done this week",
+    "lastWeek": "{n} last week",
+    "thisMonth": "{n} this month"
+  }
+}

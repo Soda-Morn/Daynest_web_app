@@ -1,0 +1,239 @@
+{
+  "status": {
+    "active": "Active",
+    "paused": "Paused",
+    "completed": "Completed",
+    "archived": "Archived"
+  },
+  "categories": {
+    "learning": "Learning",
+    "career": "Career",
+    "health": "Health",
+    "personal": "Personal",
+    "finance": "Finance",
+    "creative": "Creative",
+    "travel": "Travel"
+  },
+  "icons": {
+    "target": "target",
+    "book": "book",
+    "code": "code",
+    "dumbbell": "dumbbell",
+    "heart": "heart",
+    "briefcase": "briefcase",
+    "graduation": "graduation",
+    "piggy": "piggy",
+    "plane": "plane",
+    "palette": "palette",
+    "music": "music",
+    "sprout": "sprout"
+  },
+  "duration": {
+    "hoursMinutes": "{h}h {m}m",
+    "hours": "{h}h",
+    "minutes": "{m}m"
+  },
+  "validation": {
+    "goalTitle": "Give your goal a title",
+    "targetBeforeStart": "The target date can’t be before the start date",
+    "milestoneTitle": "Give the milestone a title",
+    "milestoneNeedsGoal": "A milestone belongs to a goal"
+  },
+  "progress": {
+    "complete": "{percent}% complete",
+    "named": "{title}: {percent}% complete",
+    "tasks": "{done}/{total} tasks"
+  },
+  "dashboard": {
+    "overview": "Goals overview",
+    "goals": "Goals",
+    "active": "Active",
+    "completed": "Completed",
+    "overdue": "Overdue",
+    "progress": "Progress",
+    "newGoal": "New goal",
+    "showGoals": "Show goals",
+    "all": "All",
+    "noneHereTitle": "No goals here",
+    "noneHereText": {
+      "all": "You have no goals right now.",
+      "active": "You have no active goals right now.",
+      "completed": "You have no completed goals right now.",
+      "paused": "You have no paused goals right now.",
+      "archived": "You have no archived goals right now."
+    },
+    "emptyTitle": "Turn a big goal into small steps",
+    "emptyText": "Create a goal, split it into milestones, then add small tasks with dates. They show up in Today and on your calendar, and progress updates by itself.",
+    "step1": "Name your goal — e.g. “Learn Odoo 19”.",
+    "step2": "Add milestones — the big stages.",
+    "step3": "Add tasks to each milestone and give them dates.",
+    "createFirst": "Create your first goal",
+    "loadSamples": "Load sample goals (dev only)",
+    "removeSamples": "Remove sample goals (dev only)",
+    "removeSamplesTitle": "Remove sample goals?",
+    "removeSamplesMessage": "This deletes the {count} sample goals with their milestones and tasks. Your own goals and tasks are not touched."
+  },
+  "card": {
+    "target": "Target {date}",
+    "started": "Started {date}",
+    "range": "{start} → {end}",
+    "overdue": "Overdue"
+  },
+  "dialog": {
+    "newTitle": "New goal",
+    "editTitle": "Edit goal",
+    "achieve": "What do you want to achieve?",
+    "titlePlaceholder": "e.g. Learn Odoo 19",
+    "targetDate": "Target date",
+    "icon": "Icon",
+    "moreDetails": "More details",
+    "fewerDetails": "Fewer details",
+    "whyItMatters": "Why it matters",
+    "descriptionHint": "(description)",
+    "descriptionPlaceholder": "What will reaching this goal give you?",
+    "category": "Category",
+    "categoryPlaceholder": "e.g. Learning",
+    "startDate": "Start date",
+    "notes": "Notes",
+    "notesPlaceholder": "Resources, ideas, anything useful",
+    "create": "Create goal",
+    "couldNotSave": "Could not save the goal"
+  },
+  "milestoneDialog": {
+    "newTitle": "New milestone",
+    "editTitle": "Edit milestone",
+    "label": "Milestone",
+    "placeholder": "e.g. Build a custom module",
+    "deadline": "Deadline",
+    "description": "Description",
+    "descriptionPlaceholder": "What does “done” look like?",
+    "add": "Add milestone"
+  },
+  "milestone": {
+    "none": "No milestone",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "isComplete": "{title} is complete",
+    "complete": "Complete {title}",
+    "doneCount": "{done}/{total} done",
+    "progress": "{title}: {percent}%",
+    "actions": "Milestone actions",
+    "edit": "Edit milestone",
+    "empty": "No tasks yet — break this step into small actions you can finish in one sitting.",
+    "addTask": "Add a task to “{title}”",
+    "addTaskToGoal": "Add a task to this goal"
+  },
+  "detail": {
+    "back": "Goals",
+    "noTargetDate": "no target date",
+    "actions": "Goal actions",
+    "markCompleted": "Mark completed",
+    "pause": "Pause",
+    "resume": "Resume",
+    "reopen": "Reopen",
+    "archive": "Archive",
+    "restore": "Restore",
+    "deleteGoal": "Delete goal",
+    "done": "{n} done",
+    "remaining": "{n} remaining",
+    "milestones": {
+      "one": "{n} milestone",
+      "other": "{n} milestones"
+    },
+    "daysOverdue": {
+      "one": "{n} day overdue",
+      "other": "{n} days overdue"
+    },
+    "daysLeft": {
+      "one": "{n} day left",
+      "other": "{n} days left"
+    },
+    "sections": "Goal sections",
+    "tabs": {
+      "overview": "Overview",
+      "milestones": "Milestones",
+      "tasks": "Action items",
+      "timeline": "Timeline",
+      "notes": "Notes"
+    },
+    "startTitle": "Plan your first steps",
+    "startText": "Break “{title}” into a few milestones — the big stages — then add small tasks with dates. Or just add a first task now.",
+    "addMilestone": "Add a milestone",
+    "firstTaskPlaceholder": "Add a first task — try “Read the docs tomorrow”",
+    "nextUp": "Next up",
+    "allTasksDone": "Every task is done. 🎉 Add more, or mark the goal completed.",
+    "noTasks": "No tasks yet.",
+    "currentMilestone": "Current milestone",
+    "dueRelative": "due {date}",
+    "allMilestonesComplete": "All milestones are complete.",
+    "noMilestones": "No milestones yet.",
+    "deadlines": "Milestone deadlines",
+    "recentlyCompleted": "Recently completed",
+    "timeTotals": "Estimated {estimated} · Spent {spent}",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "newMilestonePlaceholder": "Add a milestone — e.g. “Build a custom module”",
+    "newMilestone": "New milestone",
+    "groups": {
+      "overdue": "Overdue",
+      "upcoming": "Upcoming",
+      "completed": "Completed"
+    },
+    "noActionItemsTitle": "No action items yet",
+    "noActionItemsText": "Add tasks here, or inside a milestone. Give them a date to see them in Today and on your calendar.",
+    "notes": "Notes",
+    "notesPlaceholder": "Resources, links, reflections, lessons learned…",
+    "notFoundTitle": "Goal not found",
+    "notFoundText": "It may have been deleted, or it hasn’t synced to this device yet.",
+    "backToGoals": "Back to goals"
+  },
+  "timeline": {
+    "start": "Start",
+    "now": "Now",
+    "due": "Due {date}",
+    "more": "+{n} more",
+    "otherTasks": "Other tasks",
+    "reached": "Goal reached",
+    "target": "Target",
+    "daysLate": {
+      "one": "{n} day late",
+      "other": "{n} days late"
+    },
+    "today": "today",
+    "daysLeft": {
+      "one": "{n} day left",
+      "other": "{n} days left"
+    },
+    "noTargetDate": "No target date yet"
+  },
+  "toast": {
+    "completed": "Goal completed — well done!",
+    "archived": "Goal archived",
+    "paused": "Goal paused",
+    "active": "Goal is active again",
+    "goalDeleted": "Goal deleted",
+    "milestoneDeleted": "Milestone deleted",
+    "milestoneCompleted": "Milestone completed",
+    "reopenHint": "Reopen one of its tasks to reopen this milestone.",
+    "movedTo": "Moved to “{name}”"
+  },
+  "confirm": {
+    "deleteTitle": "Delete “{title}”?",
+    "deleteGoalWithTasks": {
+      "one": "Its milestones are deleted. Its {count} task is kept in My Tasks. Tip: archive it instead to keep everything.",
+      "other": "Its milestones are deleted. Its {count} tasks are kept in My Tasks. Tip: archive it instead to keep everything."
+    },
+    "deleteGoalEmpty": "Its milestones are deleted too. Tip: archive it instead to keep it.",
+    "milestoneTasksStay": {
+      "one": "Its {count} task stays in this goal, under “No milestone”.",
+      "other": "Its {count} tasks stay in this goal, under “No milestone”."
+    },
+    "milestoneNoTasks": "This milestone has no tasks.",
+    "completeTitle": "Complete “{title}”?",
+    "completeMessage": {
+      "one": "This marks its {count} remaining task as completed.",
+      "other": "This marks its {count} remaining tasks as completed."
+    },
+    "complete": "Complete"
+  }
+}

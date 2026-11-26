@@ -5,6 +5,7 @@ import TaskDetailBody from './TaskDetailBody.vue'
 import { useUiStore } from '@/stores/ui'
 import { useTaskStore } from '@/stores/tasks'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { t } from '@/i18n'
 
 /** Side panel on desktop, bottom sheet on mobile. Same content either way. */
 const ui = useUiStore()
@@ -14,11 +15,11 @@ const open = computed(() => !!ui.detailKey && !!store.resolveInstance(ui.detailK
 </script>
 
 <template>
-  <Modal v-if="isMobile" :open="open" title="Task details" hide-header @close="ui.closeTask()">
+  <Modal v-if="isMobile" :open="open" :title="t('tasks.detail.title')" hide-header @close="ui.closeTask()">
     <TaskDetailBody />
   </Modal>
   <Transition v-else name="slide">
-    <aside v-if="open" class="side" aria-label="Task details">
+    <aside v-if="open" class="side" :aria-label="t('tasks.detail.title')">
       <TaskDetailBody />
     </aside>
   </Transition>

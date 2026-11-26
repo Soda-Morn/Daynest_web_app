@@ -4,6 +4,8 @@
  * noon, so daylight-saving transitions can never shift a day.
  */
 
+import { intlLocale, locale, t as tr } from '@/i18n'
+
 const pad = (n) => (n < 10 ? '0' + n : String(n))
 
 export function toKey(d) {
@@ -140,43 +142,61 @@ export function nowTime(now = new Date()) {
 
 /* ---------- Formatting (Intl formatters are cached; creating them is costly) ---------- */
 
+/*
+ * All display formatting follows the app language (Khmer month and weekday
+ * names in Khmer). Stored values never change: dates stay "YYYY-MM-DD" and
+ * times "HH:mm"; only what is shown is localized. Calendar stays Gregorian.
+ */
+
 const fmtCache = new Map()
 function fmt(opts) {
-  const id = JSON.stringify(opts)
+  const lang = intlLocale.value
+  const id = lang + JSON.stringify(opts)
   let f = fmtCache.get(id)
   if (!f) {
-    f = new Intl.DateTimeFormat(undefined, opts)
+    f = new Intl.DateTimeFormat(lang, opts)
     fmtCache.set(id, f)
   }
   return f
 }
 
+/**
+ * Khmer weekday abbreviations as Cambodians write them (Intl's short forms,
+ * e.g. "ព្រហ", read oddly, and its narrow forms repeat "ព"). Sunday first.
+ */
+const KM_WEEKDAY_SHORT = ['អា', 'ច', 'អ', 'ពុ', 'ព្រ', 'សុ', 'ស']
+
 export function formatDate(key, opts) {
+  if (locale.value === 'km' && opts && Object.keys(opts).length === 1 && (opts.weekday === 'short' || opts.weekday === 'narrow')) {
+    return KM_WEEKDAY_SHORT[fromKey(key).getDay()]
+  }
   return fmt(opts).format(fromKey(key))
 }
 
+/** "9am" / "9:30pm" (Khmer: "9 ព្រឹក" / "9:30 ល្ងាច"); 24h shows "21:30". */
 export function formatTime(t, format = '12h') {
   if (format === '24h') return t
   const h = +t.slice(0, 2)
   const m = t.slice(3, 5)
-  const suffix = h < 12 ? 'am' : 'pm'
   const h12 = h % 12 === 0 ? 12 : h % 12
-  return m === '00' ? `${h12}${suffix}` : `${h12}:${m}${suffix}`
+  const clock = m === '00' ? `${h12}` : `${h12}:${m}`
+  if (locale.value === 'km') return `${clock} ${h < 12 ? tr('common.time.am') : tr('common.time.pm')}`
+  return `${clock}${h < 12 ? 'am' : 'pm'}`
 }
 
 export function formatHourLabel(h, format) {
   if (format === '24h') return `${pad(h)}:00`
-  if (h === 0) return '12 AM'
-  if (h === 12) return '12 PM'
-  return h < 12 ? `${h} AM` : `${h - 12} PM`
+  const h12 = h % 12 === 0 ? 12 : h % 12
+  if (locale.value === 'km') return `${h12} ${h < 12 ? tr('common.time.am') : tr('common.time.pm')}`
+  return `${h12} ${h < 12 ? 'AM' : 'PM'}`
 }
 
 /** "Today", "Tomorrow", "Yesterday", weekday name within a week, otherwise "Nov 20". */
 export function relativeDayLabel(key, today) {
   const diff = diffDays(today, key)
-  if (diff === 0) return 'Today'
-  if (diff === 1) return 'Tomorrow'
-  if (diff === -1) return 'Yesterday'
+  if (diff === 0) return tr('common.date.today')
+  if (diff === 1) return tr('common.date.tomorrow')
+  if (diff === -1) return tr('common.date.yesterday')
   if (diff > 1 && diff < 7) return formatDate(key, { weekday: 'long' })
   const sameYear = key.slice(0, 4) === today.slice(0, 4)
   return formatDate(key, sameYear ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' })

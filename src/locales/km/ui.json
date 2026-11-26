@@ -1,0 +1,18 @@
+{
+  "scope": {
+    "prompt": "នេះជាកិច្ចការដដែលៗ។ {verb}៖",
+    "this": "តែលើកនេះ",
+    "future": "លើកនេះ និងលើកបន្ទាប់ៗ",
+    "all": "គ្រប់លើកទាំងអស់"
+  },
+  "toast": {
+    "dismiss": "បិទ"
+  },
+  "calendar": {
+    "prevMonth": "ខែមុន",
+    "nextMonth": "ខែបន្ទាប់"
+  },
+  "progress": {
+    "tasksCompleted": "បានបញ្ចប់កិច្ចការ {done} ក្នុងចំណោម {total}"
+  }
+}

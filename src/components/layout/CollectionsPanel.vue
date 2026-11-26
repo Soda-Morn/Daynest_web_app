@@ -6,6 +6,7 @@ import { useCollectionsStore } from '@/stores/collections'
 import { useTaskStore } from '@/stores/tasks'
 import { openCollectionDialog } from '@/composables/useCollectionDialog'
 import { isDone } from '@/utils/task'
+import { t } from '@/i18n'
 
 /** "My Calendars" + "Task Lists" sections (sidebar and mobile More page). */
 const collections = useCollectionsStore()
@@ -15,7 +16,7 @@ const route = useRoute()
 /** Open task count per list — one pass over the tasks. */
 const openByList = computed(() => {
   const m = new Map()
-  for (const t of store.byId.values()) if (t.listId && !isDone(t.status)) m.set(t.listId, (m.get(t.listId) ?? 0) + 1)
+  for (const task of store.byId.values()) if (task.listId && !isDone(task.status)) m.set(task.listId, (m.get(t.listId) ?? 0) + 1)
   return m
 })
 const activeList = computed(() => (route.path === '/tasks' && typeof route.query.list === 'string' ? route.query.list : null))
@@ -24,8 +25,8 @@ const activeList = computed(() => (route.path === '/tasks' && typeof route.query
 <template>
   <section class="sec" aria-labelledby="sec-cals">
     <div class="sec-head">
-      <h2 id="sec-cals" class="section-title">My calendars</h2>
-      <button type="button" class="icon-btn sm" aria-label="New calendar" title="New calendar" @click="openCollectionDialog('calendar')"><Plus /></button>
+      <h2 id="sec-cals" class="section-title">{{ t('nav.collections.myCalendars') }}</h2>
+      <button type="button" class="icon-btn sm" :aria-label="t('nav.collections.newCalendar')" :title="t('nav.collections.newCalendar')" @click="openCollectionDialog('calendar')"><Plus /></button>
     </div>
     <ul>
       <li v-for="c in collections.sortedCalendars" :key="c.id" class="row">
@@ -34,22 +35,22 @@ const activeList = computed(() => (route.path === '/tasks' && typeof route.query
           class="toggle"
           role="checkbox"
           :aria-checked="c.visible"
-          :aria-label="`Show ${c.name}`"
+          :aria-label="t('nav.collections.show', { name: c.name })"
           :style="{ '--c': c.color }"
           @click="collections.toggleCalendar(c.id)"
         >
           <span class="box"><Check :stroke-width="3.5" /></span>
           <span class="name">{{ c.name }}</span>
         </button>
-        <button type="button" class="icon-btn sm edit" :aria-label="`Edit ${c.name}`" @click="openCollectionDialog('calendar', c.id)"><Pencil /></button>
+        <button type="button" class="icon-btn sm edit" :aria-label="t('nav.collections.edit', { name: c.name })" @click="openCollectionDialog('calendar', c.id)"><Pencil /></button>
       </li>
     </ul>
   </section>
 
   <section class="sec" aria-labelledby="sec-lists">
     <div class="sec-head">
-      <h2 id="sec-lists" class="section-title">Task lists</h2>
-      <button type="button" class="icon-btn sm" aria-label="New list" title="New list" @click="openCollectionDialog('list')"><Plus /></button>
+      <h2 id="sec-lists" class="section-title">{{ t('nav.collections.taskLists') }}</h2>
+      <button type="button" class="icon-btn sm" :aria-label="t('nav.collections.newList')" :title="t('nav.collections.newList')" @click="openCollectionDialog('list')"><Plus /></button>
     </div>
     <ul>
       <li v-for="l in collections.sortedLists" :key="l.id" class="row">
@@ -58,7 +59,7 @@ const activeList = computed(() => (route.path === '/tasks' && typeof route.query
           <span class="name">{{ l.name }}</span>
           <span v-if="openByList.get(l.id)" class="count">{{ openByList.get(l.id) }}</span>
         </RouterLink>
-        <button type="button" class="icon-btn sm edit" :aria-label="`Edit ${l.name}`" @click="openCollectionDialog('list', l.id)"><Pencil /></button>
+        <button type="button" class="icon-btn sm edit" :aria-label="t('nav.collections.edit', { name: l.name })" @click="openCollectionDialog('list', l.id)"><Pencil /></button>
       </li>
     </ul>
   </section>

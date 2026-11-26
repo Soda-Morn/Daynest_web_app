@@ -1,6 +1,8 @@
 <script setup>
 import { Check } from 'lucide-vue-next'
 import { PALETTE } from '@/constants'
+import { t } from '@/i18n'
+import { colorName } from '@/i18n/labels'
 
 defineProps({
   modelValue: { type: String, required: true },
@@ -9,7 +11,7 @@ defineEmits(['update:modelValue'])
 </script>
 
 <template>
-  <div class="swatches" role="radiogroup" aria-label="Colour">
+  <div class="swatches" role="radiogroup" :aria-label="t('common.colors.label')">
     <button
       v-for="c in PALETTE"
       :key="c.value"
@@ -17,8 +19,8 @@ defineEmits(['update:modelValue'])
       class="swatch"
       role="radio"
       :aria-checked="modelValue === c.value"
-      :aria-label="c.name"
-      :title="c.name"
+      :aria-label="colorName(c)"
+      :title="colorName(c)"
       :style="{ '--c': c.value }"
       @click="$emit('update:modelValue', c.value)"
     >

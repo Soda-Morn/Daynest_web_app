@@ -13,6 +13,7 @@ import { useIsMobile } from '@/composables/useMediaQuery'
 import { useDebounced } from '@/composables/useDebounced'
 import { emptyFilter, isFilterActive, makePredicate } from '@/utils/filters'
 import { compareByDate } from '@/utils/task'
+import { t } from '@/i18n'
 
 /**
  * Global search. The query lives in the URL (?q=) so it survives reloads and
@@ -62,13 +63,13 @@ const active = computed(() => isFilterActive({ ...filter.value, query: query.val
     <div class="page-inner">
       <div v-if="isMobile" class="m-search">
         <Search class="s-ic" />
-        <input ref="inputEl" v-model="input" type="search" class="input" placeholder="Search tasks, notes, lists…" aria-label="Search tasks" />
+        <input ref="inputEl" v-model="input" type="search" class="input" :placeholder="t('pages.search.placeholder')" :aria-label="t('pages.search.label')" />
       </div>
       <FilterBar v-model="filter" class="fb" />
-      <p v-if="active" class="count" aria-live="polite">{{ results.length }} result{{ results.length === 1 ? '' : 's' }}</p>
+      <p v-if="active" class="count" aria-live="polite">{{ t('pages.search.results', { count: results.length }) }}</p>
       <GroupedTaskList :groups="groups" />
-      <EmptyState v-if="active && !results.length" mood="sad" title="No matches" text="Try a different word or remove a filter." />
-      <EmptyState v-if="!active" mood="curious" title="Search your tasks" text="Titles, notes, subtasks, calendars and lists are all searchable." />
+      <EmptyState v-if="active && !results.length" mood="sad" :title="t('pages.search.noMatches.title')" :text="t('pages.search.noMatches.text')" />
+      <EmptyState v-if="!active" mood="curious" :title="t('pages.search.intro.title')" :text="t('pages.search.intro.text')" />
     </div>
   </div>
 </template>

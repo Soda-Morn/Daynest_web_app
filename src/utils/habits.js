@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { addDays, eachDay, endOfMonth, maxKey, minutesToTime, startOfMonth, startOfWeek, timeToMinutes, toKey } from './date'
 
 /**
@@ -7,11 +8,13 @@ import { addDays, eachDay, endOfMonth, maxKey, minutesToTime, startOfMonth, star
  * days a period needs: always 1 for daily habits, up to 7 a week or 31 a month.
  */
 
-export const FREQUENCIES = [
-  { value: 'daily', label: 'Daily' },
-  { value: 'weekly', label: 'Weekly' },
-  { value: 'monthly', label: 'Monthly' },
-]
+/** `label` is translated each time it is read (so it follows the language). */
+export const FREQUENCIES = ['daily', 'weekly', 'monthly'].map((value) => ({
+  value,
+  get label() {
+    return t(`habits.frequency.${value}`)
+  },
+}))
 
 export const MAX_TARGET = { daily: 1, weekly: 7, monthly: 31 }
 
@@ -71,11 +74,11 @@ export function streakOf(habit, done, today, weekStartsOn = 0) {
 
 /** "Every day", "3 times a week", "Once a month"… */
 export function frequencyLabel(habit) {
-  if (habit.frequency === 'daily') return 'Every day'
-  const unit = habit.frequency === 'weekly' ? 'week' : 'month'
-  if (habit.target === 1) return `Once a ${unit}`
-  if (habit.target === 2) return `Twice a ${unit}`
-  return `${habit.target} times a ${unit}`
+  if (habit.frequency === 'daily') return t('habits.frequency.everyDay')
+  const unit = habit.frequency === 'weekly' ? 'Week' : 'Month'
+  if (habit.target === 1) return t(`habits.frequency.once${unit}`)
+  if (habit.target === 2) return t(`habits.frequency.twice${unit}`)
+  return t(`habits.frequency.times${unit}`, { count: habit.target })
 }
 
 /** How long a habit block is on the calendar. */
@@ -110,8 +113,12 @@ export function calendarDays(habit, done, start, end, weekStartsOn = 0) {
   return out
 }
 
-/** "day" / "week" / "month", for streak labels. */
+/** "day" | "week" | "month": the period a habit's frequency counts in. */
+export function periodUnit(frequency) {
+  return frequency === 'weekly' ? 'week' : frequency === 'monthly' ? 'month' : 'day'
+}
+
+/** "day" / "weeks"… (translated), for streak labels. */
 export function periodNoun(frequency, n = 1) {
-  const word = frequency === 'weekly' ? 'week' : frequency === 'monthly' ? 'month' : 'day'
-  return n === 1 ? word : word + 's'
+  return t(`habits.period.${periodUnit(frequency)}`, { count: n })
 }

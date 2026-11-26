@@ -1,0 +1,205 @@
+{
+  "recurringNeedsDate": "កិច្ចការដដែលៗត្រូវតែមានកាលបរិច្ឆេទ",
+  "fields": {
+    "title": "ចំណងជើង",
+    "date": "កាលបរិច្ឆេទ",
+    "endDate": "ថ្ងៃបញ្ចប់",
+    "time": "ម៉ោង",
+    "start": "ចាប់ផ្តើម",
+    "end": "បញ្ចប់",
+    "startTime": "ម៉ោងចាប់ផ្តើម",
+    "endTime": "ម៉ោងបញ្ចប់",
+    "repeat": "ធ្វើម្តងទៀត",
+    "calendar": "ប្រតិទិន",
+    "list": "បញ្ជី",
+    "noList": "គ្មានបញ្ជី",
+    "goal": "គោលដៅ",
+    "noGoal": "គ្មានគោលដៅ",
+    "milestone": "ដំណាក់កាល",
+    "noMilestone": "គ្មានដំណាក់កាល",
+    "description": "ការពិពណ៌នា",
+    "subtasks": "កិច្ចការរង",
+    "notes": "កំណត់ចំណាំ"
+  },
+  "item": {
+    "completedSuffix": ", បានបញ្ចប់",
+    "dragToReorder": "អូសដើម្បីរៀបលំដាប់ (Alt + គ្រាប់ចុចព្រួញ)",
+    "complete": "បញ្ចប់ {title}",
+    "recurring": "ដដែលៗ",
+    "hasNotes": "មានកំណត់ចំណាំ",
+    "openGoal": "បើកគោលដៅ “{title}”",
+    "reschedule": "ប្ដូរថ្ងៃ"
+  },
+  "detail": {
+    "title": "ព័ត៌មានលម្អិតនៃកិច្ចការ",
+    "changeDate": "ប្ដូរកាលបរិច្ឆេទ",
+    "taskActions": "ជម្រើសកិច្ចការ",
+    "moreActions": "ជម្រើសច្រើនទៀត",
+    "showDetails": "បង្ហាញព័ត៌មានលម្អិត",
+    "closeDetails": "បិទព័ត៌មានលម្អិត",
+    "editsApplyTo": "ការកែប្រែនឹងអនុវត្តចំពោះ",
+    "applyEditsTo": "អនុវត្តការកែប្រែចំពោះ",
+    "scope": {
+      "this": "តែលើកនេះ",
+      "future": "ចាប់ពីនេះទៅ",
+      "all": "ទាំងអស់"
+    },
+    "details": "លម្អិត",
+    "duration": "រយៈពេល",
+    "estimatedMinutes": "នាទីប៉ាន់ស្មាន",
+    "actualMinutes": "នាទីជាក់ស្តែង",
+    "minEstimated": "នាទី (ប៉ាន់ស្មាន)",
+    "minActual": "នាទី (ជាក់ស្តែង)",
+    "remind": "រំលឹក",
+    "removeReminder": "ដកការរំលឹក {label} ចេញ",
+    "addReminder": "បន្ថែមការរំលឹក",
+    "addReminderOption": "បន្ថែមការរំលឹក…",
+    "minBefore": "{count} នាទីមុន",
+    "remindersCount": "ការរំលឹក {count}",
+    "stamps": "បង្កើតនៅ {created} · កែប្រែនៅ {updated}",
+    "needsTitle": "កិច្ចការត្រូវតែមានចំណងជើង"
+  },
+  "quickAdd": {
+    "title": "កិច្ចការថ្មី",
+    "placeholder": "តើអ្នកត្រូវធ្វើអ្វី?",
+    "inputLabel": "ចំណងជើងកិច្ចការ",
+    "try": "សាកល្បង៖",
+    "plainHint": "សរសេរកិច្ចការរបស់អ្នក រួចប្រើប៊ូតុងខាងក្រោម ដើម្បីកំណត់ថ្ងៃ ម៉ោង និងអាទិភាព។",
+    "descriptionPlaceholder": "បន្ថែមការពិពណ៌នា (មិនចាំបាច់)",
+    "addAnother": "បន្ថែមមួយទៀត",
+    "enterKey": "Enter",
+    "enterToSave": "ចុច {key} ដើម្បីរក្សាទុក",
+    "addTask": "បន្ថែមកិច្ចការ"
+  },
+  "inlineAdd": {
+    "placeholder": "បន្ថែមកិច្ចការ",
+    "priority": {
+      "low": "អាទិភាពទាប",
+      "medium": "អាទិភាពមធ្យម",
+      "high": "អាទិភាពខ្ពស់",
+      "urgent": "បន្ទាន់"
+    }
+  },
+  "filters": {
+    "quickFilters": "តម្រងរហ័ស",
+    "all": "ទាំងអស់",
+    "upcoming": "នាពេលខាងមុខ",
+    "overdue": "ហួសកំណត់",
+    "filters": "តម្រង",
+    "clearFilters": "សម្អាតតម្រង"
+  },
+  "list": {
+    "showMoreRemaining": "បង្ហាញបន្ថែម (នៅសល់ {count})"
+  },
+  "subtasks": {
+    "label": "កិច្ចការរង៖ {title}",
+    "remove": "ដក {title} ចេញ",
+    "add": "បន្ថែមកិច្ចការរង"
+  },
+  "notes": {
+    "formatting": "ទម្រង់អក្សរ",
+    "toolHint": "{label} ({hint})",
+    "tools": {
+      "bold": "អក្សរដិត",
+      "italic": "អក្សរទ្រេត",
+      "strikethrough": "គូសឆូត",
+      "heading": "ចំណងជើង",
+      "bulletedList": "បញ្ជីចំណុច",
+      "numberedList": "បញ្ជីលេខ",
+      "checklist": "បញ្ជីធីក",
+      "quote": "សម្រង់សម្ដី",
+      "code": "កូដ",
+      "link": "តំណ"
+    },
+    "placeholder": "សរសេរកំណត់ចំណាំ… ប្រើរបារឧបករណ៍ សម្រាប់អក្សរដិត បញ្ជី និងច្រើនទៀត",
+    "tip": {
+      "bold": "**ដិត**",
+      "italic": "*ទ្រេត*",
+      "list": "- បញ្ជី",
+      "todo": "- [ ] ត្រូវធ្វើ"
+    },
+    "empty": "បន្ថែមកំណត់ចំណាំ តំណ ឬបញ្ជីធីក…",
+    "viewLabel": "កំណត់ចំណាំ — ចុច Enter ដើម្បីកែសម្រួល",
+    "checklistItem": "ធាតុក្នុងបញ្ជីធីក",
+    "linkPlaceholder": "តំណ"
+  },
+  "repeat": {
+    "doesNotRepeat": "មិនធ្វើម្តងទៀត",
+    "everyDay": "រៀងរាល់ថ្ងៃ",
+    "everyWeekday": "រៀងរាល់ថ្ងៃធ្វើការ (ច–សុ)",
+    "everyWeekOn": "រៀងរាល់ថ្ងៃ{day}",
+    "everyMonthOnDay": "រៀងរាល់ខែ នៅថ្ងៃទី {day}",
+    "everyMonthLastDay": "រៀងរាល់ខែ នៅថ្ងៃចុងក្រោយ",
+    "everyYear": "រៀងរាល់ឆ្នាំ",
+    "custom": "កំណត់ផ្ទាល់ខ្លួន…",
+    "setDateFirst": "សូមកំណត់កាលបរិច្ឆេទ ដើម្បីឲ្យវាធ្វើម្តងទៀត។",
+    "every": "រៀងរាល់",
+    "interval": "ចន្លោះ",
+    "unit": "ឯកតា",
+    "units": {
+      "daily": "ថ្ងៃ",
+      "weekly": "សប្ដាហ៍",
+      "monthly": "ខែ",
+      "yearly": "ឆ្នាំ"
+    },
+    "daysOfWeek": "ថ្ងៃក្នុងសប្ដាហ៍",
+    "ends": "បញ្ចប់",
+    "never": "គ្មានថ្ងៃបញ្ចប់",
+    "onDate": "នៅថ្ងៃ",
+    "after": "បន្ទាប់ពី",
+    "occurrences": "ចំនួនដង",
+    "times": "ដង",
+    "apply": "អនុវត្ត"
+  },
+  "recurrence": {
+    "every": {
+      "daily": "រៀងរាល់ថ្ងៃ",
+      "weekly": "រៀងរាល់សប្ដាហ៍",
+      "monthly": "រៀងរាល់ខែ",
+      "yearly": "រៀងរាល់ឆ្នាំ"
+    },
+    "everyN": {
+      "daily": "រៀងរាល់ {n} ថ្ងៃម្តង",
+      "weekly": "រៀងរាល់ {n} សប្ដាហ៍ម្តង",
+      "monthly": "រៀងរាល់ {n} ខែម្តង",
+      "yearly": "រៀងរាល់ {n} ឆ្នាំម្តង"
+    },
+    "daily": "រៀងរាល់ថ្ងៃ",
+    "everyWeekday": "រៀងរាល់ថ្ងៃធ្វើការ",
+    "onDays": "{text} នៅថ្ងៃ{days}",
+    "onLastDay": "{text} នៅថ្ងៃចុងក្រោយនៃខែ",
+    "onDay": "{text} នៅថ្ងៃទី {day}",
+    "until": "{text} រហូតដល់ {date}",
+    "times": "{text} ចំនួន {count} ដង"
+  },
+  "dateMenu": {
+    "chooseDate": "ជ្រើសរើសកាលបរិច្ឆេទ",
+    "thisWeekend": "ចុងសប្ដាហ៍នេះ"
+  },
+  "toast": {
+    "added": "បានបន្ថែមកិច្ចការ",
+    "addedOn": "បានបន្ថែមកិច្ចការ · {day}",
+    "completed": "បានបញ្ចប់ \"{title}\"",
+    "deleted": "បានលុបកិច្ចការ",
+    "duplicated": "បានចម្លងកិច្ចការ",
+    "dateRemoved": "បានដកកាលបរិច្ឆេទចេញ",
+    "movedTo": "បានផ្លាស់ទៅ {day}",
+    "movedToOccurrence": "បានផ្លាស់ទៅ {day} (តែលើកនេះ)"
+  },
+  "dialogs": {
+    "editRecurring": "កែសម្រួលកិច្ចការដដែលៗ",
+    "applyTo": "អនុវត្តចំពោះ",
+    "deleteRecurring": "លុបកិច្ចការដដែលៗ",
+    "deleteTitle": "លុបកិច្ចការនេះ?",
+    "deleteMessage": "\"{title}\" នឹងត្រូវលុប។ អ្នកអាចត្រឡប់វិញបានភ្លាមៗ។"
+  },
+  "reminders": {
+    "startingNow": "កំពុងចាប់ផ្តើមឥឡូវនេះ",
+    "tomorrowAtThisTime": "ថ្ងៃស្អែក នៅម៉ោងនេះ",
+    "startsInHours": "ចាប់ផ្តើមក្នុងរយៈពេល {count} ម៉ោងទៀត",
+    "startsInMinutes": "ចាប់ផ្តើមក្នុងរយៈពេល {count} នាទីទៀត"
+  },
+  "validation": {
+    "titleRequired": "កិច្ចការត្រូវតែមានចំណងជើង"
+  }
+}

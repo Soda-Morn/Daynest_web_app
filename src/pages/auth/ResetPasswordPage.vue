@@ -3,7 +3,8 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import PasswordField from '@/components/auth/PasswordField.vue'
 import { useAuthStore } from '@/stores/auth'
-import { checkPassword } from '@/utils/authValidation'
+import { checkPassword, PASSWORD_MIN } from '@/utils/authValidation'
+import { t } from '@/i18n'
 
 /** Opened from the reset email: the link signs the user in for recovery. */
 const auth = useAuthStore()
@@ -17,8 +18,8 @@ const touched = ref(false)
 // Only a session created by the reset link may set a password without the old one.
 const hasSession = computed(() => !!auth.user && auth.recovery)
 const errors = computed(() => ({
-  password: touched.value && !checkPassword(password.value).ok ? 'Use at least 6 characters.' : null,
-  confirm: touched.value && confirm.value !== password.value ? 'Passwords don’t match.' : null,
+  password: touched.value && !checkPassword(password.value).ok ? t('auth.errors.passwordMin', { min: PASSWORD_MIN }) : null,
+  confirm: touched.value && confirm.value !== password.value ? t('auth.errors.mismatch') : null,
 }))
 
 async function submit() {
@@ -39,18 +40,18 @@ async function submit() {
 </script>
 
 <template>
-  <h1 class="auth-title">Choose a new password</h1>
+  <h1 class="auth-title">{{ t('nav.chooseNewPassword') }}</h1>
   <template v-if="hasSession">
-    <p class="auth-sub">Pick something you haven’t used here before.</p>
+    <p class="auth-sub">{{ t('auth.reset.subtitle') }}</p>
     <form class="auth-form" novalidate @submit.prevent="submit">
-      <PasswordField id="rp-password" v-model="password" label="New password" autocomplete="new-password" show-strength :error="errors.password" />
-      <PasswordField id="rp-confirm" v-model="confirm" label="Confirm new password" autocomplete="new-password" :error="errors.confirm" />
+      <PasswordField id="rp-password" v-model="password" :label="t('auth.newPassword')" autocomplete="new-password" show-strength :error="errors.password" />
+      <PasswordField id="rp-confirm" v-model="confirm" :label="t('auth.confirmNewPassword')" autocomplete="new-password" :error="errors.confirm" />
       <p v-if="error" class="auth-alert" role="alert">{{ error }}</p>
-      <button type="submit" class="btn btn-primary" :disabled="busy">{{ busy ? 'Saving…' : 'Save new password' }}</button>
+      <button type="submit" class="btn btn-primary" :disabled="busy">{{ busy ? t('auth.saving') : t('auth.reset.submit') }}</button>
     </form>
   </template>
   <template v-else>
-    <p class="auth-alert" role="alert" style="margin-top: 16px">This reset link is invalid or has expired.</p>
-    <p class="auth-foot"><RouterLink :to="{ name: 'forgot-password' }" class="auth-link">Request a new link</RouterLink></p>
+    <p class="auth-alert" role="alert" style="margin-top: 16px">{{ t('auth.reset.invalid') }}</p>
+    <p class="auth-foot"><RouterLink :to="{ name: 'forgot-password' }" class="auth-link">{{ t('auth.reset.requestNew') }}</RouterLink></p>
   </template>
 </template>

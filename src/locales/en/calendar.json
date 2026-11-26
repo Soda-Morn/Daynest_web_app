@@ -1,0 +1,64 @@
+{
+  "views": {
+    "month": "Month",
+    "week": "Week",
+    "day": "Day",
+    "agenda": "Agenda"
+  },
+  "title": {
+    "weekSameMonth": "{month} {start} – {end}, {year}",
+    "weekSameYear": "{start} – {end}, {year}",
+    "range": "{start} – {end}",
+    "shortWeekSameMonth": "{month} {start}–{end}"
+  },
+  "filter": {
+    "label": "Show tasks for goal",
+    "allTasks": "All tasks",
+    "goalOption": "Goal: {title}",
+    "clear": "Show all tasks"
+  },
+  "more": "+{count} more",
+  "month": {
+    "showTasksFor": "Show tasks for {date}"
+  },
+  "timeGrid": {
+    "openDay": "Open {date}"
+  },
+  "event": {
+    "habit": "Habit: {title}",
+    "at": "{label} at {time}",
+    "withTime": "{label}, {time}",
+    "completed": "{label}, completed",
+    "goalTask": "Goal task"
+  },
+  "agenda": {
+    "emptyTitle": "Nothing scheduled",
+    "emptyText": "Tasks with a date in the next weeks will appear here.",
+    "dayWithDate": "{day} · {date}",
+    "showMoreUntil": "Show more · until {date}"
+  },
+  "dayModal": {
+    "dayView": "Day view",
+    "openInDayView": "Open this day in Day view",
+    "nothingPlanned": "Nothing planned",
+    "done": "{count} done",
+    "left": "{count} left",
+    "empty": "No tasks on this day yet.",
+    "addPlaceholder": "Add a task for this day",
+    "moreOptions": "More options",
+    "moreOptionsTitle": "Add with time, calendar, repeat…"
+  },
+  "weekStrip": {
+    "heading": "{month}, {year}",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "days": "Days of the week",
+    "isToday": "{date}, today"
+  },
+  "habitToast": {
+    "notYet": "You can check off “{name}” on {date}.",
+    "done": "“{name}” done for {when}",
+    "unchecked": "“{name}” unchecked for {when}",
+    "today": "today"
+  }
+}

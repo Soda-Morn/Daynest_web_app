@@ -1,0 +1,83 @@
+{
+  "title": "Settings",
+  "account": {
+    "title": "Account",
+    "hint": "Profile, password and sync",
+    "manage": "Manage account"
+  },
+  "profile": {
+    "title": "Profile",
+    "yourName": "Your name",
+    "namePlaceholder": "Used for your greeting"
+  },
+  "appearance": {
+    "title": "Appearance",
+    "theme": "Theme",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "weekStartsOn": "Week starts on",
+    "timeFormat": "Time format"
+  },
+  "tasks": {
+    "title": "Tasks",
+    "defaultCalendar": "Default calendar"
+  },
+  "reminders": {
+    "title": "Reminders",
+    "taskReminders": "Task reminders",
+    "defaultForNew": "Default for new timed tasks",
+    "none": "No reminder",
+    "notAllowed": "System notifications aren’t allowed, so reminders will appear inside Daynest.",
+    "unsupported": "This browser has no system notifications; reminders appear inside Daynest.",
+    "blocked": "Notifications are blocked in your browser settings; reminders appear inside Daynest.",
+    "hint": "Shown while Daynest is open or running in the background. Not guaranteed when fully closed."
+  },
+  "install": {
+    "done": "Daynest is installed.",
+    "note": "Open Daynest in its own window from your desktop or home screen. It works offline.",
+    "button": "Install app",
+    "ios": "On iPhone or iPad: tap {share}, then {addHome}.",
+    "share": "Share",
+    "addHome": "Add to Home Screen",
+    "browserMenu": "Use your browser’s menu (“Install app” or “Add to Home screen”) to install Daynest. Some browsers don’t support installing web apps."
+  },
+  "data": {
+    "title": "Your data",
+    "cloudNote": {
+      "one": "Your {count} task is saved to your Daynest account and a copy is kept on this device, so it works offline. Export a backup any time.",
+      "other": "Your {count} tasks are saved to your Daynest account and a copy is kept on this device, so it works offline. Export a backup any time."
+    },
+    "localNote": {
+      "one": "Everything is stored privately on this device ({count} task) and works offline. Other Daynest windows on this device stay in sync. To move to another device, export a backup and import it there.",
+      "other": "Everything is stored privately on this device ({count} tasks) and works offline. Other Daynest windows on this device stay in sync. To move to another device, export a backup and import it there."
+    },
+    "export": "Export backup",
+    "importBackup": "Import backup",
+    "import": "Import",
+    "replaceTitle": "Replace your data?",
+    "replaceMessage": "This replaces everything with {tasks} tasks, {calendars} calendars and {lists} lists from the backup.",
+    "imported": "Backup imported",
+    "readError": "Could not read that file.",
+    "deleteAllButton": "Delete all tasks…",
+    "deleteAllTitle": "Delete all tasks?",
+    "deleteAllMessage": {
+      "one": "Your {count} task will be permanently deleted. Calendars, lists and settings are kept. Export a backup first if you might need them.",
+      "other": "All {count} tasks will be permanently deleted. Calendars, lists and settings are kept. Export a backup first if you might need them."
+    },
+    "deleteAllConfirm": "Delete all tasks",
+    "deletedAll": "All tasks deleted",
+    "invalidJson": "That file is not valid JSON.",
+    "notBackup": "That file is not a Daynest backup.",
+    "noCalendars": "The backup has no calendars."
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "newTask": "New task",
+    "search": "Search",
+    "goToday": "Go to today",
+    "prevNext": "Previous / next",
+    "calendarViews": "Calendar views",
+    "reorder": "Reorder a task"
+  }
+}

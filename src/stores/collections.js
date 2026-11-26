@@ -5,6 +5,7 @@ import { persistence } from '@/services/persistence'
 import { normalizeName, uid, ValidationError } from '@/utils/validation'
 import { useTaskStore } from './tasks'
 import { useSettingsStore } from './settings'
+import { t } from '@/i18n'
 
 /** Calendars (colour-coded categories) and custom task lists. */
 export const useCollectionsStore = defineStore('collections', () => {
@@ -89,7 +90,7 @@ export const useCollectionsStore = defineStore('collections', () => {
 
   /** Deletes a calendar; its tasks move to another calendar (never silently lost). */
   function deleteCalendar(id) {
-    if (calendars.value.length <= 1) throw new ValidationError('You need at least one calendar')
+    if (calendars.value.length <= 1) throw new ValidationError(t('nav.collections.needOneCalendar'))
     const fallback = sortedCalendars.value.find((c) => c.id !== id)
     useTaskStore().reassignCalendar(id, fallback.id)
     calendars.value = calendars.value.filter((c) => c.id !== id)

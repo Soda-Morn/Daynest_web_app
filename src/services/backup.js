@@ -1,5 +1,6 @@
 import { isCalendar, isList, normalizeTask, ValidationError } from '@/utils/validation'
 import { normalizeGoal, normalizeMilestone } from '@/utils/goals'
+import { t } from '@/i18n'
 
 /** JSON export/import — the user owns their data and can move it anywhere. */
 
@@ -25,14 +26,14 @@ export function parseBackup(text) {
   try {
     raw = JSON.parse(text)
   } catch {
-    throw new ValidationError('That file is not valid JSON.')
+    throw new ValidationError(t('settings.data.invalidJson'))
   }
   const b = raw
   // 'bloom-planner' = backups made before the rename.
   if (!b || (b.app !== 'daynest' && b.app !== 'bloom-planner') || !Array.isArray(b.tasks))
-    throw new ValidationError('That file is not a Daynest backup.')
+    throw new ValidationError(t('settings.data.notBackup'))
   const calendars = (b.calendars ?? []).filter(isCalendar)
-  if (!calendars.length) throw new ValidationError('The backup has no calendars.')
+  if (!calendars.length) throw new ValidationError(t('settings.data.noCalendars'))
   const calIds = new Set(calendars.map((c) => c.id))
   const lists = (b.lists ?? []).filter(isList)
   const listIds = new Set(lists.map((l) => l.id))

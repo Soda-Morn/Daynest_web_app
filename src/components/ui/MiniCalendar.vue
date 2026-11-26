@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import { addDays, addMonths, formatDate, isSameMonth, monthGrid, weekdayNames } from '@/utils/date'
 import { useUiStore } from '@/stores/ui'
 import { useSettingsStore } from '@/stores/settings'
+import { t } from '@/i18n'
 
 /** Compact month picker with keyboard support (arrows, PageUp/Down, Enter). */
 const props = defineProps({
@@ -53,8 +54,8 @@ async function onKey(e) {
   <div class="mini">
     <div class="mini-head">
       <span class="mini-title">{{ title }}</span>
-      <button type="button" class="icon-btn sm" aria-label="Previous month" @click="cursor = addMonths(cursor, -1)"><ChevronLeft /></button>
-      <button type="button" class="icon-btn sm" aria-label="Next month" @click="cursor = addMonths(cursor, 1)"><ChevronRight /></button>
+      <button type="button" class="icon-btn sm" :aria-label="t('ui.calendar.prevMonth')" @click="cursor = addMonths(cursor, -1)"><ChevronLeft /></button>
+      <button type="button" class="icon-btn sm" :aria-label="t('ui.calendar.nextMonth')" @click="cursor = addMonths(cursor, 1)"><ChevronRight /></button>
     </div>
     <div ref="grid" class="grid" role="grid" :aria-label="title" @keydown="onKey">
       <span v-for="(n, i) in names" :key="'h' + i" class="dow" aria-hidden="true">{{ n }}</span>

@@ -6,8 +6,9 @@ import ProgressBar from './ProgressBar.vue'
 import PriorityFlag from '@/components/task/PriorityFlag.vue'
 import { useGoalStore } from '@/stores/goals'
 import { useUiStore } from '@/stores/ui'
-import { GOAL_STATUSES, isGoalOverdue } from '@/utils/goals'
+import { goalStatusLabel, isGoalOverdue } from '@/utils/goals'
 import { formatDate } from '@/utils/date'
+import { t } from '@/i18n'
 
 /** One goal on the dashboard. The whole card opens the goal. */
 const props = defineProps({ goal: { type: Object, required: true } })
@@ -16,13 +17,13 @@ const ui = useUiStore()
 
 const p = computed(() => goals.goalProgress(props.goal.id))
 const overdue = computed(() => isGoalOverdue(props.goal, p.value, ui.today))
-const statusLabel = computed(() => GOAL_STATUSES.find((s) => s.value === props.goal.status)?.label)
+const statusLabel = computed(() => goalStatusLabel(props.goal.status))
 const fmt = (d) => formatDate(d, { month: 'short', day: 'numeric', year: d.slice(0, 4) !== ui.today.slice(0, 4) ? 'numeric' : undefined })
 const dates = computed(() => {
-  const { startDate: s, targetDate: t } = props.goal
-  if (s && t) return `${fmt(s)} → ${fmt(t)}`
-  if (t) return `Target ${fmt(t)}`
-  if (s) return `Started ${fmt(s)}`
+  const { startDate: s, targetDate: e } = props.goal
+  if (s && e) return t('goals.card.range', { start: fmt(s), end: fmt(e) })
+  if (e) return t('goals.card.target', { date: fmt(e) })
+  if (s) return t('goals.card.started', { date: fmt(s) })
   return ''
 })
 </script>
@@ -42,11 +43,11 @@ const dates = computed(() => {
       <span class="pct">{{ p.percent }}<small>%</small></span>
     </div>
     <p v-if="goal.description" class="desc">{{ goal.description }}</p>
-    <ProgressBar :percent="p.percent" :color="goal.color" :label="`${goal.title}: ${p.percent}% complete`" />
+    <ProgressBar :percent="p.percent" :color="goal.color" :label="t('goals.progress.named', { title: goal.title, percent: p.percent })" />
     <div class="foot">
-      <span>{{ p.done }}/{{ p.total }} tasks</span>
+      <span>{{ t('goals.progress.tasks', { done: p.done, total: p.total }) }}</span>
       <span v-if="dates" class="dates" :class="{ late: overdue }">
-        <CircleAlert v-if="overdue" aria-label="Overdue" /><CalendarDays v-else aria-hidden="true" />{{ dates }}
+        <CircleAlert v-if="overdue" :aria-label="t('goals.card.overdue')" /><CalendarDays v-else aria-hidden="true" />{{ dates }}
       </span>
     </div>
   </RouterLink>
@@ -68,10 +69,12 @@ const dates = computed(() => {
 .top { display: flex; align-items: flex-start; gap: var(--space-3); min-width: 0; }
 .head { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .title { font-size: var(--text-md); font-weight: var(--weight-semibold); line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+html:lang(km) .goal-card .title { line-height: 1.55; }
 .sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--text-xs); color: var(--text-3); }
 .status { padding: 1px 7px; border-radius: var(--radius-full); background: var(--surface-sunken); font-weight: var(--weight-semibold); }
 .st-active { background: var(--primary-soft); color: var(--primary-text); }
 .st-completed { background: color-mix(in srgb, var(--success) 22%, var(--surface)); color: var(--success-text); }
+html:lang(km) .goal-card .status { line-height: 1.6; }
 .pct { font-size: var(--text-xl); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; line-height: 1; }
 .pct small { font-size: var(--text-xs); color: var(--text-3); font-weight: var(--weight-semibold); }
 .desc { font-size: var(--text-sm); color: var(--text-2); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }

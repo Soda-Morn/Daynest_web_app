@@ -2,6 +2,18 @@ import { shallowRef } from 'vue'
 import { currentDatabase, getAll, getMany, getOne, writeBatch } from './db'
 import { mergeTask } from '@/utils/merge'
 import { uid } from '@/utils/validation'
+import { t } from '@/i18n'
+
+/** Readable, translated names for the task fields reported by mergeTask (e.g. "title", "occurrence 2026-05-01"). */
+export function conflictFieldLabels(conflicts) {
+  return conflicts
+    .map((c) => {
+      const occ = /^occurrence (.+)$/.exec(c)
+      if (occ) return t('sync.fields.occurrence', { key: occ[1] })
+      return t(`sync.fields.${c}`)
+    })
+    .join(', ')
+}
 
 /**
  * Persistence: the only module that talks to storage.
@@ -311,8 +323,8 @@ function taskPut(task, base) {
             key: task.id,
             result: merged,
             message: conflicts.length
-              ? `"${merged.title}" was also changed in another window. Kept the latest edit for: ${conflicts.join(', ')}.`
-              : `"${merged.title}" was also changed in another window. Both changes were kept.`,
+              ? t('sync.conflict.windowKeptLatest', { title: merged.title, fields: conflictFieldLabels(conflicts) })
+              : t('sync.conflict.windowBothKept', { title: merged.title }),
           },
         }
       },
@@ -331,7 +343,7 @@ function taskDelete(id, base) {
       // Edited elsewhere after this window last saw it: keep the newer version.
       resolve: (stored) => ({
         write: null,
-        note: { key: id, result: stored, message: `"${stored.title}" was edited in another window, so it was not deleted.` },
+        note: { key: id, result: stored, message: t('sync.conflict.windowNotDeleted', { title: stored.title }) },
       }),
     },
   })

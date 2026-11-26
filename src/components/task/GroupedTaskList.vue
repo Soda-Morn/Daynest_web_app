@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import TaskItem from './TaskItem.vue'
 import { useIncremental } from '@/composables/useIncremental'
+import { t } from '@/i18n'
 
 /**
  * Renders grouped tasks as one flat, incrementally-rendered list so that
@@ -38,7 +39,7 @@ const setSentinel = (el) => (sentinel.value = el ?? null)
       <TaskItem v-else :inst="r.inst" :show-date="showDate" :show-list="showList" :show-goal="showGoal" />
     </template>
     <div v-if="hasMore" :ref="setSentinel" class="more">
-      <button type="button" class="btn btn-ghost btn-sm" @click="more">Show more ({{ total - visible.length }} remaining)</button>
+      <button type="button" class="btn btn-ghost btn-sm" @click="more">{{ t('tasks.list.showMoreRemaining', { count: total - visible.length }) }}</button>
     </div>
   </div>
 </template>

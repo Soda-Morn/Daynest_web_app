@@ -11,6 +11,7 @@ import { useUiStore } from '@/stores/ui'
 import { useGoalActions } from '@/composables/useGoalActions'
 import { useReorder } from '@/composables/useReorder'
 import { formatDate, relativeDayLabel } from '@/utils/date'
+import { t } from '@/i18n'
 
 /**
  * One milestone of a goal: a collapsible header with progress, its action
@@ -56,7 +57,7 @@ const sectionId = computed(() => `ms-${props.milestone?.id ?? 'none'}`)
 <template>
   <section class="ms" :class="{ done: p.complete, late }" :style="{ '--c': goal.color || 'var(--primary)' }">
     <header class="ms-head">
-      <button type="button" class="chev" :aria-expanded="!collapsed" :aria-controls="sectionId" :aria-label="collapsed ? 'Expand' : 'Collapse'" @click="emit('toggle')">
+      <button type="button" class="chev" :aria-expanded="!collapsed" :aria-controls="sectionId" :aria-label="collapsed ? t('goals.milestone.expand') : t('goals.milestone.collapse')" @click="emit('toggle')">
         <ChevronRight :class="{ open: !collapsed }" />
       </button>
       <button
@@ -65,28 +66,28 @@ const sectionId = computed(() => `ms-${props.milestone?.id ?? 'none'}`)
         class="ms-check"
         :class="{ on: p.complete }"
         :aria-pressed="p.complete"
-        :aria-label="p.complete ? `${milestone.title} is complete` : `Complete ${milestone.title}`"
+        :aria-label="p.complete ? t('goals.milestone.isComplete', { title: milestone.title }) : t('goals.milestone.complete', { title: milestone.title })"
         @click="actions.toggleMilestone(milestone)"
       >
         <Check v-if="p.complete" :stroke-width="3" />
       </button>
       <button type="button" class="ms-title-btn" @click="emit('toggle')">
-        <span class="ms-title">{{ milestone ? milestone.title : 'No milestone' }}</span>
+        <span class="ms-title">{{ milestone ? milestone.title : t('goals.milestone.none') }}</span>
         <span class="ms-meta">
-          <span>{{ p.done }}/{{ p.total }} done</span>
+          <span>{{ t('goals.milestone.doneCount', { done: p.done, total: p.total }) }}</span>
           <span v-if="due" class="due" :class="{ late }"><CalendarDays />{{ due }}</span>
         </span>
       </button>
-      <div class="ms-bar"><ProgressBar :percent="percent" :color="goal.color" :label="`${milestone?.title ?? 'No milestone'}: ${percent}%`" /></div>
-      <Dropdown v-if="milestone" placement="bottom-end" :width="190" label="Milestone actions">
+      <div class="ms-bar"><ProgressBar :percent="percent" :color="goal.color" :label="t('goals.milestone.progress', { title: milestone?.title ?? t('goals.milestone.none'), percent })" /></div>
+      <Dropdown v-if="milestone" placement="bottom-end" :width="190" :label="t('goals.milestone.actions')">
         <template #trigger="{ toggle }">
-          <button type="button" class="icon-btn sm" aria-label="Milestone actions" @click="toggle"><Ellipsis /></button>
+          <button type="button" class="icon-btn sm" :aria-label="t('goals.milestone.actions')" @click="toggle"><Ellipsis /></button>
         </template>
         <template #default="{ close }">
-          <button type="button" role="menuitem" class="menu-item" @click="close(); emit('edit')"><Pencil />Edit milestone</button>
-          <button type="button" role="menuitem" class="menu-item" :disabled="first" @click="close(); goals.moveMilestone(milestone.id, -1)"><ArrowUp />Move up</button>
-          <button type="button" role="menuitem" class="menu-item" :disabled="last" @click="close(); goals.moveMilestone(milestone.id, 1)"><ArrowDown />Move down</button>
-          <button type="button" role="menuitem" class="menu-item danger" @click="close(); actions.removeMilestone(milestone)"><Trash2 />Delete</button>
+          <button type="button" role="menuitem" class="menu-item" @click="close(); emit('edit')"><Pencil />{{ t('goals.milestone.edit') }}</button>
+          <button type="button" role="menuitem" class="menu-item" :disabled="first" @click="close(); goals.moveMilestone(milestone.id, -1)"><ArrowUp />{{ t('common.actions.moveUp') }}</button>
+          <button type="button" role="menuitem" class="menu-item" :disabled="last" @click="close(); goals.moveMilestone(milestone.id, 1)"><ArrowDown />{{ t('common.actions.moveDown') }}</button>
+          <button type="button" role="menuitem" class="menu-item danger" @click="close(); actions.removeMilestone(milestone)"><Trash2 />{{ t('common.actions.delete') }}</button>
         </template>
       </Dropdown>
     </header>
@@ -105,8 +106,8 @@ const sectionId = computed(() => `ms-${props.milestone?.id ?? 'none'}`)
           @nudge="(d) => nudge(i.key, d)"
         />
       </TransitionGroup>
-      <p v-if="!items.length" class="ms-empty">No tasks yet — break this step into small actions you can finish in one sitting.</p>
-      <InlineAdd :defaults="addDefaults" :placeholder="milestone ? `Add a task to “${milestone.title}”` : 'Add a task to this goal'" class="ms-add" />
+      <p v-if="!items.length" class="ms-empty">{{ t('goals.milestone.empty') }}</p>
+      <InlineAdd :defaults="addDefaults" :placeholder="milestone ? t('goals.milestone.addTask', { title: milestone.title }) : t('goals.milestone.addTaskToGoal')" class="ms-add" />
     </div>
   </section>
 </template>
@@ -126,6 +127,7 @@ const sectionId = computed(() => `ms-${props.milestone?.id ?? 'none'}`)
 .ms-check svg { width: 13px; height: 13px; }
 .ms-title-btn { flex: 1; min-width: 0; display: grid; gap: 1px; padding: 2px 0; border: 0; background: none; text-align: left; color: inherit; }
 .ms-title { font-weight: var(--weight-semibold); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+html:lang(km) .ms .ms-title { line-height: 1.6; }
 .done .ms-title { color: var(--text-3); text-decoration: line-through; text-decoration-color: var(--border-strong); }
 .ms-meta { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: var(--text-xs); color: var(--text-3); font-variant-numeric: tabular-nums; }
 .due { display: inline-flex; align-items: center; gap: 3px; }

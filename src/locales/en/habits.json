@@ -1,0 +1,74 @@
+{
+  "frequency": {
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "monthly": "Monthly",
+    "everyDay": "Every day",
+    "onceWeek": "Once a week",
+    "twiceWeek": "Twice a week",
+    "timesWeek": "{count} times a week",
+    "onceMonth": "Once a month",
+    "twiceMonth": "Twice a month",
+    "timesMonth": "{count} times a month"
+  },
+  "period": {
+    "day": { "one": "day", "other": "days" },
+    "week": { "one": "week", "other": "weeks" },
+    "month": { "one": "month", "other": "months" }
+  },
+  "streak": {
+    "day": { "one": "{count} day", "other": "{count} days" },
+    "week": { "one": "{count} week", "other": "{count} weeks" },
+    "month": { "one": "{count} month", "other": "{count} months" },
+    "dayTitle": { "one": "{count} day in a row", "other": "{count} days in a row" },
+    "weekTitle": { "one": "{count} week in a row", "other": "{count} weeks in a row" },
+    "monthTitle": { "one": "{count} month in a row", "other": "{count} months in a row" }
+  },
+  "progress": {
+    "daily": "{count}/{target} today",
+    "weekly": "{count}/{target} this week",
+    "monthly": "{count}/{target} this month"
+  },
+  "summary": {
+    "label": "Habit summary",
+    "doneToday": "Done today",
+    "goalsMet": "Goals met",
+    "bestStreak": "Best streak"
+  },
+  "page": {
+    "newHabit": "New habit",
+    "edit": "Edit {name}",
+    "lastDays": "{name}, last {count} days",
+    "dayCheck": "{name} — {date}"
+  },
+  "empty": {
+    "title": "Build a habit, one day at a time",
+    "text": "Track the small things you want to do regularly — daily, a few times a week, or each month.",
+    "cta": "Create your first habit"
+  },
+  "dialog": {
+    "newTitle": "New habit",
+    "editTitle": "Edit habit",
+    "name": "Name",
+    "namePlaceholder": "e.g. Drink water, Read 20 pages",
+    "howOften": "How often",
+    "goal": "Goal",
+    "fewerDays": "Fewer days",
+    "moreDays": "More days",
+    "perWeek": { "one": "day a week", "other": "days a week" },
+    "perMonth": { "one": "day a month", "other": "days a month" },
+    "time": "Time",
+    "timeHintSet": "Shown on your calendar at this time.",
+    "timeHintEmpty": "Add a time to show this habit on your calendar.",
+    "note": "Note",
+    "notePlaceholder": "Why it matters, or how you’ll do it",
+    "deleteTitle": "Delete “{name}”?",
+    "deleteMessage": { "one": "Its {count} check-in will be deleted too.", "other": "Its {count} check-ins will be deleted too." },
+    "deleteNoCheckins": "This habit has no check-ins yet.",
+    "deleted": "Deleted “{name}”"
+  },
+  "validation": {
+    "nameRequired": "Give your habit a name",
+    "nameTooLong": "Keep the name under 80 characters"
+  }
+}

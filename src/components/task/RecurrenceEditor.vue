@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { describeRecurrence } from '@/utils/recurrence'
 import { fromKey, weekday, weekdayNames } from '@/utils/date'
+import { locale, t } from '@/i18n'
 
 /** Preset picker + custom editor (interval, unit, weekdays, end). */
 const props = defineProps({
@@ -26,19 +27,23 @@ watch(
 )
 
 const wd = computed(() => (props.start ? weekday(props.start) : 1))
-const dayNames = weekdayNames(0, 'short')
+const dayNames = computed(() => weekdayNames(0, 'short'))
+/** Khmer reads better with full day names in sentences ("រៀងរាល់ថ្ងៃចន្ទ"). */
+const sentenceDayNames = computed(() => weekdayNames(0, locale.value === 'km' ? 'long' : 'short'))
+/** Two-letter chips in English; Khmer abbreviations are already short (and can't be cut mid-cluster). */
+const chipLabel = (n) => (locale.value === 'km' ? n : n.slice(0, 2))
 
 const presets = computed(() => {
   const s = props.start
   const day = s ? fromKey(s).getDate() : 1
   return [
-    { id: 'none', label: 'Does not repeat', rule: null },
-    { id: 'daily', label: 'Every day', rule: { freq: 'daily', interval: 1 } },
-    { id: 'weekdays', label: 'Every weekday (Mon–Fri)', rule: { freq: 'weekly', interval: 1, byWeekday: [1, 2, 3, 4, 5] } },
-    { id: 'weekly', label: `Every week on ${dayNames[wd.value]}`, rule: { freq: 'weekly', interval: 1, byWeekday: [wd.value] } },
-    { id: 'monthly', label: `Every month on day ${day}`, rule: { freq: 'monthly', interval: 1 } },
-    { id: 'monthlyLast', label: 'Every month on the last day', rule: { freq: 'monthly', interval: 1, lastDayOfMonth: true } },
-    { id: 'yearly', label: 'Every year', rule: { freq: 'yearly', interval: 1 } },
+    { id: 'none', label: t('tasks.repeat.doesNotRepeat'), rule: null },
+    { id: 'daily', label: t('tasks.repeat.everyDay'), rule: { freq: 'daily', interval: 1 } },
+    { id: 'weekdays', label: t('tasks.repeat.everyWeekday'), rule: { freq: 'weekly', interval: 1, byWeekday: [1, 2, 3, 4, 5] } },
+    { id: 'weekly', label: t('tasks.repeat.everyWeekOn', { day: sentenceDayNames.value[wd.value] }), rule: { freq: 'weekly', interval: 1, byWeekday: [wd.value] } },
+    { id: 'monthly', label: t('tasks.repeat.everyMonthOnDay', { day }), rule: { freq: 'monthly', interval: 1 } },
+    { id: 'monthlyLast', label: t('tasks.repeat.everyMonthLastDay'), rule: { freq: 'monthly', interval: 1, lastDayOfMonth: true } },
+    { id: 'yearly', label: t('tasks.repeat.everyYear'), rule: { freq: 'yearly', interval: 1 } },
   ]
 })
 
@@ -85,31 +90,26 @@ function applyCustom() {
   custom.value = false
 }
 
-const UNITS = [
-  { value: 'daily', label: 'day(s)' },
-  { value: 'weekly', label: 'week(s)' },
-  { value: 'monthly', label: 'month(s)' },
-  { value: 'yearly', label: 'year(s)' },
-]
+const UNITS = ['daily', 'weekly', 'monthly', 'yearly']
 </script>
 
 <template>
   <div class="rec">
-    <select class="select" :value="custom ? 'custom' : selectedPreset" :disabled="!start" aria-label="Repeat" @change="onPreset(($event.target).value)">
+    <select class="select" :value="custom ? 'custom' : selectedPreset" :disabled="!start" :aria-label="t('tasks.fields.repeat')" @change="onPreset(($event.target).value)">
       <option v-for="p in presets" :key="p.id" :value="p.id">{{ p.label }}</option>
-      <option value="custom">{{ selectedPreset === 'custom' && modelValue && !custom ? describeRecurrence(modelValue, start) : 'Custom…' }}</option>
+      <option value="custom">{{ selectedPreset === 'custom' && modelValue && !custom ? describeRecurrence(modelValue, start) : t('tasks.repeat.custom') }}</option>
     </select>
-    <p v-if="!start" class="note">Set a date to make it repeat.</p>
+    <p v-if="!start" class="note">{{ t('tasks.repeat.setDateFirst') }}</p>
 
     <div v-if="custom" class="custom">
       <div class="line">
-        <span>Every</span>
-        <input v-model.number="draft.interval" class="input num" type="number" min="1" max="999" aria-label="Interval" />
-        <select v-model="draft.freq" class="select unit" aria-label="Unit">
-          <option v-for="u in UNITS" :key="u.value" :value="u.value">{{ u.label }}</option>
+        <span>{{ t('tasks.repeat.every') }}</span>
+        <input v-model.number="draft.interval" class="input num" type="number" min="1" max="999" :aria-label="t('tasks.repeat.interval')" />
+        <select v-model="draft.freq" class="select unit" :aria-label="t('tasks.repeat.unit')">
+          <option v-for="u in UNITS" :key="u" :value="u">{{ t(`tasks.repeat.units.${u}`) }}</option>
         </select>
       </div>
-      <div v-if="draft.freq === 'weekly'" class="days" role="group" aria-label="Days of week">
+      <div v-if="draft.freq === 'weekly'" class="days" role="group" :aria-label="t('tasks.repeat.daysOfWeek')">
         <button
           v-for="(n, i) in dayNames"
           :key="i"
@@ -119,25 +119,25 @@ const UNITS = [
           :aria-label="n"
           @click="toggleDay(i)"
         >
-          {{ n.slice(0, 2) }}
+          {{ chipLabel(n) }}
         </button>
       </div>
       <div class="line">
-        <span>Ends</span>
-        <select v-model="endMode" class="select unit" aria-label="Ends">
-          <option value="never">Never</option>
-          <option value="until">On date</option>
-          <option value="count">After</option>
+        <span>{{ t('tasks.repeat.ends') }}</span>
+        <select v-model="endMode" class="select unit" :aria-label="t('tasks.repeat.ends')">
+          <option value="never">{{ t('tasks.repeat.never') }}</option>
+          <option value="until">{{ t('tasks.repeat.onDate') }}</option>
+          <option value="count">{{ t('tasks.repeat.after') }}</option>
         </select>
-        <input v-if="endMode === 'until'" v-model="draft.until" class="input" type="date" aria-label="End date" />
+        <input v-if="endMode === 'until'" v-model="draft.until" class="input" type="date" :aria-label="t('tasks.fields.endDate')" />
         <template v-if="endMode === 'count'">
-          <input v-model.number="draft.count" class="input num" type="number" min="1" aria-label="Occurrences" />
-          <span>times</span>
+          <input v-model.number="draft.count" class="input num" type="number" min="1" :aria-label="t('tasks.repeat.occurrences')" />
+          <span>{{ t('tasks.repeat.times') }}</span>
         </template>
       </div>
       <div class="actions">
-        <button type="button" class="btn btn-ghost btn-sm" @click="custom = false">Cancel</button>
-        <button type="button" class="btn btn-primary btn-sm" @click="applyCustom">Apply</button>
+        <button type="button" class="btn btn-ghost btn-sm" @click="custom = false">{{ t('common.actions.cancel') }}</button>
+        <button type="button" class="btn btn-primary btn-sm" @click="applyCustom">{{ t('tasks.repeat.apply') }}</button>
       </div>
     </div>
   </div>

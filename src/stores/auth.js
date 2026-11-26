@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
 import { cameFromRecoveryLink, clearRecoveryLink, cloudEnabled, friendlyError, sb, supabase } from '@/services/supabase'
+import { t } from '@/i18n'
 
 /**
  * Authentication and profile, backed by Supabase Auth. Passwords never touch
@@ -60,7 +61,7 @@ export const useAuthStore = defineStore('auth', () => {
     // With email confirmation on, an existing address returns a user with no
     // identities (Supabase hides whether the email exists).
     if (data.user && data.user.identities && data.user.identities.length === 0) {
-      throw new Error('An account with this email already exists. Try signing in.')
+      throw new Error(t('auth.errors.accountExists'))
     }
     return { needsConfirmation: !data.session }
   }
@@ -92,9 +93,9 @@ export const useAuthStore = defineStore('auth', () => {
   async function updatePassword(newPassword, currentPassword) {
     if (currentPassword !== undefined) {
       const email = user.value?.email
-      if (!email) throw new Error('You’re not signed in.')
+      if (!email) throw new Error(t('auth.errors.notSignedIn'))
       const { error } = await sb().auth.signInWithPassword({ email, password: currentPassword })
-      if (error) throw new Error('Your current password is incorrect.')
+      if (error) throw new Error(t('auth.errors.currentIncorrect'))
     }
     const { error } = await sb().auth.updateUser({ password: newPassword })
     if (error) throw new Error(friendlyError(error))
@@ -133,9 +134,9 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function uploadAvatar(file) {
-    if (!user.value) throw new Error('You’re not signed in.')
-    if (!AVATAR_TYPES.includes(file.type)) throw new Error('Choose a PNG, JPG, WebP or GIF image.')
-    if (file.size > AVATAR_MAX) throw new Error('The image must be 2 MB or smaller.')
+    if (!user.value) throw new Error(t('auth.errors.notSignedIn'))
+    if (!AVATAR_TYPES.includes(file.type)) throw new Error(t('account.profile.pictureType'))
+    if (file.size > AVATAR_MAX) throw new Error(t('account.profile.pictureSize'))
     const ext = file.type.split('/')[1].replace('jpeg', 'jpg')
     const path = `${user.value.id}/avatar-${Date.now()}.${ext}`
     const { error } = await sb().storage.from('avatars').upload(path, file, { contentType: file.type, upsert: false })

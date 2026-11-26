@@ -18,6 +18,7 @@ import { useTaskActions } from '@/composables/useTaskActions'
 import { addDays, relativeDayLabel } from '@/utils/date'
 import { progressOn } from '@/utils/habits'
 import { isDone } from '@/utils/task'
+import { t } from '@/i18n'
 
 const settings = useSettingsStore()
 const ui = useUiStore()
@@ -39,7 +40,7 @@ function toggle() {
 const route = useRoute()
 const toast = useToast()
 async function install() {
-  if (await promptInstall()) toast.show('Daynest is installed. You can open it from your apps.')
+  if (await promptInstall()) toast.show(t('app.install.done'))
 }
 watch(
   () => route.fullPath,
@@ -77,27 +78,27 @@ const upcoming = computed(() => {
 })
 
 const nav = computed(() => [
-  { to: '/today', label: 'Today', icon: Sun, count: todayCount.value + overdueCount.value },
-  { to: '/tasks', label: 'My Tasks', icon: ListTodo, count: 0 },
-  { to: '/goals', label: 'Goals', icon: Target, count: 0 },
-  { to: '/calendar', label: 'Calendar', icon: CalendarDays, count: 0 },
-  { to: '/upcoming', label: 'Upcoming', icon: CalendarRange, count: 0 },
-  { to: '/habits', label: 'Habits', icon: Sprout, count: habitsLeft.value },
-  { to: '/completed', label: 'Completed', icon: CircleCheckBig, count: 0 },
+  { to: '/today', label: t('nav.today'), icon: Sun, count: todayCount.value + overdueCount.value },
+  { to: '/tasks', label: t('nav.myTasks'), icon: ListTodo, count: 0 },
+  { to: '/goals', label: t('nav.goals'), icon: Target, count: 0 },
+  { to: '/calendar', label: t('nav.calendar'), icon: CalendarDays, count: 0 },
+  { to: '/upcoming', label: t('nav.upcoming'), icon: CalendarRange, count: 0 },
+  { to: '/habits', label: t('nav.habits'), icon: Sprout, count: habitsLeft.value },
+  { to: '/completed', label: t('nav.completed'), icon: CircleCheckBig, count: 0 },
 ])
 </script>
 
 <template>
   <div class="slot" :class="{ narrow }">
   <div v-if="overlayOpen" class="scrim" aria-hidden="true" @click="ui.mobileSidebarOpen = false" />
-  <nav class="sidebar" :class="{ collapsed, overlay: overlayOpen }" aria-label="Main" @keydown.esc="ui.mobileSidebarOpen = false">
+  <nav class="sidebar" :class="{ collapsed, overlay: overlayOpen }" :aria-label="t('nav.main')" @keydown.esc="ui.mobileSidebarOpen = false">
     <div class="brand">
       <DaynestLogo :size="28" :wordmark="!collapsed" class="brand-logo" />
       <button
         type="button"
         class="icon-btn sm collapse"
-        :aria-label="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
-        :title="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+        :aria-label="collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')"
+        :title="collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')"
         @click="toggle"
       >
         <PanelLeftOpen v-if="collapsed" />
@@ -119,10 +120,10 @@ const nav = computed(() => [
       <CollectionsPanel />
 
       <section v-if="upcoming.length" class="up" aria-labelledby="sec-up">
-        <h2 id="sec-up" class="section-title up-title">Upcoming</h2>
+        <h2 id="sec-up" class="section-title up-title">{{ t('nav.upcoming') }}</h2>
         <ul>
           <li v-for="i in upcoming" :key="i.key" class="up-row">
-            <TaskCheck size="sm" :checked="i.status === 'completed'" :priority="i.priority" :label="`Complete ${i.title}`" @toggle="actions.toggleComplete(i)" />
+            <TaskCheck size="sm" :checked="i.status === 'completed'" :priority="i.priority" :label="t('nav.completeTask', { title: i.title })" @toggle="actions.toggleComplete(i)" />
             <button type="button" class="up-btn" @click="ui.openTask(i)">
               <span class="up-title-text">{{ i.title }}</span>
               <span class="up-meta"><span class="dot" :style="{ '--c': collections.colorOf(i.task.calendarId) }" />{{ relativeDayLabel(i.startDate, ui.today) }}</span>
@@ -134,7 +135,7 @@ const nav = computed(() => [
     <div v-else class="flex-spacer" />
 
     <footer class="foot">
-      <button v-if="canInstall && !collapsed" type="button" class="install" @click="install"><Download />Install Daynest</button>
+      <button v-if="canInstall && !collapsed" type="button" class="install" @click="install"><Download />{{ t('app.install.button') }}</button>
       <SyncStatus :compact="collapsed" />
     </footer>
   </nav>
@@ -192,6 +193,7 @@ const nav = computed(() => [
 .nav-link:hover { background: var(--surface-hover); color: var(--text); }
 .nav-link.router-link-active { background: var(--primary-soft); color: var(--primary-text); }
 .collapsed .nav-link { justify-content: center; padding: 0; }
+.lbl { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .nav-ic { width: 18px; height: 18px; flex-shrink: 0; }
 .badge { margin-left: auto; font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--text-3); font-variant-numeric: tabular-nums; }
 .router-link-active .badge { color: var(--primary-text); }

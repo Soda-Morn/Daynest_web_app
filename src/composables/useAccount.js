@@ -5,6 +5,7 @@ import { confirmDialog } from './useDialogs'
 import { useToast } from './useToast'
 import { closeDb } from '@/services/db'
 import { persistence } from '@/services/persistence'
+import { t } from '@/i18n'
 
 /**
  * Sign-out with care for unsynced work:
@@ -32,9 +33,9 @@ export function useAccount() {
     }
     if (pending > 0) {
       const ok = await confirmDialog({
-        title: 'Some changes haven’t synced yet',
-        message: `${pending} change${pending === 1 ? '' : 's'} couldn’t reach the server (are you offline?). If you sign out, they stay on this device and sync the next time you sign in here.`,
-        confirmLabel: 'Sign out anyway',
+        title: t('sync.signOut.title'),
+        message: t('sync.signOut.message', { count: pending }),
+        confirmLabel: t('sync.signOut.confirm'),
       })
       if (!ok) return
     }

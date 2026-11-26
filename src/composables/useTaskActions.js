@@ -6,6 +6,7 @@ import { useToast } from './useToast'
 import { chooseScope, confirmDialog } from './useDialogs'
 import { relativeDayLabel } from '@/utils/date'
 import { ValidationError } from '@/utils/validation'
+import { t } from '@/i18n'
 
 /**
  * UI-facing task operations: wraps store mutations with confirmation,
@@ -23,7 +24,7 @@ export function useTaskActions() {
     try {
       return fn()
     } catch (e) {
-      toast.error(e instanceof ValidationError ? e.message : 'Something went wrong. Please try again.')
+      toast.error(e instanceof ValidationError ? e.message : t('common.errors.generic'))
       if (!(e instanceof ValidationError)) console.error(e)
       return undefined
     }
@@ -41,8 +42,8 @@ export function useTaskActions() {
       const { task, snapshot } = store.createTask(draft, collections.defaultCalendarId)
       lastCreated = { sig, at: Date.now(), id: task.id }
       if (!opts.silent) {
-        const when = task.startDate ? ` · ${relativeDayLabel(task.startDate, ui.today)}` : ''
-        toast.undoable(`Task added${when}`, () => store.restore(snapshot))
+        const msg = task.startDate ? t('tasks.toast.addedOn', { day: relativeDayLabel(task.startDate, ui.today) }) : t('tasks.toast.added')
+        toast.undoable(msg, () => store.restore(snapshot))
       }
       return task
     })
@@ -51,7 +52,7 @@ export function useTaskActions() {
   async function update(inst, patch, scope) {
     let s = scope
     if (!s && inst.occurrence) {
-      const c = await chooseScope({ title: 'Edit recurring task', verb: 'Apply to' })
+      const c = await chooseScope({ title: t('tasks.dialogs.editRecurring'), verb: t('tasks.dialogs.applyTo') })
       if (!c) return false
       s = c
     }
@@ -63,21 +64,21 @@ export function useTaskActions() {
     const done = inst.status !== 'completed'
     guard(() => {
       const snap = store.setCompleted(inst, done)
-      if (done) toast.undoable(`Completed "${truncate(inst.title)}"`, () => store.restore(snap))
+      if (done) toast.undoable(t('tasks.toast.completed', { title: truncate(inst.title) }), () => store.restore(snap))
     })
   }
 
   async function remove(inst) {
     let scope = 'all'
     if (inst.occurrence) {
-      const c = await chooseScope({ title: 'Delete recurring task', verb: 'Delete' })
+      const c = await chooseScope({ title: t('tasks.dialogs.deleteRecurring'), verb: t('common.actions.delete') })
       if (!c) return false
       scope = c
     } else {
       const ok = await confirmDialog({
-        title: 'Delete task?',
-        message: `"${truncate(inst.title, 60)}" will be deleted. You can undo right after.`,
-        confirmLabel: 'Delete',
+        title: t('tasks.dialogs.deleteTitle'),
+        message: t('tasks.dialogs.deleteMessage', { title: truncate(inst.title, 60) }),
+        confirmLabel: t('common.actions.delete'),
         danger: true,
       })
       if (!ok) return false
@@ -85,7 +86,7 @@ export function useTaskActions() {
     const snap = guard(() => store.deleteInstance(inst, scope))
     if (snap) {
       if (ui.detailKey === inst.key) ui.closeTask()
-      toast.undoable('Task deleted', () => store.restore(snap))
+      toast.undoable(t('tasks.toast.deleted'), () => store.restore(snap))
     }
     return true
   }
@@ -93,7 +94,7 @@ export function useTaskActions() {
   function duplicate(inst) {
     guard(() => {
       const { task, snapshot } = store.duplicateInstance(inst)
-      toast.undoable('Task duplicated', () => store.restore(snapshot))
+      toast.undoable(t('tasks.toast.duplicated'), () => store.restore(snapshot))
       ui.detailKey = task.recurrence && task.startDate ? `${task.id}@${task.startDate}` : task.id
     })
   }
@@ -103,17 +104,17 @@ export function useTaskActions() {
     guard(() => {
       if (date === null) {
         if (inst.occurrence) {
-          toast.show('Recurring tasks need a date')
+          toast.show(t('tasks.recurringNeedsDate'))
           return
         }
         const snap = store.updateInstance(inst, { startDate: null, dueDate: null, startTime: null, endTime: null })
-        toast.undoable('Date removed', () => store.restore(snap))
+        toast.undoable(t('tasks.toast.dateRemoved'), () => store.restore(snap))
         return
       }
       if (date === inst.startDate && (!times || (times.startTime === inst.startTime && times.endTime === inst.endTime))) return
       const snap = store.moveInstance(inst, date, times)
       const label = relativeDayLabel(date, ui.today)
-      toast.undoable(`Moved to ${label}${inst.occurrence ? ' (this occurrence)' : ''}`, () => store.restore(snap))
+      toast.undoable(t(inst.occurrence ? 'tasks.toast.movedToOccurrence' : 'tasks.toast.movedTo', { day: label }), () => store.restore(snap))
     })
   }
 

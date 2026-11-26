@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { t } from '@/i18n'
 
 const props = defineProps({
   value: { type: Number, required: true },
@@ -13,7 +14,7 @@ const pct = computed(() => (props.total ? Math.min(1, props.value / props.total)
 </script>
 
 <template>
-  <div class="ring" :style="{ width: size + 'px', height: size + 'px' }" role="img" :aria-label="`${value} of ${total} tasks completed`">
+  <div class="ring" :style="{ width: size + 'px', height: size + 'px' }" role="img" :aria-label="t('ui.progress.tasksCompleted', { done: value, total })">
     <svg :width="size" :height="size" :viewBox="`0 0 ${size} ${size}`">
       <circle :cx="size / 2" :cy="size / 2" :r="r" class="track" :stroke-width="stroke" />
       <circle

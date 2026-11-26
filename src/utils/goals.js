@@ -1,5 +1,6 @@
 import { isValidKey } from './date'
 import { ValidationError } from './validation'
+import { t } from '@/i18n'
 
 /**
  * Goal planner rules, kept pure so they are easy to test and reuse.
@@ -18,17 +19,24 @@ import { ValidationError } from './validation'
  * are moved, deleted, restored or completed anywhere in the app.
  */
 
-export const GOAL_STATUSES = [
-  { value: 'active', label: 'Active' },
-  { value: 'paused', label: 'Paused' },
-  { value: 'completed', label: 'Completed' },
-  { value: 'archived', label: 'Archived' },
-]
+/** `label` is a getter so it always follows the current language. */
+export const GOAL_STATUSES = ['active', 'paused', 'completed', 'archived'].map((value) => ({
+  value,
+  get label() {
+    return t(`goals.status.${value}`)
+  },
+}))
+
+/** "Active", "Paused"… in the current language. */
+export const goalStatusLabel = (status) => (GOAL_STATUSES.some((s) => s.value === status) ? t(`goals.status.${status}`) : '')
 
 /** Icon keys (rendered by GoalIcon.vue). */
 export const GOAL_ICONS = ['target', 'book', 'code', 'dumbbell', 'heart', 'briefcase', 'graduation', 'piggy', 'plane', 'palette', 'music', 'sprout']
 
-export const GOAL_CATEGORIES = ['Learning', 'Career', 'Health', 'Personal', 'Finance', 'Creative', 'Travel']
+/** Category suggestions (keys); once picked, the text is stored as the user's own words. */
+export const GOAL_CATEGORIES = ['learning', 'career', 'health', 'personal', 'finance', 'creative', 'travel']
+/** The suggestions in the current language. */
+export const goalCategorySuggestions = () => GOAL_CATEGORIES.map((c) => t(`goals.categories.${c}`))
 
 const STATUS_VALUES = new Set(GOAL_STATUSES.map((s) => s.value))
 const PRIORITY_VALUES = new Set(['low', 'medium', 'high', 'urgent'])
@@ -41,10 +49,10 @@ const date = (v) => (isValidKey(v) ? v : null)
 export function normalizeGoal(input, prev = {}) {
   const v = { ...prev, ...input }
   const title = String(v.title ?? '').trim().slice(0, 120)
-  if (!title) throw new ValidationError('Give your goal a title')
+  if (!title) throw new ValidationError(t('goals.validation.goalTitle'))
   const startDate = date(v.startDate)
   const targetDate = date(v.targetDate)
-  if (startDate && targetDate && targetDate < startDate) throw new ValidationError('The target date can’t be before the start date')
+  if (startDate && targetDate && targetDate < startDate) throw new ValidationError(t('goals.validation.targetBeforeStart'))
   const status = STATUS_VALUES.has(v.status) ? v.status : 'active'
   return {
     id: v.id,
@@ -69,8 +77,8 @@ export function normalizeGoal(input, prev = {}) {
 export function normalizeMilestone(input, prev = {}) {
   const v = { ...prev, ...input }
   const title = String(v.title ?? '').trim().slice(0, 120)
-  if (!title) throw new ValidationError('Give the milestone a title')
-  if (!v.goalId) throw new ValidationError('A milestone belongs to a goal')
+  if (!title) throw new ValidationError(t('goals.validation.milestoneTitle'))
+  if (!v.goalId) throw new ValidationError(t('goals.validation.milestoneNeedsGoal'))
   return {
     id: v.id,
     goalId: String(v.goalId),
@@ -153,10 +161,10 @@ export function sortMilestones(list) {
   return [...list].sort((a, b) => a.order - b.order || (a.createdAt ?? '').localeCompare(b.createdAt ?? ''))
 }
 
-/** "1h 30m", "45m". */
+/** "1h 30m", "45m" (Khmer: "1 ម៉ោង 30 នាទី"). */
 export function formatMinutes(n) {
   if (!n) return ''
   const h = Math.floor(n / 60)
   const m = n % 60
-  return h ? (m ? `${h}h ${m}m` : `${h}h`) : `${m}m`
+  return h ? (m ? t('goals.duration.hoursMinutes', { h, m }) : t('goals.duration.hours', { h })) : t('goals.duration.minutes', { m })
 }

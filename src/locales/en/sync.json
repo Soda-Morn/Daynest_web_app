@@ -1,0 +1,60 @@
+{
+  "saveFailed": "Couldn’t save — retrying",
+  "saveFailedHint": {
+    "one": "{count} change waiting. Retrying automatically.",
+    "other": "{count} changes waiting. Retrying automatically."
+  },
+  "saving": "Saving…",
+  "savingHint": "Saving your changes on this device.",
+  "offline": "Offline",
+  "offlineWaiting": "Offline · {count} waiting",
+  "offlineCloudHint": "You can keep working. Changes are saved on this device and sync when you’re back online.",
+  "problem": "Sync problem",
+  "problemHint": "Some changes couldn’t sync.",
+  "syncing": "Syncing",
+  "syncingWaiting": "Syncing · {count} waiting",
+  "syncingHint": "Sending your changes to your account.",
+  "synced": "Synced",
+  "syncedHint": "All changes are saved to your Daynest account.",
+  "offlineLocal": "Offline · saved on this device",
+  "offlineLocalHint": "You can keep working. Everything is stored on this device.",
+  "savedLocal": "Saved on this device",
+  "savedLocalHint": "All changes are stored on this device and shared with your other Daynest windows.",
+  "retryNow": "Retry now",
+  "saveError": "Couldn’t save your latest change. Daynest will keep retrying.",
+  "firstLoadOffline": "Connect to the internet to load your account on this device for the first time",
+  "signOut": {
+    "title": "Some changes haven’t synced yet",
+    "message": {
+      "one": "{count} change couldn’t reach the server (are you offline?). If you sign out, they stay on this device and sync the next time you sign in here.",
+      "other": "{count} changes couldn’t reach the server (are you offline?). If you sign out, they stay on this device and sync the next time you sign in here."
+    },
+    "confirm": "Sign out anyway"
+  },
+  "conflict": {
+    "windowKeptLatest": "\"{title}\" was also changed in another window. Kept the latest edit for: {fields}.",
+    "windowBothKept": "\"{title}\" was also changed in another window. Both changes were kept.",
+    "windowNotDeleted": "\"{title}\" was edited in another window, so it was not deleted.",
+    "deviceKept": "“{title}” was changed on another device, so it was kept.",
+    "deviceKeptLatest": "“{title}” was also changed on another device. Kept your latest edit for: {fields}.",
+    "deviceBothKept": "“{title}” was also changed on another device. Both changes were kept.",
+    "unresolved": "Could not resolve a conflicting edit; will retry."
+  },
+  "fields": {
+    "title": "title",
+    "description": "description",
+    "startDate": "startDate",
+    "priority": "priority",
+    "calendarId": "calendarId",
+    "listId": "listId",
+    "goalId": "goalId",
+    "estimateMinutes": "estimateMinutes",
+    "actualMinutes": "actualMinutes",
+    "status": "status",
+    "subtasks": "subtasks",
+    "recurrence": "recurrence",
+    "reminders": "reminders",
+    "order": "order",
+    "occurrence": "occurrence {key}"
+  }
+}

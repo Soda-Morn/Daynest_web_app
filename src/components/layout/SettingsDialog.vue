@@ -7,6 +7,8 @@ import { useAuthStore } from '@/stores/auth'
 import { useAccount } from '@/composables/useAccount'
 import Modal from '@/components/ui/Modal.vue'
 import Segmented from '@/components/ui/Segmented.vue'
+import LanguageMenuItem from '@/components/i18n/LanguageMenuItem.vue'
+import { useIsMobile } from '@/composables/useMediaQuery'
 import { useUiStore } from '@/stores/ui'
 import { useSettingsStore } from '@/stores/settings'
 import { useCollectionsStore } from '@/stores/collections'
@@ -20,6 +22,9 @@ import { REMINDER_OPTIONS } from '@/constants'
 import { createBackup, downloadJson, parseBackup } from '@/services/backup'
 import { persistence } from '@/services/persistence'
 import { ValidationError } from '@/utils/validation'
+import { t } from '@/i18n'
+import { reminderLabel } from '@/i18n/labels'
+import { formatDate } from '@/utils/date'
 
 const ui = useUiStore()
 const settings = useSettingsStore()
@@ -27,6 +32,7 @@ const collections = useCollectionsStore()
 const tasks = useTaskStore()
 const goals = useGoalStore()
 const toast = useToast()
+const isMobile = useIsMobile()
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -57,18 +63,18 @@ async function toggleReminders(on) {
   if (on) {
     const granted = await requestNotificationPermission()
     permission.value = notificationSupport()
-    if (!granted) toast.show('System notifications aren’t allowed, so reminders will appear inside Daynest.')
+    if (!granted) toast.show(t('settings.reminders.notAllowed'))
   }
   settings.update({ remindersEnabled: on })
 }
 const notifyHint = computed(() => {
   switch (permission.value) {
     case 'unsupported':
-      return 'This browser has no system notifications; reminders appear inside Daynest.'
+      return t('settings.reminders.unsupported')
     case 'denied':
-      return 'Notifications are blocked in your browser settings; reminders appear inside Daynest.'
+      return t('settings.reminders.blocked')
     default:
-      return 'Shown while Daynest is open or running in the background. Not guaranteed when fully closed.'
+      return t('settings.reminders.hint')
   }
 })
 function setDefaultReminder(v) {
@@ -77,7 +83,7 @@ function setDefaultReminder(v) {
 
 const ios = isIOS()
 async function install() {
-  if (await promptInstall()) toast.show('Daynest is installed.')
+  if (await promptInstall()) toast.show(t('settings.install.done'))
 }
 
 function exportData() {
@@ -101,9 +107,9 @@ async function importData(e) {
   try {
     const backup = parseBackup(await file.text())
     const ok = await confirmDialog({
-      title: 'Replace your data?',
-      message: `This replaces everything with ${backup.tasks.length} tasks, ${backup.calendars.length} calendars and ${backup.lists.length} lists from the backup.`,
-      confirmLabel: 'Import',
+      title: t('settings.data.replaceTitle'),
+      message: t('settings.data.replaceMessage', { tasks: backup.tasks.length, calendars: backup.calendars.length, lists: backup.lists.length }),
+      confirmLabel: t('settings.data.import'),
       danger: true,
     })
     if (!ok) return
@@ -118,81 +124,102 @@ async function importData(e) {
       milestones: backup.milestones,
       settings: undefined,
     })
-    toast.show('Backup imported')
+    toast.show(t('settings.data.imported'))
   } catch (err) {
-    toast.error(err instanceof ValidationError ? err.message : 'Could not read that file.')
+    toast.error(err instanceof ValidationError ? err.message : t('settings.data.readError'))
   }
 }
 
 async function eraseAll() {
   const ok = await confirmDialog({
-    title: 'Delete all tasks?',
-    message: `All ${tasks.count} tasks will be permanently deleted. Calendars, lists and settings are kept. Export a backup first if you might need them.`,
-    confirmLabel: 'Delete all tasks',
+    title: t('settings.data.deleteAllTitle'),
+    message: t('settings.data.deleteAllMessage', { count: tasks.count }),
+    confirmLabel: t('settings.data.deleteAllConfirm'),
     danger: true,
   })
   if (!ok) return
-  tasks.deleteTasks(tasks.tasks.map((t) => t.id))
-  toast.show('All tasks deleted')
+  tasks.deleteTasks(tasks.tasks.map((task) => task.id))
+  toast.show(t('settings.data.deletedAll'))
 }
 
 const weekStart = computed(() => String(settings.settings.weekStartsOn))
 
-const themeOptions = [
-  { value: 'system', label: 'System' },
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
-]
+const themeOptions = computed(() => [
+  { value: 'system', label: t('settings.appearance.themeSystem') },
+  { value: 'light', label: t('settings.appearance.themeLight') },
+  { value: 'dark', label: t('settings.appearance.themeDark') },
+])
+// 2023-01-02 was a Monday, 2023-01-01 a Sunday: weekday names in the current language.
+const weekStartOptions = computed(() => [
+  { value: '1', label: formatDate('2023-01-02', { weekday: 'long' }) },
+  { value: '0', label: formatDate('2023-01-01', { weekday: 'long' }) },
+])
+
+/** "On iPhone or iPad: tap **Share**, then **Add to Home Screen**." with the bold parts kept. */
+const iosParts = computed(() =>
+  t('settings.install.ios')
+    .split(/(\{share\}|\{addHome\})/)
+    .filter(Boolean)
+    .map((p) =>
+      p === '{share}'
+        ? { strong: true, text: t('settings.install.share') }
+        : p === '{addHome}'
+          ? { strong: true, text: t('settings.install.addHome') }
+          : { strong: false, text: p },
+    ),
+)
 </script>
 
 <template>
-  <Modal :open="ui.settingsOpen" title="Settings" size="md" @close="ui.settingsOpen = false">
+  <Modal :open="ui.settingsOpen" :title="t('settings.title')" size="md" @close="ui.settingsOpen = false">
     <div class="settings">
       <section v-if="cloudEnabled" class="grp">
-        <h3 class="section-title">Account</h3>
+        <h3 class="section-title">{{ t('settings.account.title') }}</h3>
         <div class="line">
-          <span>{{ auth.user?.email }}<small>Profile, password and sync</small></span>
-          <button type="button" class="btn btn-secondary btn-sm" @click="goAccount">Manage account</button>
+          <span>{{ auth.user?.email }}<small>{{ t('settings.account.hint') }}</small></span>
+          <button type="button" class="btn btn-secondary btn-sm" @click="goAccount">{{ t('settings.account.manage') }}</button>
         </div>
       </section>
       <section v-else class="grp">
-        <h3 class="section-title">Profile</h3>
+        <h3 class="section-title">{{ t('settings.profile.title') }}</h3>
         <label class="field">
-          <span class="field-label">Your name</span>
-          <input v-model="name" class="input" maxlength="60" placeholder="Used for your greeting" @blur="saveName" @keydown.enter="saveName" />
+          <span class="field-label">{{ t('settings.profile.yourName') }}</span>
+          <input v-model="name" class="input" maxlength="60" :placeholder="t('settings.profile.namePlaceholder')" @blur="saveName" @keydown.enter="saveName" />
         </label>
       </section>
 
       <section class="grp">
-        <h3 class="section-title">Appearance</h3>
+        <h3 class="section-title">{{ t('settings.appearance.title') }}</h3>
+        <!-- Phones: language is chosen here / on the Account page (desktop: flags in the top bar). -->
+        <LanguageMenuItem v-if="isMobile" class="lang-item" />
         <div class="line">
-          <span>Theme</span>
-          <Segmented :model-value="settings.settings.theme" :options="themeOptions" label="Theme" @update:model-value="(v) => settings.update({ theme: v })" />
+          <span>{{ t('settings.appearance.theme') }}</span>
+          <Segmented :model-value="settings.settings.theme" :options="themeOptions" :label="t('settings.appearance.theme')" @update:model-value="(v) => settings.update({ theme: v })" />
         </div>
         <div class="line">
-          <span>Week starts on</span>
+          <span>{{ t('settings.appearance.weekStartsOn') }}</span>
           <Segmented
             :model-value="weekStart"
-            :options="[{ value: '1', label: 'Monday' }, { value: '0', label: 'Sunday' }]"
-            label="Week starts on"
+            :options="weekStartOptions"
+            :label="t('settings.appearance.weekStartsOn')"
             @update:model-value="(v) => settings.update({ weekStartsOn: +v })"
           />
         </div>
         <div class="line">
-          <span>Time format</span>
+          <span>{{ t('settings.appearance.timeFormat') }}</span>
           <Segmented
             :model-value="settings.settings.timeFormat"
             :options="[{ value: '12h', label: '1:00 PM' }, { value: '24h', label: '13:00' }]"
-            label="Time format"
+            :label="t('settings.appearance.timeFormat')"
             @update:model-value="(v) => settings.update({ timeFormat: v })"
           />
         </div>
       </section>
 
       <section class="grp">
-        <h3 class="section-title">Tasks</h3>
+        <h3 class="section-title">{{ t('settings.tasks.title') }}</h3>
         <label class="line">
-          <span>Default calendar</span>
+          <span>{{ t('settings.tasks.defaultCalendar') }}</span>
           <select class="select narrow" :value="collections.defaultCalendarId" @change="settings.update({ defaultCalendarId: ($event.target).value })">
             <option v-for="c in collections.sortedCalendars" :key="c.id" :value="c.id">{{ c.name }}</option>
           </select>
@@ -200,55 +227,57 @@ const themeOptions = [
       </section>
 
       <section class="grp">
-        <h3 class="section-title">Reminders</h3>
+        <h3 class="section-title">{{ t('settings.reminders.title') }}</h3>
         <label class="line">
-          <span>Task reminders<small>{{ notifyHint }}</small></span>
+          <span>{{ t('settings.reminders.taskReminders') }}<small>{{ notifyHint }}</small></span>
           <input type="checkbox" class="switch" :checked="settings.settings.remindersEnabled" @change="toggleReminders(($event.target).checked)" />
         </label>
         <label class="line">
-          <span>Default for new timed tasks</span>
+          <span>{{ t('settings.reminders.defaultForNew') }}</span>
           <select class="select narrow" :value="settings.settings.defaultReminder ?? ''" @change="setDefaultReminder(($event.target).value)">
-            <option value="">No reminder</option>
-            <option v-for="o in REMINDER_OPTIONS" :key="o.value" :value="o.value">{{ o.label }}</option>
+            <option value="">{{ t('settings.reminders.none') }}</option>
+            <option v-for="o in REMINDER_OPTIONS" :key="o.value" :value="o.value">{{ reminderLabel(o.value) }}</option>
           </select>
         </label>
       </section>
 
       <section v-if="!installed" class="grp">
-        <h3 class="section-title">Install Daynest</h3>
+        <h3 class="section-title">{{ t('app.install.button') }}</h3>
         <template v-if="canInstall">
-          <p class="note">Open Daynest in its own window from your desktop or home screen. It works offline.</p>
-          <button type="button" class="btn btn-primary install-btn" @click="install"><MonitorDown />Install app</button>
+          <p class="note">{{ t('settings.install.note') }}</p>
+          <button type="button" class="btn btn-primary install-btn" @click="install"><MonitorDown />{{ t('settings.install.button') }}</button>
         </template>
-        <p v-else-if="ios" class="note">On iPhone or iPad: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</p>
-        <p v-else class="note">Use your browser’s menu (“Install app” or “Add to Home screen”) to install Daynest. Some browsers don’t support installing web apps.</p>
+        <p v-else-if="ios" class="note">
+          <template v-for="(p, i) in iosParts" :key="i"><strong v-if="p.strong">{{ p.text }}</strong><template v-else>{{ p.text }}</template></template>
+        </p>
+        <p v-else class="note">{{ t('settings.install.browserMenu') }}</p>
       </section>
 
       <section class="grp">
-        <h3 class="section-title">Your data</h3>
-        <p v-if="cloudEnabled" class="note">Your {{ tasks.count }} tasks are saved to your Daynest account and a copy is kept on this device, so it works offline. Export a backup any time.</p>
-        <p v-else class="note">Everything is stored privately on this device ({{ tasks.count }} tasks) and works offline. Other Daynest windows on this device stay in sync. To move to another device, export a backup and import it there.</p>
+        <h3 class="section-title">{{ t('settings.data.title') }}</h3>
+        <p v-if="cloudEnabled" class="note">{{ t('settings.data.cloudNote', { count: tasks.count }) }}</p>
+        <p v-else class="note">{{ t('settings.data.localNote', { count: tasks.count }) }}</p>
         <div class="btns">
-          <button type="button" class="btn btn-secondary" @click="exportData"><Download />Export backup</button>
-          <button v-if="!cloudEnabled" type="button" class="btn btn-secondary" @click="fileInput?.click()"><Upload />Import backup</button>
+          <button type="button" class="btn btn-secondary" @click="exportData"><Download />{{ t('settings.data.export') }}</button>
+          <button v-if="!cloudEnabled" type="button" class="btn btn-secondary" @click="fileInput?.click()"><Upload />{{ t('settings.data.importBackup') }}</button>
           <input ref="fileInput" type="file" accept="application/json,.json" hidden @change="importData" />
         </div>
-        <button type="button" class="btn btn-ghost danger" :disabled="!tasks.count" @click="eraseAll">Delete all tasks…</button>
+        <button type="button" class="btn btn-ghost danger" :disabled="!tasks.count" @click="eraseAll">{{ t('settings.data.deleteAllButton') }}</button>
       </section>
 
       <section v-if="cloudEnabled" class="grp">
-        <button type="button" class="btn btn-secondary signout" @click="doSignOut"><LogOut />Sign out</button>
+        <button type="button" class="btn btn-secondary signout" @click="doSignOut"><LogOut />{{ t('auth.signOut') }}</button>
       </section>
 
       <section class="grp">
-        <h3 class="section-title">Keyboard shortcuts</h3>
+        <h3 class="section-title">{{ t('settings.shortcuts.title') }}</h3>
         <ul class="keys">
-          <li><span class="kbd">N</span> New task</li>
-          <li><span class="kbd">/</span> Search</li>
-          <li><span class="kbd">T</span> Go to today</li>
-          <li><span class="kbd">←</span><span class="kbd">→</span> Previous / next</li>
-          <li><span class="kbd">M</span><span class="kbd">W</span><span class="kbd">D</span><span class="kbd">A</span> Calendar views</li>
-          <li><span class="kbd">Alt</span>+<span class="kbd">↑</span><span class="kbd">↓</span> Reorder a task</li>
+          <li><span class="kbd">N</span> {{ t('settings.shortcuts.newTask') }}</li>
+          <li><span class="kbd">/</span> {{ t('settings.shortcuts.search') }}</li>
+          <li><span class="kbd">T</span> {{ t('settings.shortcuts.goToday') }}</li>
+          <li><span class="kbd">←</span><span class="kbd">→</span> {{ t('settings.shortcuts.prevNext') }}</li>
+          <li><span class="kbd">M</span><span class="kbd">W</span><span class="kbd">D</span><span class="kbd">A</span> {{ t('settings.shortcuts.calendarViews') }}</li>
+          <li><span class="kbd">Alt</span>+<span class="kbd">↑</span><span class="kbd">↓</span> {{ t('settings.shortcuts.reorder') }}</li>
         </ul>
       </section>
     </div>
@@ -258,6 +287,7 @@ const themeOptions = [
 <style scoped>
 .settings { display: grid; gap: var(--space-6); }
 .grp { display: grid; gap: var(--space-3); }
+.lang-item { margin: 0 calc(var(--space-3) * -1); }
 .line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
 .line > span { display: grid; font-weight: var(--weight-medium); }
 .line small { font-weight: var(--weight-regular); color: var(--text-3); font-size: var(--text-xs); }

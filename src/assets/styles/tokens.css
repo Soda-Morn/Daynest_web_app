@@ -31,7 +31,8 @@
   --blue: #91b5d3;
 
   /* Typography: Plus Jakarta Sans only, with system fallbacks */
-  --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* Latin from Plus Jakarta Sans; Khmer characters fall through to Noto Sans Khmer. */
+  --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Noto Sans Khmer Variable', 'Noto Sans Khmer', 'Khmer OS System', 'Leelawadee UI', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-display: var(--font-sans);
   --text-xs: 0.75rem;   /* 12 */
   --text-sm: 0.8125rem; /* 13 */

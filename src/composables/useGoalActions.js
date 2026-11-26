@@ -3,6 +3,7 @@ import { useGoalStore } from '@/stores/goals'
 import { useTaskStore } from '@/stores/tasks'
 import { useToast } from './useToast'
 import { confirmDialog } from './useDialogs'
+import { t } from '@/i18n'
 
 /**
  * UI-facing goal operations: confirmations, toasts and undo around the goal
@@ -18,24 +19,21 @@ export function useGoalActions() {
   function setStatus(goal, status) {
     goals.setStatus(goal.id, status)
     const prev = goal.status
-    const msg = { completed: 'Goal completed — well done!', archived: 'Goal archived', paused: 'Goal paused', active: 'Goal is active again' }[status]
-    toast.undoable(msg, () => goals.setStatus(goal.id, prev))
+    toast.undoable(t(`goals.toast.${status}`), () => goals.setStatus(goal.id, prev))
   }
 
   async function removeGoal(goal) {
     const n = goals.tasksOf(goal.id).length
     const ok = await confirmDialog({
-      title: `Delete “${goal.title}”?`,
-      message: n
-        ? `Its milestones are deleted. Its ${n} task${n === 1 ? '' : 's'} are kept in My Tasks. Tip: archive it instead to keep everything.`
-        : 'Its milestones are deleted too. Tip: archive it instead to keep it.',
-      confirmLabel: 'Delete goal',
+      title: t('goals.confirm.deleteTitle', { title: goal.title }),
+      message: n ? t('goals.confirm.deleteGoalWithTasks', { count: n }) : t('goals.confirm.deleteGoalEmpty'),
+      confirmLabel: t('goals.detail.deleteGoal'),
       danger: true,
     })
     if (!ok) return false
     const snap = goals.deleteGoal(goal.id)
     void router.push('/goals')
-    toast.undoable('Goal deleted', () => {
+    toast.undoable(t('goals.toast.goalDeleted'), () => {
       goals.restoreGoal(snap)
       void router.push(`/goals/${goal.id}`)
     })
@@ -43,16 +41,16 @@ export function useGoalActions() {
   }
 
   async function removeMilestone(m) {
-    const n = goals.tasksOf(m.goalId).filter((t) => t.milestoneId === m.id).length
+    const n = goals.tasksOf(m.goalId).filter((x) => x.milestoneId === m.id).length
     const ok = await confirmDialog({
-      title: `Delete “${m.title}”?`,
-      message: n ? `Its ${n} task${n === 1 ? '' : 's'} stay in this goal, under “No milestone”.` : 'This milestone has no tasks.',
-      confirmLabel: 'Delete',
+      title: t('goals.confirm.deleteTitle', { title: m.title }),
+      message: n ? t('goals.confirm.milestoneTasksStay', { count: n }) : t('goals.confirm.milestoneNoTasks'),
+      confirmLabel: t('common.actions.delete'),
       danger: true,
     })
     if (!ok) return
     const snap = goals.deleteMilestone(m.id)
-    toast.undoable('Milestone deleted', () => goals.restoreMilestone(snap))
+    toast.undoable(t('goals.toast.milestoneDeleted'), () => goals.restoreMilestone(snap))
   }
 
   /**
@@ -66,28 +64,28 @@ export function useGoalActions() {
       return
     }
     if (p.complete) {
-      toast.show('Reopen one of its tasks to reopen this milestone.')
+      toast.show(t('goals.toast.reopenHint'))
       return
     }
-    const open = goals.tasksOf(m.goalId).filter((t) => t.milestoneId === m.id && t.status !== 'completed' && t.status !== 'cancelled')
+    const open = goals.tasksOf(m.goalId).filter((x) => x.milestoneId === m.id && x.status !== 'completed' && x.status !== 'cancelled')
     const ok = await confirmDialog({
-      title: `Complete “${m.title}”?`,
-      message: `This marks its ${open.length} remaining task${open.length === 1 ? '' : 's'} as completed.`,
-      confirmLabel: 'Complete',
+      title: t('goals.confirm.completeTitle', { title: m.title }),
+      message: t('goals.confirm.completeMessage', { count: open.length }),
+      confirmLabel: t('goals.confirm.complete'),
     })
     if (!ok) return
     const snap = tasks.patchTasks(
-      open.map((t) => t.id),
+      open.map((x) => x.id),
       { status: 'completed', completedAt: new Date().toISOString() },
     )
-    toast.undoable('Milestone completed', () => tasks.restore(snap))
+    toast.undoable(t('goals.toast.milestoneCompleted'), () => tasks.restore(snap))
   }
 
   /** Moves a task to another milestone of its goal (null = no milestone), with undo. */
   function moveTask(task, milestoneId) {
     const snap = goals.assignTasks([task.id], task.goalId, milestoneId)
-    const to = milestoneId ? goals.milestoneById.get(milestoneId)?.title : 'No milestone'
-    toast.undoable(`Moved to “${to}”`, () => tasks.restore(snap))
+    const to = milestoneId ? goals.milestoneById.get(milestoneId)?.title : t('goals.milestone.none')
+    toast.undoable(t('goals.toast.movedTo', { name: to }), () => tasks.restore(snap))
   }
 
   return { setStatus, removeGoal, removeMilestone, toggleMilestone, moveTask }

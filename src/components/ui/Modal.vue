@@ -2,6 +2,7 @@
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { X } from 'lucide-vue-next'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { t } from '@/i18n'
 
 /**
  * Accessible dialog. Centered card on desktop, bottom sheet on mobile
@@ -108,7 +109,7 @@ function onHandleUp() {
           <header v-if="!hideHeader" class="head">
             <h2 class="title">{{ title }}</h2>
             <slot name="header-actions" />
-            <button class="icon-btn sm" type="button" aria-label="Close" @click="emit('close')"><X /></button>
+            <button class="icon-btn sm" type="button" :aria-label="t('common.actions.close')" @click="emit('close')"><X /></button>
           </header>
           <div class="body">
             <slot />
@@ -159,7 +160,7 @@ function onHandleUp() {
   gap: var(--space-2);
   padding: var(--space-4) var(--space-4) var(--space-2) var(--space-5);
 }
-.title { flex: 1; font-size: var(--text-lg); font-weight: var(--weight-semibold); }
+.title { flex: 1; min-width: 0; font-size: var(--text-lg); font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
 .body { padding: var(--space-2) var(--space-5) var(--space-5); overflow-y: auto; overscroll-behavior: contain; }
 .foot {
   display: flex;

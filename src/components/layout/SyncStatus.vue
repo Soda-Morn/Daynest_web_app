@@ -6,6 +6,7 @@ import { cloudEnabled } from '@/services/supabase'
 import { syncStatus } from '@/services/sync'
 import { currentSync } from '@/composables/useBootstrap'
 import { online } from '@/pwa/pwa'
+import { t } from '@/i18n'
 
 /**
  * Where your changes are. Local-only mode: saved on this device. Signed in:
@@ -36,39 +37,38 @@ const view = computed(() => {
     return {
       tone: 'error',
       icon: TriangleAlert,
-      label: 'Couldn’t save — retrying',
-      hint: `${s.pending} change${s.pending === 1 ? '' : 's'} waiting. Retrying automatically.`,
+      label: t('sync.saveFailed'),
+      hint: t('sync.saveFailedHint', { count: s.pending }),
     }
   if (s.state === 'saving' && slow.value)
-    return { tone: 'busy', icon: LoaderCircle, label: 'Saving…', hint: 'Saving your changes on this device.' }
+    return { tone: 'busy', icon: LoaderCircle, label: t('sync.saving'), hint: t('sync.savingHint') }
   if (cloudEnabled) {
     const c = syncStatus.value
-    const waiting = c.pending ? ` · ${c.pending} waiting` : ''
     if (!online.value || c.state === 'offline')
       return {
         tone: 'offline',
         icon: CloudOff,
-        label: `Offline${waiting}`,
-        hint: 'You can keep working. Changes are saved on this device and sync when you’re back online.',
+        label: c.pending ? t('sync.offlineWaiting', { count: c.pending }) : t('sync.offline'),
+        hint: t('sync.offlineCloudHint'),
       }
     if (c.state === 'error')
-      return { tone: 'error', icon: TriangleAlert, label: 'Sync problem', hint: c.error ?? 'Some changes couldn’t sync.' }
+      return { tone: 'error', icon: TriangleAlert, label: t('sync.problem'), hint: c.error ?? t('sync.problemHint') }
     if (c.state === 'syncing' || c.pending)
-      return { tone: 'busy', icon: RefreshCw, label: `Syncing${waiting}`, hint: 'Sending your changes to your account.' }
-    return { tone: 'ok', icon: CloudCheck, label: 'Synced', hint: 'All changes are saved to your Daynest account.' }
+      return { tone: 'busy', icon: RefreshCw, label: c.pending ? t('sync.syncingWaiting', { count: c.pending }) : t('sync.syncing'), hint: t('sync.syncingHint') }
+    return { tone: 'ok', icon: CloudCheck, label: t('sync.synced'), hint: t('sync.syncedHint') }
   }
   if (!online.value)
     return {
       tone: 'offline',
       icon: CloudOff,
-      label: 'Offline · saved on this device',
-      hint: 'You can keep working. Everything is stored on this device.',
+      label: t('sync.offlineLocal'),
+      hint: t('sync.offlineLocalHint'),
     }
   return {
     tone: 'ok',
     icon: HardDriveDownload,
-    label: 'Saved on this device',
-    hint: 'All changes are stored on this device and shared with your other Daynest windows.',
+    label: t('sync.savedLocal'),
+    hint: t('sync.savedLocalHint'),
   }
 })
 </script>
@@ -77,7 +77,7 @@ const view = computed(() => {
   <div class="sync" :class="[view.tone, { compact }]" role="status" :title="view.hint" aria-live="polite">
     <component :is="view.icon" class="ic" :class="{ spin: view.tone === 'busy' }" aria-hidden="true" />
     <span class="lbl">{{ view.label }}</span>
-    <button v-if="view.tone === 'error' && !compact" type="button" class="retry" @click="cloudEnabled ? currentSync()?.push() : persistence.flush()">Retry now</button>
+    <button v-if="view.tone === 'error' && !compact" type="button" class="retry" @click="cloudEnabled ? currentSync()?.push() : persistence.flush()">{{ t('sync.retryNow') }}</button>
   </div>
 </template>
 
@@ -92,5 +92,6 @@ const view = computed(() => {
 .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .retry { margin-left: auto; border: 0; background: none; padding: 2px 4px; color: inherit; font-weight: var(--weight-semibold); text-decoration: underline; font-size: var(--text-xs); }
 .compact .lbl { display: none; }
+html:lang(km) .lbl { line-height: 1.6; }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
 </style>

@@ -1,5 +1,6 @@
 import { isValidKey, isValidTime, timeToMinutes } from './date'
 import { DESCRIPTION_MAX, TITLE_MAX } from './task'
+import { t } from '@/i18n'
 
 /**
  * Centralised validation/normalisation. Every task that enters the store —
@@ -43,7 +44,7 @@ export function normalizeTask(input) {
   const title = String(input.title ?? '')
     .trim()
     .slice(0, TITLE_MAX)
-  if (!title) throw new ValidationError('Task title is required')
+  if (!title) throw new ValidationError(t('tasks.validation.titleRequired'))
   let startDate = isValidKey(input.startDate) ? input.startDate : null
   let dueDate = isValidKey(input.dueDate) ? input.dueDate : null
   if (startDate && dueDate && dueDate < startDate) [startDate, dueDate] = [dueDate, startDate]
@@ -93,9 +94,9 @@ export function normalizeName(name, existing, selfId) {
   const clean = String(name ?? '')
     .trim()
     .slice(0, 60)
-  if (!clean) throw new ValidationError('Name is required')
+  if (!clean) throw new ValidationError(t('nav.collections.nameRequired'))
   if (existing.some((e) => e.id !== selfId && e.name.toLowerCase() === clean.toLowerCase())) {
-    throw new ValidationError(`"${clean}" already exists`)
+    throw new ValidationError(t('nav.collections.nameExists', { name: clean }))
   }
   return clean
 }

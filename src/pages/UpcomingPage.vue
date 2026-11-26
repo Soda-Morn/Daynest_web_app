@@ -6,6 +6,7 @@ import { useTaskStore } from '@/stores/tasks'
 import { useUiStore } from '@/stores/ui'
 import { addDays, formatDate, relativeDayLabel } from '@/utils/date'
 import { isDone } from '@/utils/task'
+import { t } from '@/i18n'
 
 /** Overdue, then every upcoming day with tasks. Loads 30 days at a time. */
 const store = useTaskStore()
@@ -16,7 +17,7 @@ const end = computed(() => addDays(ui.today, days.value - 1))
 const groups = computed(() => {
   const out = []
   const overdue = store.overdueInstances(ui.today)
-  if (overdue.length) out.push({ id: 'overdue', label: 'Overdue', tone: 'late', items: overdue })
+  if (overdue.length) out.push({ id: 'overdue', label: t('pages.upcoming.overdue'), tone: 'late', items: overdue })
   const map = store.dayMap(ui.today, end.value)
   const seen = new Set()
   for (const d of [...map.keys()].sort()) {
@@ -36,11 +37,11 @@ const count = computed(() => groups.value.reduce((n, g) => n + g.items.length, 0
 <template>
   <div class="page">
     <div class="page-inner">
-      <p class="sub">{{ count }} open task{{ count === 1 ? '' : 's' }} in the next {{ days }} days</p>
+      <p class="sub">{{ t('pages.upcoming.summary', { count, days }) }}</p>
       <GroupedTaskList :groups="groups" :show-date="false" />
-      <EmptyState v-if="!count" mood="happy" title="All clear ahead" text="Tasks with upcoming dates will show up here." />
+      <EmptyState v-if="!count" mood="happy" :title="t('pages.upcoming.empty.title')" :text="t('pages.upcoming.empty.text')" />
       <div class="more">
-        <button type="button" class="btn btn-secondary btn-sm" @click="days += 30">Look further ahead</button>
+        <button type="button" class="btn btn-secondary btn-sm" @click="days += 30">{{ t('pages.upcoming.lookFurther') }}</button>
       </div>
     </div>
   </div>

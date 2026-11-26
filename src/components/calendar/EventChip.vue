@@ -8,6 +8,7 @@ import { useTaskActions } from '@/composables/useTaskActions'
 import { startTaskDrag, wasDragging } from '@/composables/useDragTask'
 import { formatTime } from '@/utils/date'
 import { isDone, isMultiDay } from '@/utils/task'
+import { t } from '@/i18n'
 
 /**
  * A task inside a month cell or the all-day row. Draggable.
@@ -34,6 +35,13 @@ const time = computed(() => (props.inst.startTime ? formatTime(props.inst.startT
 const bar = computed(() => props.pill || isMultiDay(props.inst) || !props.inst.startTime)
 const showTime = computed(() => !!time.value && (props.pill ? !props.compact && !isMultiDay(props.inst) : !bar.value))
 const selected = computed(() => ui.detailKey === props.inst.key)
+/** "Habit: Read at 9am, completed" (screen readers). */
+const ariaLabel = computed(() => {
+  const i = props.inst
+  let label = i.habit ? t('calendar.event.habit', { title: i.title }) : i.title
+  if (time.value) label = t('calendar.event.at', { label, time: time.value })
+  return done.value ? t('calendar.event.completed', { label }) : label
+})
 
 function onClick() {
   if (wasDragging()) return
@@ -51,7 +59,7 @@ function onPointerDown(e) {
     class="ev"
     :class="{ bar, pill, compact, done, selected, 'cont-l': continuesBefore, 'cont-r': continuesAfter, tinted: bar }"
     :style="{ '--c': color }"
-    :aria-label="`${inst.habit ? 'Habit: ' : ''}${inst.title}${time ? ' at ' + time : ''}${done ? ', completed' : ''}`"
+    :aria-label="ariaLabel"
     @click.stop="onClick"
     @pointerdown="onPointerDown"
   >
@@ -61,7 +69,7 @@ function onPointerDown(e) {
     <span class="label">{{ inst.title }}</span>
     <Sprout v-if="inst.habit && !compact" class="rep" />
     <Repeat v-else-if="inst.task.recurrence && !compact" class="rep" />
-    <Target v-else-if="inst.task.goalId && !compact" class="rep" aria-label="Goal task" />
+    <Target v-else-if="inst.task.goalId && !compact" class="rep" :aria-label="t('calendar.event.goalTask')" />
   </button>
 </template>
 
@@ -117,4 +125,6 @@ function onPointerDown(e) {
 .ev.pill .time { color: inherit; opacity: 0.75; }
 .ev.pill.compact { justify-content: center; gap: 3px; padding: 0 3px 0 2px; font-size: 11px; }
 .ev.pill.compact .done-ic { width: 9px; height: 9px; }
+/* Khmer: keep the taller line box inside the 20–22px chip so marks above/below aren't clipped. */
+html:lang(km) .ev { line-height: 1.5; }
 </style>

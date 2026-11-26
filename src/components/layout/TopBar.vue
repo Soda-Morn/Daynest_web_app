@@ -5,6 +5,7 @@ import { CalendarCheck, Check, ChevronLeft, ChevronRight, Ellipsis, Plus, Search
 import Segmented from '@/components/ui/Segmented.vue'
 import Dropdown from '@/components/ui/Dropdown.vue'
 import SyncStatus from './SyncStatus.vue'
+import LanguageFlags from '@/components/i18n/LanguageFlags.vue'
 import { online } from '@/pwa/pwa'
 import { saveStatus } from '@/services/persistence'
 import { useUiStore } from '@/stores/ui'
@@ -13,6 +14,7 @@ import { useAuthStore } from '@/stores/auth'
 import { cloudEnabled } from '@/services/supabase'
 import { useCalendarNav } from '@/composables/useCalendarNav'
 import { useIsMobile, useMediaQuery } from '@/composables/useMediaQuery'
+import { t } from '@/i18n'
 
 const route = useRoute()
 const router = useRouter()
@@ -30,20 +32,23 @@ const plannerOnPhone = computed(() => isCalendar.value && isMobile.value && (ui.
 const phoneCal = computed(() => isCalendar.value && isMobile.value)
 const title = computed(() =>
   plannerOnPhone.value
-    ? 'Calendar'
+    ? t('nav.calendar')
     : isCalendar.value
       ? compact.value
         ? nav.shortTitle.value
         : nav.title.value
-      : (route.meta.title ?? ''),
+      : route.meta.titleKey
+        ? t(route.meta.titleKey)
+        : '',
 )
 
-const views = [
-  { value: 'month', label: 'Month' },
-  { value: 'week', label: 'Week' },
-  { value: 'day', label: 'Day' },
-  { value: 'agenda', label: 'Agenda' },
-]
+const views = computed(() => [
+  { value: 'month', label: t('common.date.month') },
+  { value: 'week', label: t('common.date.week') },
+  { value: 'day', label: t('common.date.day') },
+  { value: 'agenda', label: t('nav.agenda') },
+])
+const currentViewLabel = computed(() => views.value.find((v) => v.value === ui.calendarView)?.label)
 
 /* ---- Search: debounced navigation to /search?q= ---- */
 const searchEl = ref(null)
@@ -97,27 +102,27 @@ defineExpose({ focusSearch: () => (compact.value ? router.push({ name: 'search' 
     <div class="left">
       <h1 class="title" aria-live="polite">{{ title }}</h1>
       <div v-if="isCalendar && !phoneCal" class="cal-ctrl">
-        <button v-if="!isMobile" type="button" class="btn btn-secondary btn-sm" title="Go to today (T)" @click="nav.goToday()">Today</button>
+        <button v-if="!isMobile" type="button" class="btn btn-secondary btn-sm" :title="t('nav.goToToday')" @click="nav.goToday()">{{ t('common.date.today') }}</button>
         <div class="arrows">
-          <button type="button" class="icon-btn sm" aria-label="Previous" title="Previous (←)" @click="nav.prev()"><ChevronLeft /></button>
-          <button type="button" class="icon-btn sm" aria-label="Next" title="Next (→)" @click="nav.next()"><ChevronRight /></button>
+          <button type="button" class="icon-btn sm" :aria-label="t('nav.previous')" :title="t('nav.previousHint')" @click="nav.prev()"><ChevronLeft /></button>
+          <button type="button" class="icon-btn sm" :aria-label="t('nav.next')" :title="t('nav.nextHint')" @click="nav.next()"><ChevronRight /></button>
         </div>
       </div>
     </div>
 
     <div v-if="phoneCal" class="right">
       <SyncStatus v-if="!online || saveStatus.state === 'error'" compact />
-      <Dropdown placement="bottom-end" :width="220" label="Calendar options">
+      <Dropdown placement="bottom-end" :width="220" :label="t('nav.calendarOptions')">
         <template #trigger="{ toggle }">
-          <button type="button" class="icon-btn more-btn" aria-label="Calendar options" @click="toggle"><Ellipsis /></button>
+          <button type="button" class="icon-btn more-btn" :aria-label="t('nav.calendarOptions')" @click="toggle"><Ellipsis /></button>
         </template>
         <template #default="{ close }">
-          <button type="button" role="menuitem" class="menu-item" @click="ui.openQuickAdd({ startDate: ui.selectedDate }); close()"><Plus />New task</button>
-          <button type="button" role="menuitem" class="menu-item" @click="nav.goToday(); close()"><CalendarCheck />Today</button>
-          <button type="button" role="menuitem" class="menu-item" @click="nav.prev(); close()"><ChevronLeft />Previous</button>
-          <button type="button" role="menuitem" class="menu-item" @click="nav.next(); close()"><ChevronRight />Next</button>
+          <button type="button" role="menuitem" class="menu-item" @click="ui.openQuickAdd({ startDate: ui.selectedDate }); close()"><Plus />{{ t('nav.newTask') }}</button>
+          <button type="button" role="menuitem" class="menu-item" @click="nav.goToday(); close()"><CalendarCheck />{{ t('common.date.today') }}</button>
+          <button type="button" role="menuitem" class="menu-item" @click="nav.prev(); close()"><ChevronLeft />{{ t('nav.previous') }}</button>
+          <button type="button" role="menuitem" class="menu-item" @click="nav.next(); close()"><ChevronRight />{{ t('nav.next') }}</button>
           <div class="menu-sep" />
-          <div class="menu-label">View</div>
+          <div class="menu-label">{{ t('nav.view') }}</div>
           <button
             v-for="v in views"
             :key="v.value"
@@ -130,19 +135,19 @@ defineExpose({ focusSearch: () => (compact.value ? router.push({ name: 'search' 
             {{ v.label }}<Check v-if="ui.calendarView === v.value" class="tick" />
           </button>
           <div class="menu-sep" />
-          <button type="button" role="menuitem" class="menu-item" @click="router.push({ name: 'search' }); close()"><Search />Search</button>
+          <button type="button" role="menuitem" class="menu-item" @click="router.push({ name: 'search' }); close()"><Search />{{ t('nav.search') }}</button>
         </template>
       </Dropdown>
     </div>
 
     <div v-else class="right">
       <template v-if="isCalendar">
-        <Segmented v-if="!compact" :model-value="ui.calendarView" :options="views" label="Calendar view" @update:model-value="nav.setView" />
+        <Segmented v-if="!compact" :model-value="ui.calendarView" :options="views" :label="t('nav.calendarView')" @update:model-value="nav.setView" />
         <template v-else>
-          <button v-if="isMobile && !plannerOnPhone && ui.selectedDate !== ui.today" type="button" class="btn btn-secondary btn-sm" @click="nav.goToday()">Today</button>
-          <Dropdown placement="bottom-end" label="Calendar view">
+          <button v-if="isMobile && !plannerOnPhone && ui.selectedDate !== ui.today" type="button" class="btn btn-secondary btn-sm" @click="nav.goToday()">{{ t('common.date.today') }}</button>
+          <Dropdown placement="bottom-end" :label="t('nav.calendarView')">
             <template #trigger="{ toggle }">
-              <button type="button" class="btn btn-secondary btn-sm" aria-label="Change view" @click="toggle">{{ views.find((v) => v.value === ui.calendarView)?.label }}</button>
+              <button type="button" class="btn btn-secondary btn-sm" :aria-label="t('nav.changeView')" @click="toggle">{{ currentViewLabel }}</button>
             </template>
             <template #default="{ close }">
               <button
@@ -164,15 +169,17 @@ defineExpose({ focusSearch: () => (compact.value ? router.push({ name: 'search' 
       <SyncStatus v-if="isMobile && (!online || saveStatus.state === 'error')" compact />
       <div v-if="!compact" class="search">
         <Search class="s-ic" aria-hidden="true" />
-        <input ref="searchEl" v-model="q" type="search" class="input s-input" placeholder="Search" aria-label="Search tasks" @keydown.esc="clearSearch" />
-        <button v-if="q" type="button" class="s-clear" aria-label="Clear search" @click="clearSearch"><X /></button>
+        <input ref="searchEl" v-model="q" type="search" class="input s-input" :placeholder="t('nav.search')" :aria-label="t('nav.searchTasks')" @keydown.esc="clearSearch" />
+        <button v-if="q" type="button" class="s-clear" :aria-label="t('nav.clearSearch')" @click="clearSearch"><X /></button>
         <span v-else class="kbd s-kbd" aria-hidden="true">/</span>
       </div>
-      <RouterLink v-else-if="route.name !== 'search'" :to="{ name: 'search' }" class="icon-btn" aria-label="Search"><Search /></RouterLink>
+      <RouterLink v-else-if="route.name !== 'search'" :to="{ name: 'search' }" class="icon-btn" :aria-label="t('nav.search')"><Search /></RouterLink>
 
-      <button v-if="!isMobile" type="button" class="btn btn-primary btn-sm add" title="Quick add (N)" :aria-label="compact ? 'Add task' : undefined" @click="ui.openQuickAddFor(route.name)"><Plus /><span v-if="!compact">Add</span></button>
-      <button v-if="!isMobile" type="button" class="icon-btn" aria-label="Settings" title="Settings" @click="ui.settingsOpen = true"><Settings /></button>
-      <button type="button" class="avatar" :aria-label="`Profile${settings.settings.userName ? ': ' + settings.settings.userName : ''}`" :title="cloudEnabled ? 'Account' : 'Profile & settings'" @click="openProfile">
+      <!-- Language: flags here on desktop/tablet; on phones it lives in the profile menu. -->
+      <LanguageFlags v-if="!isMobile" />
+      <button v-if="!isMobile" type="button" class="btn btn-primary btn-sm add" :title="t('nav.quickAdd')" :aria-label="compact ? t('nav.addTask') : undefined" @click="ui.openQuickAddFor(route.name)"><Plus /><span v-if="!compact">{{ t('common.actions.add') }}</span></button>
+      <button v-if="!isMobile" type="button" class="icon-btn" :aria-label="t('nav.settings')" :title="t('nav.settings')" @click="ui.settingsOpen = true"><Settings /></button>
+      <button type="button" class="avatar" :aria-label="settings.settings.userName ? t('nav.profileNamed', { name: settings.settings.userName }) : t('nav.profile')" :title="cloudEnabled ? t('nav.account') : t('nav.profileAndSettings')" @click="openProfile">
         <img v-if="auth.profile?.avatarUrl" :src="auth.profile.avatarUrl" alt="" class="avatar-img" />
         <span v-else-if="initials">{{ initials }}</span>
         <svg v-else viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4" fill="currentColor" /><path d="M4 20c1.5-4 4.5-5.5 8-5.5s6.5 1.5 8 5.5" fill="currentColor" /></svg>
@@ -194,6 +201,8 @@ defineExpose({ focusSearch: () => (compact.value ? router.push({ name: 'search' 
 .left, .right { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
 .left { flex: 1; }
 .title { font-size: var(--text-xl); font-weight: var(--weight-bold); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* Khmer: room for stacked vowels so the clipped (ellipsis) title isn't cut. */
+html:lang(km) .title { line-height: 1.5; letter-spacing: 0; }
 .cal-ctrl { display: flex; align-items: center; gap: var(--space-2); }
 .arrows { display: flex; }
 .search { position: relative; width: 220px; }

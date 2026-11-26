@@ -5,6 +5,7 @@ import { useGoalStore } from '@/stores/goals'
 import { useUiStore } from '@/stores/ui'
 import { diffDays, formatDate } from '@/utils/date'
 import { compareByDate } from '@/utils/task'
+import { t } from '@/i18n'
 
 /**
  * Roadmap: start → milestones (each with its task deadlines) → target.
@@ -41,13 +42,18 @@ const stages = computed(() => {
     return { id: m.id, title: m.title, date: m.dueDate, state, p, tasks: tasks.slice(0, MAX_TASKS), more: Math.max(0, tasks.length - MAX_TASKS) }
   })
   const loose = dated(byMs.get('') ?? [])
-  if (loose.length) out.push({ id: 'none', title: 'Other tasks', date: null, state: 'next', p: null, tasks: loose.slice(0, MAX_TASKS), more: Math.max(0, loose.length - MAX_TASKS) })
+  if (loose.length) out.push({ id: 'none', title: t('goals.timeline.otherTasks'), date: null, state: 'next', p: null, tasks: loose.slice(0, MAX_TASKS), more: Math.max(0, loose.length - MAX_TASKS) })
   return out
 })
 
 const start = computed(() => props.goal.startDate ?? props.goal.createdAt?.slice(0, 10) ?? null)
 const daysLeft = computed(() => (props.goal.targetDate ? diffDays(ui.today, props.goal.targetDate) : null))
 const reached = computed(() => goals.goalProgress(props.goal.id).complete)
+const daysLeftText = computed(() => {
+  const d = daysLeft.value
+  if (d === null) return ''
+  return d < 0 ? t('goals.timeline.daysLate', { n: -d, count: -d }) : d === 0 ? t('goals.timeline.today') : t('goals.timeline.daysLeft', { n: d, count: d })
+})
 </script>
 
 <template>
@@ -55,7 +61,7 @@ const reached = computed(() => goals.goalProgress(props.goal.id).complete)
     <li class="node done">
       <span class="pin"><Play /></span>
       <div class="content">
-        <p class="n-title">Start</p>
+        <p class="n-title">{{ t('goals.timeline.start') }}</p>
         <p v-if="start" class="n-date">{{ fmt(start) }}</p>
       </div>
     </li>
@@ -63,19 +69,19 @@ const reached = computed(() => goals.goalProgress(props.goal.id).complete)
     <li v-for="s in stages" :key="s.id" class="node" :class="s.state">
       <span class="pin"><Check v-if="s.state === 'done'" :stroke-width="3" /></span>
       <div class="content">
-        <p class="n-title">{{ s.title }}<span v-if="s.state === 'current'" class="badge">Now</span></p>
+        <p class="n-title">{{ s.title }}<span v-if="s.state === 'current'" class="badge">{{ t('goals.timeline.now') }}</span></p>
         <p class="n-date">
-          <span v-if="s.date" :class="{ late: s.date < ui.today && s.state !== 'done' }">Due {{ fmt(s.date) }}</span>
-          <span v-if="s.p">{{ s.p.done }}/{{ s.p.total }} tasks</span>
+          <span v-if="s.date" :class="{ late: s.date < ui.today && s.state !== 'done' }">{{ t('goals.timeline.due', { date: fmt(s.date) }) }}</span>
+          <span v-if="s.p">{{ t('goals.progress.tasks', { done: s.p.done, total: s.p.total }) }}</span>
         </p>
         <ul v-if="s.tasks.length" class="tasks">
-          <li v-for="t in s.tasks" :key="t.key">
-            <button type="button" class="t-row" :class="{ done: t.status === 'completed', late: t.status !== 'completed' && (t.dueDate ?? t.startDate) < ui.today }" @click="emit('open', t)">
-              <span class="t-date">{{ fmt(t.dueDate ?? t.startDate) }}</span>
-              <span class="t-title">{{ t.title }}</span>
+          <li v-for="task in s.tasks" :key="task.key">
+            <button type="button" class="t-row" :class="{ done: task.status === 'completed', late: task.status !== 'completed' && (task.dueDate ?? task.startDate) < ui.today }" @click="emit('open', task)">
+              <span class="t-date">{{ fmt(task.dueDate ?? task.startDate) }}</span>
+              <span class="t-title">{{ task.title }}</span>
             </button>
           </li>
-          <li v-if="s.more" class="t-more">+{{ s.more }} more</li>
+          <li v-if="s.more" class="t-more">{{ t('goals.timeline.more', { n: s.more }) }}</li>
         </ul>
       </div>
     </li>
@@ -83,15 +89,15 @@ const reached = computed(() => goals.goalProgress(props.goal.id).complete)
     <li class="node end" :class="{ done: reached }">
       <span class="pin"><Flag /></span>
       <div class="content">
-        <p class="n-title">{{ reached ? 'Goal reached' : 'Target' }}</p>
+        <p class="n-title">{{ reached ? t('goals.timeline.reached') : t('goals.timeline.target') }}</p>
         <p class="n-date">
           <template v-if="goal.targetDate">
             {{ fmt(goal.targetDate) }}
             <span v-if="!reached && daysLeft !== null" :class="{ late: daysLeft < 0 }">
-              · {{ daysLeft < 0 ? `${-daysLeft} days late` : daysLeft === 0 ? 'today' : `${daysLeft} days left` }}
+              · {{ daysLeftText }}
             </span>
           </template>
-          <template v-else>No target date yet</template>
+          <template v-else>{{ t('goals.timeline.noTargetDate') }}</template>
         </p>
       </div>
     </li>
@@ -115,12 +121,13 @@ const reached = computed(() => goals.goalProgress(props.goal.id).complete)
 .n-title { display: flex; align-items: center; gap: 8px; font-weight: var(--weight-semibold); }
 .node.next .n-title { color: var(--text-2); }
 .badge { padding: 0 7px; border-radius: var(--radius-full); background: color-mix(in srgb, var(--c) 22%, var(--surface)); font-size: var(--text-xs); line-height: 18px; }
+html:lang(km) .tl .badge { line-height: 22px; }
 .n-date { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: var(--text-xs); color: var(--text-3); }
 .late { color: var(--overdue); font-weight: var(--weight-semibold); }
 .tasks { display: grid; gap: 2px; margin-top: var(--space-2); }
 .t-row { display: flex; gap: var(--space-3); width: 100%; padding: 4px 8px; border: 0; border-radius: var(--radius-sm); background: none; text-align: left; font-size: var(--text-sm); color: var(--text); }
 .t-row:hover { background: var(--surface-hover); }
-.t-date { width: 64px; flex-shrink: 0; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.t-date { min-width: 64px; flex-shrink: 0; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .t-title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .t-row.done .t-title { color: var(--text-3); text-decoration: line-through; }
 .t-row.late .t-date { color: var(--overdue); }

@@ -4,13 +4,15 @@
  * CSS, so every category stays readable in light and dark themes.
  */
 export const PALETTE = [
-  { name: 'Soft purple', value: '#8b72a8' },
-  { name: 'Lilac', value: '#b9a3d1' },
-  { name: 'Soft blue', value: '#91b5d3' },
-  { name: 'Soft green', value: '#8baf91' },
-  { name: 'Warm yellow', value: '#e6c477' },
-  { name: 'Muted rose', value: '#d68c91' },
+  { name: 'Soft purple', key: 'softPurple', value: '#8b72a8' },
+  { name: 'Lilac', key: 'lilac', value: '#b9a3d1' },
+  { name: 'Soft blue', key: 'softBlue', value: '#91b5d3' },
+  { name: 'Soft green', key: 'softGreen', value: '#8baf91' },
+  { name: 'Warm yellow', key: 'warmYellow', value: '#e6c477' },
+  { name: 'Muted rose', key: 'mutedRose', value: '#d68c91' },
 ]
+// Display labels for these lists come from src/i18n/labels.js (translated);
+// the English `label` / `name` fields are kept only as stable fallbacks.
 
 /** Colours from earlier versions mapped to the current palette (one-time migration). */
 export const LEGACY_COLOR_MAP = {
@@ -89,18 +91,12 @@ export const DEFAULT_SETTINGS = {
   calendarViewMobile: 'month',
   remindersEnabled: false,
   defaultReminder: null,
+  /** App language ("en" | "km"); null = not chosen yet (keep this device's language). */
+  language: null,
 }
 
-export const MOTIVATION = [
-  "Let's make today productive.",
-  'Small steps still move you forward.',
-  'One task at a time. You have got this.',
-  'Focus on what matters most today.',
-  'Progress, not perfection.',
-  'A calm plan makes a good day.',
-  'Start with the easiest win.',
-  'Future you will be grateful.',
-]
+/** Number of daily motivation lines; the text lives in `today.motivation` (src/locales). */
+export const MOTIVATION_COUNT = 8
 
 export const MOBILE_BREAKPOINT = 768
 export const HOUR_HEIGHT = 52 // px per hour in week/day views

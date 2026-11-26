@@ -1,4 +1,6 @@
 <script setup>
+import { t } from '@/i18n'
+
 /** Thin progress bar (transform-only animation). */
 defineProps({
   percent: { type: Number, required: true },
@@ -14,7 +16,7 @@ defineProps({
     :aria-valuenow="percent"
     aria-valuemin="0"
     aria-valuemax="100"
-    :aria-label="label || `${percent}% complete`"
+    :aria-label="label || t('goals.progress.complete', { percent })"
     :style="{ '--c': color || 'var(--primary)' }"
   >
     <span class="fill" :style="{ transform: `scaleX(${percent / 100})` }" />

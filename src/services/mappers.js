@@ -215,7 +215,7 @@ export const rowToHabitLog = (r) => ({
 
 export const SETTINGS_COLUMNS = 'theme,week_start,time_format,timezone,preferences,updated_at'
 
-const PREF_KEYS = ['defaultCalendarId', 'sidebarCollapsed', 'calendarView', 'calendarViewMobile', 'remindersEnabled', 'defaultReminder']
+const PREF_KEYS = ['defaultCalendarId', 'sidebarCollapsed', 'calendarView', 'calendarViewMobile', 'remindersEnabled', 'defaultReminder', 'language']
 
 export function settingsToRow(s) {
   const preferences = {}

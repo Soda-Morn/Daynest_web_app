@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { CalendarDays, CalendarRange, Ellipsis, ListTodo, Plus, Sun } from 'lucide-vue-next'
 import { useRoute } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
+import { t } from '@/i18n'
 
 const ui = useUiStore()
 const route = useRoute()
@@ -17,25 +18,25 @@ function addTask() {
  */
 const showFab = computed(() => !(route.name === 'calendar' && ui.calendarView === 'month') && route.name !== 'goals' && route.name !== 'goal')
 
-const items = [
-  { to: '/today', label: 'Today', icon: Sun },
-  { to: '/tasks', label: 'Tasks', icon: ListTodo },
-  { to: '/calendar', label: 'Calendar', icon: CalendarDays },
-  { to: '/upcoming', label: 'Upcoming', icon: CalendarRange },
-  { to: '/more', label: 'More', icon: Ellipsis },
-]
+const items = computed(() => [
+  { to: '/today', label: t('nav.today'), icon: Sun },
+  { to: '/tasks', label: t('nav.tasks'), icon: ListTodo },
+  { to: '/calendar', label: t('nav.calendar'), icon: CalendarDays },
+  { to: '/upcoming', label: t('nav.upcoming'), icon: CalendarRange },
+  { to: '/more', label: t('nav.more'), icon: Ellipsis },
+])
 </script>
 
 <template>
   <!-- Hidden on the month calendar, which stays clean like a paper calendar
        (tap a day, or "•••" → New task). -->
-  <button v-if="showFab" type="button" class="fab" aria-label="New task" @click="addTask">
+  <button v-if="showFab" type="button" class="fab" :aria-label="t('nav.newTask')" @click="addTask">
     <Plus :stroke-width="2.5" />
   </button>
-  <nav class="bottom" aria-label="Main">
+  <nav class="bottom" :aria-label="t('nav.main')">
     <RouterLink v-for="i in items" :key="i.to" :to="i.to" class="tab">
       <component :is="i.icon" class="ic" />
-      <span>{{ i.label }}</span>
+      <span class="tab-label">{{ i.label }}</span>
     </RouterLink>
   </nav>
 </template>
@@ -66,6 +67,8 @@ const items = [
   -webkit-tap-highlight-color: transparent;
   transition: color var(--dur-fast) var(--ease);
 }
+.tab-label { max-width: 100%; padding: 0 2px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html:lang(km) .tab-label { font-size: 10.5px; line-height: 1.5; }
 .ic { width: 22px; height: 22px; transition: transform var(--dur) var(--ease-out); }
 .tab.router-link-active { color: var(--primary-text); }
 .tab.router-link-active .ic { transform: translateY(-1px); }

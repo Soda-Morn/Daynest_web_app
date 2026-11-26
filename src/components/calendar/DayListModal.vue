@@ -9,7 +9,8 @@ import { useTaskStore } from '@/stores/tasks'
 import { useUiStore } from '@/stores/ui'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { useCalendarFilter } from '@/composables/useCalendarFilter'
-import { formatDate, relativeDayLabel } from '@/utils/date'
+import { diffDays, formatDate, relativeDayLabel } from '@/utils/date'
+import { t } from '@/i18n'
 import { isDone } from '@/utils/task'
 
 /**
@@ -29,17 +30,16 @@ const items = computed(() => (props.date ? (store.dayMap(props.date, props.date,
 const title = computed(() => (props.date ? formatDate(props.date, { weekday: 'long', month: 'long', day: 'numeric' }) : ''))
 const relative = computed(() => {
   if (!props.date) return ''
-  const r = relativeDayLabel(props.date, ui.today)
-  // Only when it adds something; a weekday name would repeat the title.
-  return ['Today', 'Tomorrow', 'Yesterday'].includes(r) ? r : ''
+  // Only when it adds something (today/tomorrow/yesterday); a weekday name would repeat the title.
+  return Math.abs(diffDays(ui.today, props.date)) <= 1 ? relativeDayLabel(props.date, ui.today) : ''
 })
 const summary = computed(() => {
   const open = items.value.filter((i) => !isDone(i.status) && i.status !== 'cancelled').length
   const done = items.value.filter((i) => i.status === 'completed').length
-  if (!items.value.length) return 'Nothing planned'
-  const parts = [`${items.value.length} task${items.value.length === 1 ? '' : 's'}`]
-  if (done) parts.push(`${done} done`)
-  if (open && done) parts.push(`${open} left`)
+  if (!items.value.length) return t('calendar.dayModal.nothingPlanned')
+  const parts = [t('common.count.tasks', { count: items.value.length })]
+  if (done) parts.push(t('calendar.dayModal.done', { count: done }))
+  if (open && done) parts.push(t('calendar.dayModal.left', { count: open }))
   return parts.join(' · ')
 })
 const defaults = computed(() => ({ startDate: props.date }))
@@ -63,8 +63,8 @@ watch(
 <template>
   <Modal :open="!!date" :title="title" size="sm" @close="emit('close')">
     <template #header-actions>
-      <button type="button" class="btn btn-ghost btn-sm" title="Open this day in Day view" @click="emit('openDay', date)">
-        <CalendarDays />Day view
+      <button type="button" class="btn btn-ghost btn-sm" :title="t('calendar.dayModal.openInDayView')" @click="emit('openDay', date)">
+        <CalendarDays />{{ t('calendar.dayModal.dayView') }}
       </button>
     </template>
 
@@ -78,13 +78,13 @@ watch(
     </div>
     <div v-else class="empty">
       <div class="empty-sunny"><SunnyMascot mood="sleepy" /></div>
-      <p>No tasks on this day yet.</p>
+      <p>{{ t('calendar.dayModal.empty') }}</p>
     </div>
 
     <div class="add">
-      <InlineAdd :defaults="defaults" placeholder="Add a task for this day" />
-      <button type="button" class="btn btn-ghost btn-sm more" title="Add with time, calendar, repeat…" @click="moreOptions">
-        <SlidersHorizontal />More options
+      <InlineAdd :defaults="defaults" :placeholder="t('calendar.dayModal.addPlaceholder')" />
+      <button type="button" class="btn btn-ghost btn-sm more" :title="t('calendar.dayModal.moreOptionsTitle')" @click="moreOptions">
+        <SlidersHorizontal />{{ t('calendar.dayModal.moreOptions') }}
       </button>
     </div>
   </Modal>
@@ -93,8 +93,9 @@ watch(
 <style scoped>
 .summary {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1) var(--space-2);
   margin: calc(var(--space-1) * -1) 0 var(--space-3);
   font-size: var(--text-sm);
   color: var(--text-3);

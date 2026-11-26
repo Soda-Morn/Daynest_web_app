@@ -9,6 +9,7 @@ import { useCalendarFilter } from '@/composables/useCalendarFilter'
 import { useGoalStore } from '@/stores/goals'
 import { addDays } from '@/utils/date'
 import { Target, X } from 'lucide-vue-next'
+import { t } from '@/i18n'
 
 // Views other than the default month view are loaded on demand.
 const TimeGridView = defineAsyncComponent(() => import('@/components/calendar/TimeGridView.vue'))
@@ -44,11 +45,11 @@ function openDay(d) {
   <div class="cal-page" :class="{ mobile: isMobile }">
     <div v-if="goalOptions.length" class="goal-filter" :class="{ on: filteredGoal }" :style="{ '--gc': filteredGoal?.color || 'var(--primary)' }">
       <Target class="gf-ic" aria-hidden="true" />
-      <select class="gf-select" :value="goalId ?? ''" aria-label="Show tasks for goal" @change="setGoalFilter(($event.target).value)">
-        <option value="">All tasks</option>
-        <option v-for="g in goalOptions" :key="g.id" :value="g.id">Goal: {{ g.title }}</option>
+      <select class="gf-select" :value="goalId ?? ''" :aria-label="t('calendar.filter.label')" @change="setGoalFilter(($event.target).value)">
+        <option value="">{{ t('calendar.filter.allTasks') }}</option>
+        <option v-for="g in goalOptions" :key="g.id" :value="g.id">{{ t('calendar.filter.goalOption', { title: g.title }) }}</option>
       </select>
-      <button v-if="filteredGoal" type="button" class="gf-clear" aria-label="Show all tasks" @click="setGoalFilter(null)"><X /></button>
+      <button v-if="filteredGoal" type="button" class="gf-clear" :aria-label="t('calendar.filter.clear')" @click="setGoalFilter(null)"><X /></button>
     </div>
     <template v-if="isMobile">
       <div v-if="ui.calendarView === 'month'" class="month-phone"><MonthView @open-day="openDay" /></div>

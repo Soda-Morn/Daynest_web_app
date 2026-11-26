@@ -3,6 +3,7 @@ import { useUiStore } from '@/stores/ui'
 import { useSettingsStore } from '@/stores/settings'
 import { useIsMobile } from './useMediaQuery'
 import { addDays, addMonths, formatDate, startOfWeek } from '@/utils/date'
+import { t } from '@/i18n'
 
 /** Title + prev/next/today for the calendar, shared by the top bar and pages. */
 export function useCalendarNav() {
@@ -20,15 +21,23 @@ export function useCalendarNav() {
       case 'week': {
         const s = weekStart.value
         const e = addDays(s, 6)
-        if (s.slice(0, 7) === e.slice(0, 7)) return `${formatDate(s, { month: 'long' })} ${+s.slice(8)} – ${+e.slice(8)}, ${s.slice(0, 4)}`
+        if (s.slice(0, 7) === e.slice(0, 7))
+          return t('calendar.title.weekSameMonth', { month: formatDate(s, { month: 'long' }), start: +s.slice(8), end: +e.slice(8), year: s.slice(0, 4) })
         if (s.slice(0, 4) === e.slice(0, 4))
-          return `${formatDate(s, { month: 'short', day: 'numeric' })} – ${formatDate(e, { month: 'short', day: 'numeric' })}, ${s.slice(0, 4)}`
-        return `${formatDate(s, { month: 'short', day: 'numeric', year: 'numeric' })} – ${formatDate(e, { month: 'short', day: 'numeric', year: 'numeric' })}`
+          return t('calendar.title.weekSameYear', {
+            start: formatDate(s, { month: 'short', day: 'numeric' }),
+            end: formatDate(e, { month: 'short', day: 'numeric' }),
+            year: s.slice(0, 4),
+          })
+        return t('calendar.title.range', {
+          start: formatDate(s, { month: 'short', day: 'numeric', year: 'numeric' }),
+          end: formatDate(e, { month: 'short', day: 'numeric', year: 'numeric' }),
+        })
       }
       case 'day':
         return formatDate(d, { weekday: 'long', month: 'long', day: 'numeric' })
       case 'agenda':
-        return 'Agenda'
+        return t('calendar.views.agenda')
     }
     return ''
   })
@@ -46,13 +55,13 @@ export function useCalendarNav() {
         const s = weekStart.value
         const e = addDays(s, 6)
         return s.slice(0, 7) === e.slice(0, 7)
-          ? `${formatDate(s, { month: 'short' })} ${+s.slice(8)}–${+e.slice(8)}`
-          : `${formatDate(s, { month: 'short', day: 'numeric' })} – ${formatDate(e, { month: 'short', day: 'numeric' })}`
+          ? t('calendar.title.shortWeekSameMonth', { month: formatDate(s, { month: 'short' }), start: +s.slice(8), end: +e.slice(8) })
+          : t('calendar.title.range', { start: formatDate(s, { month: 'short', day: 'numeric' }), end: formatDate(e, { month: 'short', day: 'numeric' }) })
       }
       case 'day':
         return formatDate(d, { weekday: 'short', month: 'short', day: 'numeric' })
       default:
-        return 'Agenda'
+        return t('calendar.views.agenda')
     }
   })
 

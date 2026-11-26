@@ -11,6 +11,8 @@
  * the component turns into elements, so note text can't inject markup.
  */
 
+import { t } from '@/i18n'
+
 /* ---------------- Inline ---------------- */
 
 const INLINE =
@@ -168,7 +170,7 @@ export function toggleLinePrefix(text, start, end, kind) {
 
 /** Wraps the selection as a link and selects the URL part to type over. */
 export function insertLink(text, start, end) {
-  const label = text.slice(start, end).trim() || 'link'
+  const label = text.slice(start, end).trim() || t('tasks.notes.linkPlaceholder')
   const url = 'https://'
   const insert = `[${label}](${url})`
   const s = start + label.length + 3

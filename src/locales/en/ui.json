@@ -1,0 +1,18 @@
+{
+  "scope": {
+    "prompt": "This is a recurring task. {verb}:",
+    "this": "This occurrence",
+    "future": "This and following",
+    "all": "All occurrences"
+  },
+  "toast": {
+    "dismiss": "Dismiss"
+  },
+  "calendar": {
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month"
+  },
+  "progress": {
+    "tasksCompleted": "{done} of {total} tasks completed"
+  }
+}

@@ -7,13 +7,16 @@ import { useUiStore } from '@/stores/ui'
 import { formatTime, relativeDayLabel } from '@/utils/date'
 import { describeRecurrence } from '@/utils/recurrence'
 import { useSettingsStore } from '@/stores/settings'
+import { t } from '@/i18n'
 
 /** One-line "add task" input for list pages. Enter saves, text is parsed. */
 const props = defineProps({
   defaults: { type: Object, default: () => ({}) },
-  placeholder: { type: String, default: 'Add a task' },
+  /** Defaults to “Add a task” in the current language. */
+  placeholder: { type: String, default: '' },
 })
 const text = ref('')
+const ph = computed(() => props.placeholder || t('tasks.inlineAdd.placeholder'))
 const defaults = computed(() => props.defaults)
 const overrides = ref({})
 const { draft, parsed } = useQuickParse(text, defaults, overrides)
@@ -28,7 +31,7 @@ const preview = computed(() => {
   if (d.startDate) parts.push(relativeDayLabel(d.startDate, ui.today))
   if (d.startTime) parts.push(formatTime(d.startTime, settings.settings.timeFormat))
   if (d.recurrence) parts.push(describeRecurrence(d.recurrence, d.startDate))
-  if (d.priority && d.priority !== 'medium') parts.push(d.priority)
+  if (d.priority && d.priority !== 'medium') parts.push(t(`tasks.inlineAdd.priority.${d.priority}`))
   return parts.join(' · ')
 })
 
@@ -41,7 +44,7 @@ function submit() {
 <template>
   <form class="inline-add" autocomplete="off" @submit.prevent="submit">
     <Plus class="plus" aria-hidden="true" />
-    <input v-model="text" class="ia-input" type="text" :placeholder="placeholder" :aria-label="placeholder" maxlength="200" enterkeyhint="done" autocomplete="off" autocorrect="on" autocapitalize="sentences" data-1p-ignore data-lpignore="true" data-form-type="other" />
+    <input v-model="text" class="ia-input" type="text" :placeholder="ph" :aria-label="ph" maxlength="200" enterkeyhint="done" autocomplete="off" autocorrect="on" autocapitalize="sentences" data-1p-ignore data-lpignore="true" data-form-type="other" />
     <span v-if="preview" class="preview">{{ preview }}</span>
   </form>
 </template>
@@ -65,4 +68,6 @@ function submit() {
 .ia-input::placeholder { color: var(--text-3); }
 .preview { font-size: var(--text-xs); padding: 2px 8px; border-radius: var(--radius-full); background: var(--primary-soft); color: var(--primary-text); white-space: nowrap; }
 @media (pointer: coarse) { .ia-input { font-size: 16px; } }
+/* Khmer previews run longer: keep room for typing. */
+html:lang(km) .preview { max-width: 55%; overflow: hidden; text-overflow: ellipsis; }
 </style>

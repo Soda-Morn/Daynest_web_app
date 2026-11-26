@@ -10,19 +10,17 @@ import { useGoalStore } from '@/stores/goals'
 import { useUiStore } from '@/stores/ui'
 import { goalMatches, isGoalOverdue } from '@/utils/goals'
 import { confirmDialog } from '@/composables/useDialogs'
+import { t } from '@/i18n'
 
 /** Goals dashboard: summary, status filter and one card per goal. */
 const goals = useGoalStore()
 const ui = useUiStore()
 const router = useRouter()
 
-const FILTERS = [
-  { value: 'all', label: 'All' },
-  { value: 'active', label: 'Active' },
-  { value: 'completed', label: 'Completed' },
-  { value: 'paused', label: 'Paused' },
-  { value: 'archived', label: 'Archived' },
-]
+const FILTERS = computed(() => [
+  { value: 'all', label: t('goals.dashboard.all') },
+  ...['active', 'completed', 'paused', 'archived'].map((value) => ({ value, label: t(`goals.status.${value}`) })),
+])
 const FILTER_KEY = 'daynest:goals-filter'
 const read = () => {
   try {
@@ -79,9 +77,9 @@ const sampleCount = computed(() => (sampleTitles.value ? goals.goals.filter((g) 
 const removeSamples = import.meta.env.DEV
   ? async () => {
       const ok = await confirmDialog({
-        title: 'Remove sample goals?',
-        message: `This deletes the ${sampleCount.value} sample goals with their milestones and tasks. Your own goals and tasks are not touched.`,
-        confirmLabel: 'Remove',
+        title: t('goals.dashboard.removeSamplesTitle'),
+        message: t('goals.dashboard.removeSamplesMessage', { count: sampleCount.value }),
+        confirmLabel: t('common.actions.remove'),
         danger: true,
       })
       if (!ok) return
@@ -100,35 +98,35 @@ function onSaved(goal, isNew) {
   <div class="page">
     <div class="page-inner goals">
       <header class="head">
-        <dl v-if="goals.goals.length" class="ledger summary" aria-label="Goals overview">
-          <div><dt>Goals</dt><dd>{{ summary.total }}</dd></div>
-          <div><dt>Active</dt><dd>{{ summary.active }}</dd></div>
-          <div><dt>Completed</dt><dd>{{ summary.completed }}</dd></div>
-          <div :class="{ warn: summary.overdue }"><dt>Overdue</dt><dd>{{ summary.overdue }}</dd></div>
-          <div><dt>Progress</dt><dd>{{ summary.percent }}<small>%</small></dd></div>
+        <dl v-if="goals.goals.length" class="ledger summary" :aria-label="t('goals.dashboard.overview')">
+          <div><dt>{{ t('goals.dashboard.goals') }}</dt><dd>{{ summary.total }}</dd></div>
+          <div><dt>{{ t('goals.dashboard.active') }}</dt><dd>{{ summary.active }}</dd></div>
+          <div><dt>{{ t('goals.dashboard.completed') }}</dt><dd>{{ summary.completed }}</dd></div>
+          <div :class="{ warn: summary.overdue }"><dt>{{ t('goals.dashboard.overdue') }}</dt><dd>{{ summary.overdue }}</dd></div>
+          <div><dt>{{ t('goals.dashboard.progress') }}</dt><dd>{{ summary.percent }}<small>%</small></dd></div>
         </dl>
-        <button v-if="isDev && sampleCount" type="button" class="btn btn-secondary" @click="removeSamples">Remove sample goals (dev only)</button>
-        <button type="button" class="btn btn-primary new" @click="dialogOpen = true"><Plus />New goal</button>
+        <button v-if="isDev && sampleCount" type="button" class="btn btn-secondary" @click="removeSamples">{{ t('goals.dashboard.removeSamples') }}</button>
+        <button type="button" class="btn btn-primary new" @click="dialogOpen = true"><Plus />{{ t('goals.dashboard.newGoal') }}</button>
       </header>
 
       <template v-if="goals.goals.length">
         <div class="filters">
-          <Segmented :model-value="filter" :options="FILTERS" label="Show goals" @update:model-value="setFilter" />
+          <Segmented :model-value="filter" :options="FILTERS" :label="t('goals.dashboard.showGoals')" @update:model-value="setFilter" />
         </div>
         <div v-if="shown.length" class="grid">
           <GoalCard v-for="g in shown" :key="g.id" :goal="g" />
         </div>
-        <EmptyState v-else mood="curious" title="No goals here" :text="`You have no ${filter === 'all' ? '' : filter + ' '}goals right now.`" />
+        <EmptyState v-else mood="curious" :title="t('goals.dashboard.noneHereTitle')" :text="t(`goals.dashboard.noneHereText.${filter}`)" />
       </template>
 
-      <EmptyState v-else mood="happy" title="Turn a big goal into small steps" text="Create a goal, split it into milestones, then add small tasks with dates. They show up in Today and on your calendar, and progress updates by itself.">
+      <EmptyState v-else mood="happy" :title="t('goals.dashboard.emptyTitle')" :text="t('goals.dashboard.emptyText')">
         <ol class="how">
-          <li><strong>1.</strong> Name your goal — e.g. “Learn Odoo 19”.</li>
-          <li><strong>2.</strong> Add milestones — the big stages.</li>
-          <li><strong>3.</strong> Add tasks to each milestone and give them dates.</li>
+          <li><strong>1.</strong> {{ t('goals.dashboard.step1') }}</li>
+          <li><strong>2.</strong> {{ t('goals.dashboard.step2') }}</li>
+          <li><strong>3.</strong> {{ t('goals.dashboard.step3') }}</li>
         </ol>
-        <button type="button" class="btn btn-primary" @click="dialogOpen = true"><Plus />Create your first goal</button>
-        <button v-if="isDev" type="button" class="btn btn-secondary sample" @click="loadSamples">Load sample goals (dev only)</button>
+        <button type="button" class="btn btn-primary" @click="dialogOpen = true"><Plus />{{ t('goals.dashboard.createFirst') }}</button>
+        <button v-if="isDev" type="button" class="btn btn-secondary sample" @click="loadSamples">{{ t('goals.dashboard.loadSamples') }}</button>
       </EmptyState>
     </div>
     <GoalDialog :open="dialogOpen" @close="dialogOpen = false" @saved="onSaved" />
@@ -139,6 +137,8 @@ function onSaved(goal, isNew) {
 .goals { display: grid; gap: var(--space-4); }
 .head { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
 .summary { flex: 1; min-width: 0; grid-template-columns: repeat(5, 1fr); }
+.summary > div { min-width: 0; }
+.summary dt { overflow-wrap: anywhere; }
 .summary small { font-size: var(--text-sm); color: var(--text-3); }
 .new { margin-left: auto; }
 .filters { overflow-x: auto; scrollbar-width: none; }

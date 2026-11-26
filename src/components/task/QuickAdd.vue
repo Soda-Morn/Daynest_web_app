@@ -12,6 +12,8 @@ import { useQuickParse } from '@/composables/useQuickParse'
 import { useTaskActions } from '@/composables/useTaskActions'
 import { formatTime, relativeDayLabel } from '@/utils/date'
 import { describeRecurrence } from '@/utils/recurrence'
+import { locale, t as tr } from '@/i18n'
+import { priorityLabel } from '@/i18n/labels'
 
 /**
  * Quick Add: type naturally ("Gym every weekday at 7am #fitness"), or use
@@ -67,7 +69,7 @@ const list = computed(() => (draft.value.listId ? collections.listById.get(draft
 const fmt = computed(() => settings.settings.timeFormat)
 const timeLabel = computed(() => {
   const d = draft.value
-  if (!d.startTime) return 'Time'
+  if (!d.startTime) return tr('tasks.fields.time')
   return d.endTime ? `${formatTime(d.startTime, fmt.value)} – ${formatTime(d.endTime, fmt.value)}` : formatTime(d.startTime, fmt.value)
 })
 const understood = computed(() => parsed.value.tokens.length > 0)
@@ -89,15 +91,20 @@ function save() {
   else ui.closeQuickAdd()
 }
 
+// The quick-add parser understands English phrases, so these clickable
+// examples are shown only in English; other languages get a plain hint.
 const examples = [
   'Finish payroll testing tomorrow at 3pm',
   'Gym every weekday at 7am #fitness',
   'Pay bills on the first day of every month !high',
 ]
+const showExamples = computed(() => locale.value === 'en')
+/** "Enter to save" with the key name rendered as a keycap. */
+const enterParts = computed(() => tr('tasks.quickAdd.enterToSave').split('{key}'))
 </script>
 
 <template>
-  <Modal :open="ui.quickAddOpen" title="New task" size="md" top hide-header @close="ui.closeQuickAdd()">
+  <Modal :open="ui.quickAddOpen" :title="tr('tasks.quickAdd.title')" size="md" top hide-header @close="ui.closeQuickAdd()">
     <form class="qa" autocomplete="off" @submit.prevent="save">
       <div class="input-wrap">
         <Sparkles class="lead" aria-hidden="true" />
@@ -105,8 +112,8 @@ const examples = [
           v-model="text"
           class="qa-input"
           type="text"
-          placeholder="What do you need to do?"
-          aria-label="Task title — dates, times and #calendar are understood"
+          :placeholder="tr('tasks.quickAdd.placeholder')"
+          :aria-label="tr('tasks.quickAdd.inputLabel')"
           autocomplete="off"
           autocapitalize="sentences"
           enterkeyhint="done"
@@ -116,13 +123,14 @@ const examples = [
           data-form-type="other"
           data-autofocus
         />
-        <button type="button" class="icon-btn sm" aria-label="Close" @click="ui.closeQuickAdd()"><X /></button>
+        <button type="button" class="icon-btn sm" :aria-label="tr('common.actions.close')" @click="ui.closeQuickAdd()"><X /></button>
       </div>
 
       <p v-if="understood" class="understood" aria-live="polite">
         <span v-for="(t, i) in parsed.tokens" :key="i" class="tok" :class="t.kind">{{ text.slice(t.start, t.end) }}</span>
       </p>
-      <p v-else-if="!text" class="hint">Try: <button v-for="e in examples" :key="e" type="button" class="ex" @click="text = e">{{ e }}</button></p>
+      <p v-else-if="!text && showExamples" class="hint">{{ tr('tasks.quickAdd.try') }} <button v-for="e in examples" :key="e" type="button" class="ex" @click="text = e">{{ e }}</button></p>
+      <p v-else-if="!text" class="hint">{{ tr('tasks.quickAdd.plainHint') }}</p>
 
       <div class="desc-wrap">
         <AlignLeft class="desc-ic" aria-hidden="true" />
@@ -131,8 +139,8 @@ const examples = [
           v-model="description"
           class="desc"
           rows="1"
-          placeholder="Add a description (optional)"
-          aria-label="Description"
+          :placeholder="tr('tasks.quickAdd.descriptionPlaceholder')"
+          :aria-label="tr('tasks.fields.description')"
           maxlength="10000"
           autocomplete="off"
           data-1p-ignore
@@ -147,35 +155,35 @@ const examples = [
         <DateMenu :model-value="draft.startDate ?? null" @pick="(d) => set('startDate', d)">
           <template #default="{ toggle }">
             <button type="button" class="chip" :class="{ active: draft.startDate }" @click="toggle">
-              <CalendarDays />{{ draft.startDate ? relativeDayLabel(draft.startDate, ui.today) : 'Date' }}
+              <CalendarDays />{{ draft.startDate ? relativeDayLabel(draft.startDate, ui.today) : tr('tasks.fields.date') }}
             </button>
           </template>
         </DateMenu>
 
-        <Dropdown v-if="draft.startDate" :width="230" label="Time">
+        <Dropdown v-if="draft.startDate" :width="230" :label="tr('tasks.fields.time')">
           <template #trigger="{ toggle }">
             <button type="button" class="chip" :class="{ active: draft.startTime }" @click="toggle"><Clock />{{ timeLabel }}</button>
           </template>
           <template #default="{ close }">
             <div class="time-pop">
-              <label class="field"><span class="field-label">Start</span>
+              <label class="field"><span class="field-label">{{ tr('tasks.fields.start') }}</span>
                 <input class="input" type="time" :value="draft.startTime ?? ''" data-autofocus @change="set('startTime', ($event.target).value || null)" />
               </label>
-              <label class="field"><span class="field-label">End</span>
+              <label class="field"><span class="field-label">{{ tr('tasks.fields.end') }}</span>
                 <input class="input" type="time" :value="draft.endTime ?? ''" @change="set('endTime', ($event.target).value || null)" />
               </label>
               <div class="row">
-                <button type="button" class="btn btn-ghost btn-sm" @click="clearTime(); close()">All day</button>
-                <button type="button" class="btn btn-primary btn-sm" @click="close()">Done</button>
+                <button type="button" class="btn btn-ghost btn-sm" @click="clearTime(); close()">{{ tr('common.time.allDay') }}</button>
+                <button type="button" class="btn btn-primary btn-sm" @click="close()">{{ tr('common.actions.done') }}</button>
               </div>
             </div>
           </template>
         </Dropdown>
 
-        <Dropdown label="Priority">
+        <Dropdown :label="tr('common.priority.label')">
           <template #trigger="{ toggle }">
             <button type="button" class="chip" :class="{ active: draft.priority !== 'medium' }" @click="toggle">
-              <Flag :class="`p-${draft.priority}`" />{{ PRIORITIES.find((p) => p.value === draft.priority)?.label }}
+              <Flag :class="`p-${draft.priority}`" />{{ priorityLabel(draft.priority) }}
             </button>
           </template>
           <template #default="{ close }">
@@ -188,14 +196,14 @@ const examples = [
               class="menu-item"
               @click="set('priority', p.value); close()"
             >
-              <Flag :class="`p-${p.value}`" />{{ p.label }}
+              <Flag :class="`p-${p.value}`" />{{ priorityLabel(p.value) }}
             </button>
           </template>
         </Dropdown>
 
-        <Dropdown label="Calendar">
+        <Dropdown :label="tr('tasks.fields.calendar')">
           <template #trigger="{ toggle }">
-            <button type="button" class="chip" @click="toggle"><span class="dot" :style="{ '--c': cal?.color }" />{{ cal?.name ?? 'Calendar' }}</button>
+            <button type="button" class="chip" @click="toggle"><span class="dot" :style="{ '--c': cal?.color }" />{{ cal?.name ?? tr('tasks.fields.calendar') }}</button>
           </template>
           <template #default="{ close }">
             <button
@@ -212,12 +220,12 @@ const examples = [
           </template>
         </Dropdown>
 
-        <Dropdown label="List">
+        <Dropdown :label="tr('tasks.fields.list')">
           <template #trigger="{ toggle }">
-            <button type="button" class="chip" :class="{ active: list }" @click="toggle"><FolderOpen />{{ list?.name ?? 'List' }}</button>
+            <button type="button" class="chip" :class="{ active: list }" @click="toggle"><FolderOpen />{{ list?.name ?? tr('tasks.fields.list') }}</button>
           </template>
           <template #default="{ close }">
-            <button type="button" role="menuitemradio" :aria-checked="!draft.listId" class="menu-item" @click="set('listId', null); close()">No list</button>
+            <button type="button" role="menuitemradio" :aria-checked="!draft.listId" class="menu-item" @click="set('listId', null); close()">{{ tr('tasks.fields.noList') }}</button>
             <button
               v-for="l in collections.sortedLists"
               :key="l.id"
@@ -236,9 +244,9 @@ const examples = [
       </div>
 
       <div class="foot">
-        <label class="keep"><input v-model="keepOpen" type="checkbox" /> Add another</label>
-        <span class="kb"><span class="kbd">Enter</span> to save</span>
-        <button type="submit" class="btn btn-primary" :disabled="!draft.title.trim()">Add task</button>
+        <label class="keep"><input v-model="keepOpen" type="checkbox" /> {{ tr('tasks.quickAdd.addAnother') }}</label>
+        <span class="kb">{{ enterParts[0] }}<span class="kbd">{{ tr('tasks.quickAdd.enterKey') }}</span>{{ enterParts[1] }}</span>
+        <button type="submit" class="btn btn-primary" :disabled="!draft.title.trim()">{{ tr('tasks.quickAdd.addTask') }}</button>
       </div>
     </form>
   </Modal>

@@ -8,6 +8,7 @@ import { useCollectionsStore } from '@/stores/collections'
 import { useCalendarFilter } from '@/composables/useCalendarFilter'
 import { addDays, formatDate, startOfWeek } from '@/utils/date'
 import { isDone } from '@/utils/task'
+import { t } from '@/i18n'
 
 /**
  * Week strip for the Day planner: month heading, then the seven days of the
@@ -22,7 +23,11 @@ const { filter } = useCalendarFilter()
 
 const start = computed(() => startOfWeek(ui.selectedDate, settings.settings.weekStartsOn))
 const days = computed(() => Array.from({ length: 7 }, (_, i) => addDays(start.value, i)))
-const heading = computed(() => `${formatDate(ui.selectedDate, { month: 'long' })}, ${ui.selectedDate.slice(0, 4)}`)
+const heading = computed(() => t('calendar.weekStrip.heading', { month: formatDate(ui.selectedDate, { month: 'long' }), year: ui.selectedDate.slice(0, 4) }))
+const dayLabel = (d) => {
+  const date = formatDate(d, { weekday: 'long', month: 'long', day: 'numeric' })
+  return d === ui.today ? t('calendar.weekStrip.isToday', { date }) : date
+}
 
 /** Up to three category colours per day, from one range query. */
 const dots = computed(() => {
@@ -71,13 +76,13 @@ function onKey(e, d) {
     <div class="ws-head">
       <h2 class="ws-month">{{ heading }}</h2>
       <div class="ws-nav">
-        <button v-if="ui.selectedDate !== ui.today" type="button" class="btn btn-soft btn-sm" @click="ui.selectedDate = ui.today">Today</button>
-        <button type="button" class="icon-btn sm" aria-label="Previous week" @click="shift(-1)"><ChevronLeft /></button>
-        <button type="button" class="icon-btn sm" aria-label="Next week" @click="shift(1)"><ChevronRight /></button>
+        <button v-if="ui.selectedDate !== ui.today" type="button" class="btn btn-soft btn-sm" @click="ui.selectedDate = ui.today">{{ t('common.date.today') }}</button>
+        <button type="button" class="icon-btn sm" :aria-label="t('calendar.weekStrip.previousWeek')" @click="shift(-1)"><ChevronLeft /></button>
+        <button type="button" class="icon-btn sm" :aria-label="t('calendar.weekStrip.nextWeek')" @click="shift(1)"><ChevronRight /></button>
       </div>
     </div>
     <Transition name="ws-fade" mode="out-in">
-      <div :key="start" class="ws-days" role="tablist" aria-label="Days of the week">
+      <div :key="start" class="ws-days" role="tablist" :aria-label="t('calendar.weekStrip.days')">
         <button
           v-for="d in days"
           :key="d"
@@ -87,7 +92,7 @@ function onKey(e, d) {
           :class="{ today: d === ui.today, selected: d === ui.selectedDate }"
           :aria-selected="d === ui.selectedDate"
           :tabindex="d === ui.selectedDate ? 0 : -1"
-          :aria-label="formatDate(d, { weekday: 'long', month: 'long', day: 'numeric' }) + (d === ui.today ? ', today' : '')"
+          :aria-label="dayLabel(d)"
           @click="ui.selectedDate = d"
           @keydown="onKey($event, d)"
         >
@@ -106,7 +111,7 @@ function onKey(e, d) {
 .ws { padding: var(--space-5) var(--space-5) var(--space-3); }
 .ws-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
 .ws-month { font-size: var(--text-xl); font-weight: var(--weight-semibold); letter-spacing: -0.01em; color: var(--text); }
-.ws-nav { display: flex; align-items: center; gap: 2px; }
+.ws-nav { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
 .ws-nav .btn { margin-right: 6px; }
 .ws-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .ws-day {

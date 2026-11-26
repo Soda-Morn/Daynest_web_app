@@ -2,46 +2,47 @@ import { createRouter, createWebHistory } from 'vue-router'
 import TodayPage from '@/pages/TodayPage.vue'
 import { cloudEnabled } from '@/services/supabase'
 import { useAuthStore } from '@/stores/auth'
+import { t } from '@/i18n'
 
 // Today is the landing page and ships in the main bundle; the rest load on demand.
 const routes = [
   { path: '/', redirect: '/today' },
-  { path: '/today', name: 'today', component: TodayPage, meta: { title: 'Today' } },
-  { path: '/tasks', name: 'tasks', component: () => import('@/pages/TasksPage.vue'), meta: { title: 'My Tasks' } },
-  { path: '/calendar', name: 'calendar', component: () => import('@/pages/CalendarPage.vue'), meta: { title: 'Calendar' } },
-  { path: '/upcoming', name: 'upcoming', component: () => import('@/pages/UpcomingPage.vue'), meta: { title: 'Upcoming' } },
-  { path: '/goals', name: 'goals', component: () => import('@/pages/GoalsPage.vue'), meta: { title: 'Goals' } },
-  { path: '/goals/:id', name: 'goal', component: () => import('@/pages/GoalDetailPage.vue'), meta: { title: 'Goal' } },
-  { path: '/habits', name: 'habits', component: () => import('@/pages/HabitsPage.vue'), meta: { title: 'Habits' } },
-  { path: '/completed', name: 'completed', component: () => import('@/pages/CompletedPage.vue'), meta: { title: 'Completed' } },
-  { path: '/search', name: 'search', component: () => import('@/pages/SearchPage.vue'), meta: { title: 'Search' } },
-  { path: '/more', name: 'more', component: () => import('@/pages/MorePage.vue'), meta: { title: 'More' } },
-  { path: '/account', name: 'account', component: () => import('@/pages/AccountPage.vue'), meta: { title: 'Account' } },
+  { path: '/today', name: 'today', component: TodayPage, meta: { titleKey: 'nav.today' } },
+  { path: '/tasks', name: 'tasks', component: () => import('@/pages/TasksPage.vue'), meta: { titleKey: 'nav.myTasks' } },
+  { path: '/calendar', name: 'calendar', component: () => import('@/pages/CalendarPage.vue'), meta: { titleKey: 'nav.calendar' } },
+  { path: '/upcoming', name: 'upcoming', component: () => import('@/pages/UpcomingPage.vue'), meta: { titleKey: 'nav.upcoming' } },
+  { path: '/goals', name: 'goals', component: () => import('@/pages/GoalsPage.vue'), meta: { titleKey: 'nav.goals' } },
+  { path: '/goals/:id', name: 'goal', component: () => import('@/pages/GoalDetailPage.vue'), meta: { titleKey: 'nav.goal' } },
+  { path: '/habits', name: 'habits', component: () => import('@/pages/HabitsPage.vue'), meta: { titleKey: 'nav.habits' } },
+  { path: '/completed', name: 'completed', component: () => import('@/pages/CompletedPage.vue'), meta: { titleKey: 'nav.completed' } },
+  { path: '/search', name: 'search', component: () => import('@/pages/SearchPage.vue'), meta: { titleKey: 'nav.search' } },
+  { path: '/more', name: 'more', component: () => import('@/pages/MorePage.vue'), meta: { titleKey: 'nav.more' } },
+  { path: '/account', name: 'account', component: () => import('@/pages/AccountPage.vue'), meta: { titleKey: 'nav.account' } },
 
   // Authentication (cloud mode)
   {
     path: '/login',
     name: 'login',
     component: () => import('@/pages/auth/LoginPage.vue'),
-    meta: { title: 'Sign in', auth: true, public: true },
+    meta: { titleKey: 'nav.signIn', auth: true, public: true },
   },
   {
     path: '/register',
     name: 'register',
     component: () => import('@/pages/auth/RegisterPage.vue'),
-    meta: { title: 'Create account', auth: true, public: true },
+    meta: { titleKey: 'nav.createAccount', auth: true, public: true },
   },
   {
     path: '/forgot-password',
     name: 'forgot-password',
     component: () => import('@/pages/auth/ForgotPasswordPage.vue'),
-    meta: { title: 'Reset password', auth: true, public: true },
+    meta: { titleKey: 'nav.resetPassword', auth: true, public: true },
   },
   {
     path: '/reset-password',
     name: 'reset-password',
     component: () => import('@/pages/auth/ResetPasswordPage.vue'),
-    meta: { title: 'Choose a new password', auth: true, public: true },
+    meta: { titleKey: 'nav.chooseNewPassword', auth: true, public: true },
   },
 
   { path: '/:pathMatch(.*)*', redirect: '/today' },
@@ -67,7 +68,13 @@ router.beforeEach(async (to) => {
   return true
 })
 
-router.afterEach((to) => {
-  const t = to.meta.title
-  document.title = t ? `${t} · Daynest` : 'Daynest'
-})
+/** Translated title of a route (shown in the top bar and the browser tab). */
+export const routeTitle = (route) => (route?.meta?.titleKey ? t(route.meta.titleKey) : '')
+
+/** Sets the browser tab title; App.vue calls it again when the language changes. */
+export function updateDocumentTitle(route = router.currentRoute.value) {
+  const title = routeTitle(route)
+  document.title = title ? `${title} · Daynest` : 'Daynest'
+}
+
+router.afterEach((to) => updateDocumentTitle(to))

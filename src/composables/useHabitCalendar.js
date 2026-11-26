@@ -5,6 +5,7 @@ import { useUiStore } from '@/stores/ui'
 import { useToast } from './useToast'
 import { useCalendarFilter } from './useCalendarFilter'
 import { formatDate } from '@/utils/date'
+import { t } from '@/i18n'
 
 /**
  * Habits on the calendar: calendar views mix habit items (`inst.habit`) in
@@ -31,13 +32,12 @@ export function useHabitCalendar() {
   function toggle(inst) {
     const { habit, occurrence: date } = inst
     if (date > ui.today) {
-      toast.show(`You can check off “${habit.name}” on ${formatDate(date, { weekday: 'long', month: 'short', day: 'numeric' })}.`)
+      toast.show(t('calendar.habitToast.notYet', { name: habit.name, date: formatDate(date, { weekday: 'long', month: 'short', day: 'numeric' }) }))
       return
     }
     const done = habits.toggle(habit.id, date)
-    toast.undoable(`“${habit.name}” ${done ? 'done' : 'unchecked'} for ${date === ui.today ? 'today' : formatDate(date, { month: 'short', day: 'numeric' })}`, () =>
-      habits.toggle(habit.id, date),
-    )
+    const when = date === ui.today ? t('calendar.habitToast.today') : formatDate(date, { month: 'short', day: 'numeric' })
+    toast.undoable(t(done ? 'calendar.habitToast.done' : 'calendar.habitToast.unchecked', { name: habit.name, when }), () => habits.toggle(habit.id, date))
   }
 
   return { withHabits, colorOf, toggle }

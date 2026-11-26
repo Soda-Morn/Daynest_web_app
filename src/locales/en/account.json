@@ -1,0 +1,47 @@
+{
+  "profile": {
+    "nameUpdated": "Name updated",
+    "pictureUpdated": "Profile picture updated",
+    "changePicture": "Change profile picture",
+    "yourName": "Your name",
+    "memberSince": "Member since {date}",
+    "removePicture": "Remove picture",
+    "displayName": "Display name",
+    "pictureType": "Choose a PNG, JPG, WebP or GIF image.",
+    "pictureSize": "The image must be 2 MB or smaller."
+  },
+  "password": {
+    "title": "Change password",
+    "current": "Current password",
+    "changed": "Password changed"
+  },
+  "sync": {
+    "title": "Sync",
+    "notYet": "not yet",
+    "offline": "You’re offline. Changes are saved on this device and sync when you’re back online.",
+    "error": "Some changes couldn’t sync: {error}",
+    "status": "Your tasks sync to your Daynest account. Last synced {time}.",
+    "statusWaiting": "Your tasks sync to your Daynest account. Last synced {time} · {count} waiting.",
+    "now": "Sync now"
+  },
+  "legacy": {
+    "found": "This browser has {tasks} from before you signed in.",
+    "taskCount": {
+      "one": "{count} task",
+      "other": "{count} tasks"
+    },
+    "add": "Add them to my account",
+    "notMine": "Not mine",
+    "confirmTitle": {
+      "one": "Add {count} task to your account?",
+      "other": "Add {count} tasks to your account?"
+    },
+    "confirmMessage": "Tasks saved in this browser before you had an account will be added to your account and synced. Tasks you already have are skipped.",
+    "confirm": "Add to my account",
+    "added": {
+      "one": "Added {count} task to your account",
+      "other": "Added {count} tasks to your account"
+    },
+    "nothingNew": "Everything was already in your account"
+  }
+}

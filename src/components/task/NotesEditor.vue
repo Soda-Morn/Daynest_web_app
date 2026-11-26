@@ -3,6 +3,7 @@ import { computed, h, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'v
 import { Bold, Code, Heading2, Italic, Link, List, ListOrdered, ListTodo, PencilLine, Strikethrough, TextQuote } from 'lucide-vue-next'
 import { continueList, insertLink, parseNotes, toggleCheckLine, toggleLinePrefix, toggleWrap } from '@/utils/notes'
 import { persistence } from '@/services/persistence'
+import { t as tr } from '@/i18n'
 
 /**
  * Task notes with light formatting. Shows the formatted notes; tap to edit
@@ -167,17 +168,20 @@ function run(fn) {
 const wrap = (mark) => run((t, s, e) => toggleWrap(t, s, e, mark))
 const line = (kind) => run((t, s, e) => toggleLinePrefix(t, s, e, kind))
 
+/** Toolbar buttons; labels are translated at render time (toolLabel). */
+const toolLabel = (tool) => tr(`tasks.notes.tools.${tool.name}`)
+const toolTitle = (tool) => (tool.hint ? tr('tasks.notes.toolHint', { label: toolLabel(tool), hint: tool.hint }) : toolLabel(tool))
 const tools = [
-  { key: 'b', label: 'Bold', icon: Bold, hint: `${mod}B`, act: () => wrap('**') },
-  { key: 'i', label: 'Italic', icon: Italic, hint: `${mod}I`, act: () => wrap('*') },
-  { key: 's', label: 'Strikethrough', icon: Strikethrough, hint: `${mod}Shift+X`, act: () => wrap('~~') },
-  { key: 'h', label: 'Heading', icon: Heading2, act: () => line('heading'), sep: true },
-  { key: 'ul', label: 'Bulleted list', icon: List, act: () => line('bullet') },
-  { key: 'ol', label: 'Numbered list', icon: ListOrdered, act: () => line('number') },
-  { key: 'ck', label: 'Checklist', icon: ListTodo, act: () => line('check') },
-  { key: 'q', label: 'Quote', icon: TextQuote, act: () => line('quote'), sep: true },
-  { key: 'c', label: 'Code', icon: Code, hint: `${mod}E`, act: () => wrap('`') },
-  { key: 'a', label: 'Link', icon: Link, hint: `${mod}K`, act: () => run(insertLink) },
+  { key: 'b', name: 'bold', icon: Bold, hint: `${mod}B`, act: () => wrap('**') },
+  { key: 'i', name: 'italic', icon: Italic, hint: `${mod}I`, act: () => wrap('*') },
+  { key: 's', name: 'strikethrough', icon: Strikethrough, hint: `${mod}Shift+X`, act: () => wrap('~~') },
+  { key: 'h', name: 'heading', icon: Heading2, act: () => line('heading'), sep: true },
+  { key: 'ul', name: 'bulletedList', icon: List, act: () => line('bullet') },
+  { key: 'ol', name: 'numberedList', icon: ListOrdered, act: () => line('number') },
+  { key: 'ck', name: 'checklist', icon: ListTodo, act: () => line('check') },
+  { key: 'q', name: 'quote', icon: TextQuote, act: () => line('quote'), sep: true },
+  { key: 'c', name: 'code', icon: Code, hint: `${mod}E`, act: () => wrap('`') },
+  { key: 'a', name: 'link', icon: Link, hint: `${mod}K`, act: () => run(insertLink) },
 ]
 
 function onKeydown(e) {
@@ -265,7 +269,7 @@ function renderBlock(b) {
               type: 'checkbox',
               class: 'ck',
               checked: it.done,
-              'aria-label': flat(it.children) || 'Checklist item',
+              'aria-label': flat(it.children) || tr('tasks.notes.checklistItem'),
               onClick: (e) => e.stopPropagation(),
               onChange: () => toggleCheck(it.line),
             }),
@@ -297,19 +301,19 @@ function onViewKey(e) {
 <template>
   <div ref="root" class="notes" :class="{ editing }" @focusout="onFocusOut">
     <template v-if="editing">
-      <div class="toolbar" role="toolbar" aria-label="Formatting">
-        <template v-for="t in tools" :key="t.key">
-          <span v-if="t.sep" class="sep" aria-hidden="true" />
+      <div class="toolbar" role="toolbar" :aria-label="tr('tasks.notes.formatting')">
+        <template v-for="tool in tools" :key="tool.key">
+          <span v-if="tool.sep" class="sep" aria-hidden="true" />
           <!-- mousedown.prevent keeps the caret (and the phone keyboard) in the text box -->
           <button
             type="button"
             class="tool"
-            :aria-label="t.label"
-            :title="t.hint ? `${t.label} (${t.hint})` : t.label"
+            :aria-label="toolLabel(tool)"
+            :title="toolTitle(tool)"
             @mousedown.prevent
-            @click="t.act()"
+            @click="tool.act()"
           >
-            <component :is="t.icon" />
+            <component :is="tool.icon" />
           </button>
         </template>
       </div>
@@ -317,8 +321,8 @@ function onViewKey(e) {
         ref="ta"
         v-model="draft"
         class="editor"
-        placeholder="Write notes… use the toolbar for bold, lists and more"
-        aria-label="Notes"
+        :placeholder="tr('tasks.notes.placeholder')"
+        :aria-label="tr('tasks.fields.notes')"
         maxlength="10000"
         autocomplete="off"
         autocapitalize="sentences"
@@ -329,14 +333,14 @@ function onViewKey(e) {
         @keydown="onKeydown"
       />
       <div class="foot">
-        <span class="tip"><b>**bold**</b> <i>*italic*</i> <span>- list</span> <span>- [ ] to-do</span></span>
-        <button type="button" class="btn btn-sm btn-primary done" @mousedown.prevent @click="finish(); ta?.blur()">Done</button>
+        <span class="tip"><b>{{ tr('tasks.notes.tip.bold') }}</b> <i>{{ tr('tasks.notes.tip.italic') }}</i> <span>{{ tr('tasks.notes.tip.list') }}</span> <span>{{ tr('tasks.notes.tip.todo') }}</span></span>
+        <button type="button" class="btn btn-sm btn-primary done" @mousedown.prevent @click="finish(); ta?.blur()">{{ tr('common.actions.done') }}</button>
       </div>
     </template>
 
     <button v-else-if="isEmpty" type="button" class="empty" @click="startEdit">
       <PencilLine />
-      Add notes, links or a checklist…
+      {{ tr('tasks.notes.empty') }}
     </button>
 
     <div
@@ -344,7 +348,7 @@ function onViewKey(e) {
       class="view"
       role="button"
       tabindex="0"
-      aria-label="Notes — press Enter to edit"
+      :aria-label="tr('tasks.notes.viewLabel')"
       @click="onViewClick"
       @keydown="onViewKey"
     >

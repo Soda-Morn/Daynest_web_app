@@ -13,6 +13,7 @@ import { useHabitCalendar } from '@/composables/useHabitCalendar'
 import { useCalendarFilter } from '@/composables/useCalendarFilter'
 import { layoutWeekRow } from '@/utils/calendarLayout'
 import { addDays, formatDate, isSameMonth, monthGrid, weekday, weekdayNames } from '@/utils/date'
+import { t } from '@/i18n'
 
 /**
  * Month grid in a clean, line-free style: centred day numbers (Sunday rose,
@@ -148,11 +149,11 @@ const fullLabel = (d) => formatDate(d, { weekday: 'long', month: 'long', day: 'n
               @click="onCellClick(d, $event)"
               @keydown="onCellKey(d, $event)"
             >
-              <button type="button" class="num" :aria-label="`Show tasks for ${fullLabel(d)}`" tabindex="-1" @click.stop="activateDay(d)">
+              <button type="button" class="num" :aria-label="t('calendar.month.showTasksFor', { date: fullLabel(d) })" tabindex="-1" @click.stop="activateDay(d)">
                 {{ +d.slice(8) }}
               </button>
               <!-- Sunny marks today (one still drawing, no animation). -->
-              <span v-if="d === ui.today" class="today-sunny" title="Today"><SunnyMascot no-nest /></span>
+              <span v-if="d === ui.today" class="today-sunny" :title="t('common.date.today')"><SunnyMascot no-nest /></span>
             </div>
             <div
               v-for="seg in row.layout.segments"
@@ -175,7 +176,7 @@ const fullLabel = (d) => formatDate(d, { weekday: 'long', month: 'long', day: 'n
                 :style="{ left: `calc(${(col / 7) * 100}% + 2px)`, width: `calc(${100 / 7}% - 4px)`, top: `${HEADER_H + (maxLanes - 1) * LANE_H}px` }"
                 @click.stop="dayModal = row.week[col]"
               >
-                +{{ n }}<span v-if="!isMobile"> more</span>
+                {{ isMobile ? `+${n}` : t('calendar.more', { count: n }) }}
               </button>
             </template>
           </div>
@@ -245,6 +246,9 @@ const fullLabel = (d) => formatDate(d, { weekday: 'long', month: 'long', day: 'n
   font-size: 11.5px;
   font-weight: var(--weight-semibold);
   text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .more:hover { background: var(--surface-hover); color: var(--text); }
 .cal-fade-enter-active, .cal-fade-leave-active { transition: opacity var(--dur-fast) var(--ease); }

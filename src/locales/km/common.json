@@ -1,0 +1,101 @@
+{
+  "appName": "Daynest",
+  "tagline": "ទុកពេលឲ្យអ្វីដែលសំខាន់។",
+  "actions": {
+    "add": "បន្ថែម",
+    "save": "រក្សាទុក",
+    "cancel": "បោះបង់",
+    "delete": "លុប",
+    "edit": "កែសម្រួល",
+    "close": "បិទ",
+    "undo": "ត្រឡប់វិញ",
+    "create": "បង្កើត",
+    "remove": "ដកចេញ",
+    "retry": "ព្យាយាមម្តងទៀត",
+    "back": "ត្រឡប់ក្រោយ",
+    "more": "ច្រើនទៀត",
+    "less": "តិចជាងនេះ",
+    "clear": "សម្អាត",
+    "confirm": "បញ្ជាក់",
+    "done": "រួចរាល់",
+    "reload": "ផ្ទុកឡើងវិញ",
+    "showMore": "បង្ហាញបន្ថែម",
+    "seeAll": "មើលទាំងអស់",
+    "moveUp": "ផ្លាស់ឡើងលើ",
+    "moveDown": "ផ្លាស់ចុះក្រោម",
+    "duplicate": "ចម្លង",
+    "rename": "ប្ដូរឈ្មោះ",
+    "open": "បើក"
+  },
+  "date": {
+    "today": "ថ្ងៃនេះ",
+    "tomorrow": "ថ្ងៃស្អែក",
+    "yesterday": "ម្សិលមិញ",
+    "noDate": "គ្មានកាលបរិច្ឆេទ",
+    "thisWeek": "សប្ដាហ៍នេះ",
+    "nextWeek": "សប្ដាហ៍ក្រោយ",
+    "later": "ពេលក្រោយ",
+    "earlier": "មុននេះ",
+    "day": "ថ្ងៃ",
+    "week": "សប្ដាហ៍",
+    "month": "ខែ",
+    "year": "ឆ្នាំ"
+  },
+  "time": {
+    "am": "ព្រឹក",
+    "pm": "ល្ងាច",
+    "allDay": "ពេញមួយថ្ងៃ",
+    "minutes": "{count} នាទី",
+    "hours": "{count} ម៉ោង",
+    "days": "{count} ថ្ងៃ"
+  },
+  "priority": {
+    "label": "អាទិភាព",
+    "low": "ទាប",
+    "medium": "មធ្យម",
+    "high": "ខ្ពស់",
+    "urgent": "បន្ទាន់",
+    "flagTitle": "អាទិភាព{level}"
+  },
+  "status": {
+    "label": "ស្ថានភាព",
+    "todo": "ត្រូវធ្វើ",
+    "in_progress": "កំពុងធ្វើ",
+    "completed": "បានបញ្ចប់",
+    "cancelled": "បានបោះបង់"
+  },
+  "reminder": {
+    "atStart": "នៅម៉ោងចាប់ផ្តើម",
+    "minutesBefore": "{count} នាទីមុន",
+    "hoursBefore": "{count} ម៉ោងមុន",
+    "daysBefore": "{count} ថ្ងៃមុន"
+  },
+  "colors": {
+    "softPurple": "ស្វាយស្រាល",
+    "lilac": "ស្វាយខ្ចី",
+    "softBlue": "ខៀវស្រាល",
+    "softGreen": "បៃតងស្រាល",
+    "warmYellow": "លឿងកក់ក្ដៅ",
+    "mutedRose": "ផ្កាឈូកស្រអាប់",
+    "label": "ពណ៌"
+  },
+  "language": {
+    "label": "ភាសា",
+    "labelBoth": "Language / ភាសា",
+    "choose": "ជ្រើសរើសភាសា",
+    "en": "English",
+    "km": "ភាសាខ្មែរ",
+    "switchTo": "ប្ដូរទៅ {name}"
+  },
+  "errors": {
+    "generic": "មានបញ្ហាអ្វីមួយ។ សូមព្យាយាមម្តងទៀត។",
+    "couldNotSave": "មិនអាចរក្សាទុកបានទេ",
+    "couldNotDelete": "មិនអាចលុបបានទេ"
+  },
+  "loading": "កំពុងផ្ទុក…",
+  "optional": "(មិនចាំបាច់)",
+  "count": {
+    "tasks": "កិច្ចការ {count}",
+    "of": "{done} ក្នុងចំណោម {total}"
+  }
+}

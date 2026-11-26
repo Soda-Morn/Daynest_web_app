@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, shallowRef } from 'vue'
 import { PALETTE } from '@/constants'
+import { t } from '@/i18n'
 import { persistence } from '@/services/persistence'
 import { habitLogKey } from '@/services/mappers'
 import { calendarDays, clampTarget, FREQUENCIES, habitEndTime } from '@/utils/habits'
@@ -13,8 +14,8 @@ const HEX = /^#[0-9a-fA-F]{6}$/
 /** Validates user input for a habit (limits match the database). */
 function normalizeHabit(input, prev) {
   const name = String(input.name ?? prev?.name ?? '').trim()
-  if (!name) throw new ValidationError('Give your habit a name')
-  if (name.length > 80) throw new ValidationError('Keep the name under 80 characters')
+  if (!name) throw new ValidationError(t('habits.validation.nameRequired'))
+  if (name.length > 80) throw new ValidationError(t('habits.validation.nameTooLong'))
   const frequency = FREQ_VALUES.has(input.frequency) ? input.frequency : (prev?.frequency ?? 'daily')
   const color = input.color !== undefined ? input.color : prev?.color
   const time = input.time !== undefined ? input.time : prev?.time

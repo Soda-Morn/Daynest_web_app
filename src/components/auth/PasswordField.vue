@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { Eye, EyeOff } from 'lucide-vue-next'
 import { checkPassword } from '@/utils/authValidation'
+import { t } from '@/i18n'
 
 /** Password input with show/hide and an optional strength meter. */
 const props = defineProps({
@@ -32,7 +33,7 @@ const check = computed(() => checkPassword(props.modelValue))
         :aria-describedby="showStrength ? `${id}-strength` : undefined"
         @input="$emit('update:modelValue', ($event.target).value)"
       />
-      <button type="button" class="icon-btn sm eye" :aria-label="visible ? 'Hide password' : 'Show password'" @click="visible = !visible">
+      <button type="button" class="icon-btn sm eye" :aria-label="visible ? t('auth.hidePassword') : t('auth.showPassword')" @click="visible = !visible">
         <EyeOff v-if="visible" /><Eye v-else />
       </button>
     </div>

@@ -5,14 +5,15 @@ defineProps({
   priority: { type: String, required: true },
   showLabel: { type: Boolean },
 })
-const LABEL = { low: 'Low', medium: 'Medium', high: 'High', urgent: 'Urgent' }
+import { priorityLabel } from '@/i18n/labels'
+import { t } from '@/i18n'
 </script>
 
 <template>
-  <span class="flag" :class="`p-${priority}`" :title="`${LABEL[priority]} priority`">
+  <span class="flag" :class="`p-${priority}`" :title="t('common.priority.flagTitle', { level: priorityLabel(priority) })">
     <Flag :fill="priority === 'urgent' || priority === 'high' ? 'currentColor' : 'none'" />
-    <span v-if="showLabel">{{ LABEL[priority] }}</span>
-    <span v-else class="sr-only">{{ LABEL[priority] }} priority</span>
+    <span v-if="showLabel">{{ priorityLabel(priority) }}</span>
+    <span v-else class="sr-only">{{ t('common.priority.flagTitle', { level: priorityLabel(priority) }) }}</span>
   </span>
 </template>
 
