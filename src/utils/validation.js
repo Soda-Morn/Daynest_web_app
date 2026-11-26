@@ -31,6 +31,13 @@ function normalizeRule(r) {
   }
 }
 
+/** A duration in whole minutes (0 – 100000), or null when unset. */
+function minutes(v) {
+  if (v === null || v === undefined || v === '') return null
+  const n = Math.round(Number(v))
+  return Number.isFinite(n) && n >= 0 ? Math.min(n, 100_000) : null
+}
+
 /** Returns a clean copy of the task or throws ValidationError. */
 export function normalizeTask(input) {
   const title = String(input.title ?? '')
@@ -46,6 +53,7 @@ export function normalizeTask(input) {
     endTime = null
   const status = STATUSES.includes(input.status) ? input.status : 'todo'
   const recurrence = startDate || dueDate ? normalizeRule(input.recurrence) : null
+  const goalId = input.goalId ? String(input.goalId) : null
   return {
     id: input.id || uid(),
     title,
@@ -57,6 +65,11 @@ export function normalizeTask(input) {
     priority: PRIORITIES.includes(input.priority) ? input.priority : 'medium',
     calendarId: String(input.calendarId ?? ''),
     listId: input.listId ? String(input.listId) : null,
+    // Goal planner: a milestone only exists inside its goal.
+    goalId,
+    milestoneId: goalId && input.milestoneId ? String(input.milestoneId) : null,
+    estimateMinutes: minutes(input.estimateMinutes),
+    actualMinutes: minutes(input.actualMinutes),
     status,
     subtasks: Array.isArray(input.subtasks)
       ? input.subtasks

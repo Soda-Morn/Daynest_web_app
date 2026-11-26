@@ -1,5 +1,5 @@
 <script setup>
-import { ChevronRight, CircleCheckBig, CircleUser, Search, Settings } from 'lucide-vue-next'
+import { ChevronRight, CircleCheckBig, CircleUser, Search, Settings, Sprout, Target } from 'lucide-vue-next'
 import { cloudEnabled } from '@/services/supabase'
 import CollectionsPanel from '@/components/layout/CollectionsPanel.vue'
 import SyncStatus from '@/components/layout/SyncStatus.vue'
@@ -14,6 +14,8 @@ const ui = useUiStore()
   <div class="page">
     <div class="page-inner more">
       <nav class="card links" aria-label="More">
+        <RouterLink to="/goals" class="link"><Target class="ic" />Goals &amp; planner<ChevronRight class="chev" /></RouterLink>
+        <RouterLink to="/habits" class="link"><Sprout class="ic" />Habits<ChevronRight class="chev" /></RouterLink>
         <RouterLink to="/completed" class="link"><CircleCheckBig class="ic" />Completed<ChevronRight class="chev" /></RouterLink>
         <RouterLink to="/search" class="link"><Search class="ic" />Search &amp; filters<ChevronRight class="chev" /></RouterLink>
         <RouterLink v-if="cloudEnabled" to="/account" class="link"><CircleUser class="ic" />Account<ChevronRight class="chev" /></RouterLink>

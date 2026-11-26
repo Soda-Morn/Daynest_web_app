@@ -15,6 +15,8 @@ import {
   Palette,
   Repeat,
   SlidersHorizontal,
+  Target,
+  Timer,
   Trash2,
   X,
 } from 'lucide-vue-next'
@@ -29,6 +31,7 @@ import NotesEditor from './NotesEditor.vue'
 import { useUiStore } from '@/stores/ui'
 import { useTaskStore } from '@/stores/tasks'
 import { useCollectionsStore } from '@/stores/collections'
+import { useGoalStore } from '@/stores/goals'
 import { useSettingsStore } from '@/stores/settings'
 import { useTaskActions } from '@/composables/useTaskActions'
 import { useToast } from '@/composables/useToast'
@@ -78,6 +81,23 @@ function autosize() {
 }
 
 const cal = computed(() => (inst.value ? collections.calendarById.get(inst.value.task.calendarId) : undefined))
+
+/* ---- Goal planner link ---- */
+const goals = useGoalStore()
+const goal = computed(() => (inst.value?.task.goalId ? goals.goalById.get(inst.value.task.goalId) : undefined))
+const milestone = computed(() => (inst.value && goal.value ? goals.milestoneOfTask(inst.value.task) : null))
+/** Goals you can move a task into: everything not archived, plus the current one. */
+const goalOptions = computed(() => goals.sortedGoals.filter((g) => g.status !== 'archived' || g.id === goal.value?.id))
+function setGoal(id) {
+  apply({ goalId: id || null, milestoneId: null }, 'all')
+}
+function setMilestone(id) {
+  apply({ milestoneId: id || null }, 'all')
+}
+function setMinutes(key, v) {
+  const n = v === '' ? null : Math.max(0, Math.round(Number(v)))
+  apply({ [key]: Number.isFinite(n) ? n : null }, 'all')
+}
 const isRecurring = computed(() => !!inst.value?.occurrence)
 
 /** Applies a patch with the current scope and keeps the panel on the right instance. */
@@ -288,6 +308,12 @@ function onPanelKey(e) {
             @keydown.enter.prevent="($event.target).blur()"
           />
 
+          <RouterLink v-if="goal" :to="`/goals/${goal.id}`" class="goal-link" :style="{ '--gc': goal.color || 'var(--primary)' }">
+            <Target />
+            <span class="gl-text"><strong>{{ goal.title }}</strong><template v-if="milestone"> · {{ milestone.title }}</template></span>
+            <span class="gl-pct">{{ goals.goalProgress(goal.id).percent }}%</span>
+          </RouterLink>
+
           <div v-if="isRecurring" class="scope">
             <Repeat class="ico" />
             <span>Edits apply to</span>
@@ -388,6 +414,34 @@ function onPanelKey(e) {
                   <option value="">No list</option>
                   <option v-for="l in collections.sortedLists" :key="l.id" :value="l.id">{{ l.name }}</option>
                 </select>
+              </dd>
+            </div>
+
+            <div v-if="goalOptions.length || goal" class="prop">
+              <dt><Target class="ico" />Goal</dt>
+              <dd class="row">
+                <select class="select" :value="inst.task.goalId ?? ''" aria-label="Goal" @change="setGoal(($event.target).value)">
+                  <option value="">No goal</option>
+                  <option v-for="g in goalOptions" :key="g.id" :value="g.id">{{ g.title }}</option>
+                </select>
+                <select v-if="goal && goals.milestonesOf(goal.id).length" class="select" :value="milestone?.id ?? ''" aria-label="Milestone" @change="setMilestone(($event.target).value)">
+                  <option value="">No milestone</option>
+                  <option v-for="m in goals.milestonesOf(goal.id)" :key="m.id" :value="m.id">{{ m.title }}</option>
+                </select>
+              </dd>
+            </div>
+
+            <div class="prop">
+              <dt><Timer class="ico" />Duration</dt>
+              <dd class="row">
+                <label class="mins">
+                  <input class="input num" type="number" min="0" max="100000" step="5" inputmode="numeric" placeholder="–" :value="inst.task.estimateMinutes ?? ''" aria-label="Estimated minutes" @change="setMinutes('estimateMinutes', ($event.target).value)" />
+                  <span>min estimated</span>
+                </label>
+                <label class="mins">
+                  <input class="input num" type="number" min="0" max="100000" step="5" inputmode="numeric" placeholder="–" :value="inst.task.actualMinutes ?? ''" aria-label="Actual minutes" @change="setMinutes('actualMinutes', ($event.target).value)" />
+                  <span>min actual</span>
+                </label>
               </dd>
             </div>
 
@@ -535,6 +589,19 @@ dd { margin: 0; min-width: 0; }
   .time { width: 120px; }
 }
 .block .section-title { display: flex; align-items: center; gap: 6px; }
+.goal-link {
+  display: flex; align-items: center; gap: 8px; margin-bottom: var(--space-3); padding: 8px 12px;
+  border-radius: var(--radius); background: color-mix(in srgb, var(--gc) 14%, var(--surface));
+  color: var(--text); font-size: var(--text-sm);
+}
+.goal-link:hover { background: color-mix(in srgb, var(--gc) 22%, var(--surface)); }
+.goal-link > svg { width: 15px; height: 15px; flex-shrink: 0; color: color-mix(in srgb, var(--gc), var(--chip-ink) var(--chip-ink-mix)); }
+.gl-text { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--text-2); }
+.gl-text strong { color: var(--text); font-weight: var(--weight-semibold); }
+.gl-pct { font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; color: var(--text-2); }
+.row .select { width: auto; flex: 1; min-width: 140px; }
+.mins { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); color: var(--text-3); }
+.num { width: 84px; height: 34px; }
 .stamps { margin-top: var(--space-5); font-size: var(--text-xs); color: var(--text-3); }
 
 </style>

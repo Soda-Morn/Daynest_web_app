@@ -4,12 +4,24 @@ import { enableOutbox, persistence } from './persistence'
 import { sb } from './supabase'
 import {
   CATEGORY_COLUMNS,
+  GOAL_COLUMNS,
+  MILESTONE_COLUMNS,
+  goalToRow,
+  milestoneToRow,
+  rowToGoal,
+  rowToMilestone,
+  HABIT_COLUMNS,
+  HABIT_LOG_COLUMNS,
   LIST_COLUMNS,
   SETTINGS_COLUMNS,
   TASK_COLUMNS,
   calendarToRow,
+  habitLogToRow,
+  habitToRow,
   listToRow,
   rowToCalendar,
+  rowToHabit,
+  rowToHabitLog,
   rowToList,
   rowToSettings,
   rowToTask,
@@ -39,7 +51,8 @@ import { mergeTask } from '@/utils/merge'
  */
 export const syncStatus = shallowRef({ state: 'idle', pending: 0, lastSyncedAt: null, error: null })
 
-const PUSH_ORDER = ['settings', 'calendars', 'lists', 'tasks']
+// Referenced rows first: a task may point at a goal and a milestone.
+const PUSH_ORDER = ['settings', 'calendars', 'lists', 'goals', 'milestones', 'tasks', 'habits', 'habitLogs']
 const PAGE = 1000
 const MAX_BACKOFF = 60_000
 /** Pulls re-read this far behind the cursor: rows whose transaction committed late still get seen. */
@@ -208,8 +221,21 @@ export class SyncEngine {
           deletedLists: rows.filter((r) => r.deleted_at).map((r) => r.id),
         })
       })
+      await this.pullTable('goals', GOAL_COLUMNS, async (rows) => {
+        await this.cache({
+          goals: rows.filter((r) => !r.deleted_at).map(rowToGoal),
+          deletedGoals: rows.filter((r) => r.deleted_at).map((r) => r.id),
+        })
+      })
+      await this.pullTable('goal_milestones', MILESTONE_COLUMNS, async (rows) => {
+        await this.cache({
+          milestones: rows.filter((r) => !r.deleted_at).map(rowToMilestone),
+          deletedMilestones: rows.filter((r) => r.deleted_at).map((r) => r.id),
+        })
+      })
       this.alive()
       await this.handlers.reloadCollections()
+      await this.handlers.reloadGoals?.()
       await this.pullTable('tasks', TASK_COLUMNS, async (rows) => {
         const live = rows.filter((r) => !r.deleted_at).map(rowToTask)
         const gone = rows.filter((r) => r.deleted_at).map((r) => r.id)
@@ -221,6 +247,23 @@ export class SyncEngine {
           gone.filter(kept),
         )
       })
+      await this.pullTable('habits', HABIT_COLUMNS, async (rows) => {
+        await this.cache({
+          habits: rows.filter((r) => !r.deleted_at).map(rowToHabit),
+          deletedHabits: rows.filter((r) => r.deleted_at).map((r) => r.id),
+        })
+      })
+      // Logs have no soft delete: unchecking a day is `completed = false`.
+      await this.pullTable(
+        'habit_logs',
+        HABIT_LOG_COLUMNS,
+        async (rows) => {
+          await this.cache({ habitLogs: rows.map(rowToHabitLog) })
+        },
+        { softDelete: false },
+      )
+      this.alive()
+      await this.handlers.reloadHabits?.()
       await this.pullSettings()
       this.setStatus({ state: 'idle', lastSyncedAt: Date.now(), error: this.failedKeys.size ? syncStatus.value.error : null })
     } catch (e) {
@@ -236,7 +279,7 @@ export class SyncEngine {
    * skips deleted rows; later syncs start a little before the stored cursor
    * (late commits) and include tombstones. Re-applying a row is harmless.
    */
-  async pullTable(table, columns, apply) {
+  async pullTable(table, columns, apply, { softDelete = true } = {}) {
     const cursorKey = `cursor:${table}`
     const cursor = await this.getMeta(cursorKey)
     const since = cursor ? new Date(Date.parse(cursor) - CURSOR_OVERLAP_MS).toISOString() : null
@@ -249,7 +292,7 @@ export class SyncEngine {
         .order('updated_at', { ascending: true })
         .order('id', { ascending: true })
         .limit(PAGE)
-      if (!cursor) q = q.is('deleted_at', null)
+      if (!cursor && softDelete) q = q.is('deleted_at', null)
       if (after) q = q.or(`updated_at.gt."${after.t}",and(updated_at.eq."${after.t}",id.gt.${after.id})`)
       else if (since) q = q.gte('updated_at', since)
       const { data, error } = await q
@@ -374,7 +417,24 @@ export class SyncEngine {
         return this.pushSimple('lists', 'lists', e.id, (l) => listToRow(l))
       case 'tasks':
         return this.pushTask(e.id, e.base ?? null)
+      case 'goals':
+        return this.pushSimple('goals', 'goals', e.id, (g) => goalToRow(g))
+      case 'milestones':
+        return this.pushSimple('milestones', 'goal_milestones', e.id, (m) => milestoneToRow(m))
+      case 'habits':
+        return this.pushSimple('habits', 'habits', e.id, (h) => habitToRow(h))
+      case 'habitLogs':
+        return this.pushHabitLog(e.id)
     }
+  }
+
+  /** One check-in per habit per day: upsert on (habit_id, completed_date). */
+  async pushHabitLog(key) {
+    const local = await getOne('habitLogs', key)
+    // Removed locally only together with its habit, which is soft-deleted on the server.
+    if (!local) return
+    const { error } = await sb().from('habit_logs').upsert(habitLogToRow(local), { onConflict: 'habit_id,completed_date' })
+    if (error) throw error
   }
 
   async pushSettings() {
@@ -515,6 +575,10 @@ export class SyncEngine {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'categories', filter }, () => this.pullQuietly())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'lists', filter }, () => this.pullQuietly())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'user_settings', filter }, () => this.pullQuietly())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'goals', filter }, () => this.pullQuietly())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'goal_milestones', filter }, () => this.pullQuietly())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'habits', filter }, () => this.pullQuietly())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'habit_logs', filter }, () => this.pullQuietly())
       .subscribe((status) => {
         // After a reconnect, catch up on anything missed while disconnected.
         if (status === 'SUBSCRIBED') this.pullQuietly()

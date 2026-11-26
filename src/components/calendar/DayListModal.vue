@@ -6,9 +6,9 @@ import SunnyMascot from '@/components/brand/SunnyMascot.vue'
 import TaskItem from '@/components/task/TaskItem.vue'
 import InlineAdd from '@/components/task/InlineAdd.vue'
 import { useTaskStore } from '@/stores/tasks'
-import { useCollectionsStore } from '@/stores/collections'
 import { useUiStore } from '@/stores/ui'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { useCalendarFilter } from '@/composables/useCalendarFilter'
 import { formatDate, relativeDayLabel } from '@/utils/date'
 import { isDone } from '@/utils/task'
 
@@ -21,13 +21,11 @@ const props = defineProps({
 })
 const emit = defineEmits(['close', 'openDay'])
 const store = useTaskStore()
-const collections = useCollectionsStore()
 const ui = useUiStore()
 const isMobile = useIsMobile()
 
-const items = computed(() =>
-  props.date ? (store.dayMap(props.date, props.date, collections.visibleCalendarIds).get(props.date) ?? []) : [],
-)
+const { filter } = useCalendarFilter()
+const items = computed(() => (props.date ? (store.dayMap(props.date, props.date, filter.value).get(props.date) ?? []) : []))
 const title = computed(() => (props.date ? formatDate(props.date, { weekday: 'long', month: 'long', day: 'numeric' }) : ''))
 const relative = computed(() => {
   if (!props.date) return ''

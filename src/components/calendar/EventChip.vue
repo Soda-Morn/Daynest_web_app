@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
-import { Check, Repeat } from 'lucide-vue-next'
-import { useCollectionsStore } from '@/stores/collections'
+import { Check, Repeat, Sprout, Target } from 'lucide-vue-next'
+import { useHabitCalendar } from '@/composables/useHabitCalendar'
 import { useSettingsStore } from '@/stores/settings'
 import { useUiStore } from '@/stores/ui'
 import { useTaskActions } from '@/composables/useTaskActions'
@@ -23,12 +23,12 @@ const props = defineProps({
   compact: { type: Boolean, default: false },
 })
 
-const collections = useCollectionsStore()
+const habitCal = useHabitCalendar()
 const settings = useSettingsStore()
 const ui = useUiStore()
 const actions = useTaskActions()
 
-const color = computed(() => collections.colorOf(props.inst.task.calendarId))
+const color = computed(() => habitCal.colorOf(props.inst))
 const done = computed(() => isDone(props.inst.status))
 const time = computed(() => (props.inst.startTime ? formatTime(props.inst.startTime, settings.settings.timeFormat) : ''))
 const bar = computed(() => props.pill || isMultiDay(props.inst) || !props.inst.startTime)
@@ -37,10 +37,11 @@ const selected = computed(() => ui.detailKey === props.inst.key)
 
 function onClick() {
   if (wasDragging()) return
-  ui.openTask(props.inst)
+  if (props.inst.habit) habitCal.toggle(props.inst)
+  else ui.openTask(props.inst)
 }
 function onPointerDown(e) {
-  if (props.draggable) startTaskDrag(e, props.inst, actions.move)
+  if (props.draggable && !props.inst.habit) startTaskDrag(e, props.inst, actions.move)
 }
 </script>
 
@@ -50,7 +51,7 @@ function onPointerDown(e) {
     class="ev"
     :class="{ bar, pill, compact, done, selected, 'cont-l': continuesBefore, 'cont-r': continuesAfter, tinted: bar }"
     :style="{ '--c': color }"
-    :aria-label="`${inst.title}${time ? ' at ' + time : ''}${done ? ', completed' : ''}`"
+    :aria-label="`${inst.habit ? 'Habit: ' : ''}${inst.title}${time ? ' at ' + time : ''}${done ? ', completed' : ''}`"
     @click.stop="onClick"
     @pointerdown="onPointerDown"
   >
@@ -58,7 +59,9 @@ function onPointerDown(e) {
     <Check v-if="inst.status === 'completed'" class="done-ic" :stroke-width="3" />
     <span v-if="showTime" class="time">{{ time }}</span>
     <span class="label">{{ inst.title }}</span>
-    <Repeat v-if="inst.task.recurrence && !compact" class="rep" />
+    <Sprout v-if="inst.habit && !compact" class="rep" />
+    <Repeat v-else-if="inst.task.recurrence && !compact" class="rep" />
+    <Target v-else-if="inst.task.goalId && !compact" class="rep" aria-label="Goal task" />
   </button>
 </template>
 

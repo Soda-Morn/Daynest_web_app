@@ -57,7 +57,11 @@ export const useUiStore = defineStore('ui', () => {
   const settingsOpen = ref(false)
   const mobileSidebarOpen = ref(false)
 
+  /* ---- Calendar: show only one goal's tasks (null = everything) ---- */
+  const calendarGoalId = ref(null)
+
   return {
+    calendarGoalId,
     now,
     today,
     startClock,

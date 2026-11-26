@@ -7,6 +7,7 @@ import GroupedTaskList from '@/components/task/GroupedTaskList.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import { useTaskStore } from '@/stores/tasks'
 import { useCollectionsStore } from '@/stores/collections'
+import { useGoalStore } from '@/stores/goals'
 import { useUiStore } from '@/stores/ui'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { useDebounced } from '@/composables/useDebounced'
@@ -22,6 +23,7 @@ const route = useRoute()
 const router = useRouter()
 const store = useTaskStore()
 const collections = useCollectionsStore()
+const goals = useGoalStore()
 const ui = useUiStore()
 const isMobile = useIsMobile()
 
@@ -42,6 +44,7 @@ onMounted(() => isMobile.value && inputEl.value?.focus())
 const names = {
   calendar: (id) => collections.calendarById.get(id)?.name ?? '',
   list: (id) => (id ? (collections.listById.get(id)?.name ?? '') : ''),
+  goal: (id) => goals.goalById.get(id)?.title ?? '',
 }
 
 const results = computed(() => {

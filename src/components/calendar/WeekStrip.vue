@@ -5,6 +5,7 @@ import { useUiStore } from '@/stores/ui'
 import { useSettingsStore } from '@/stores/settings'
 import { useTaskStore } from '@/stores/tasks'
 import { useCollectionsStore } from '@/stores/collections'
+import { useCalendarFilter } from '@/composables/useCalendarFilter'
 import { addDays, formatDate, startOfWeek } from '@/utils/date'
 import { isDone } from '@/utils/task'
 
@@ -17,6 +18,7 @@ const ui = useUiStore()
 const settings = useSettingsStore()
 const store = useTaskStore()
 const collections = useCollectionsStore()
+const { filter } = useCalendarFilter()
 
 const start = computed(() => startOfWeek(ui.selectedDate, settings.settings.weekStartsOn))
 const days = computed(() => Array.from({ length: 7 }, (_, i) => addDays(start.value, i)))
@@ -24,7 +26,7 @@ const heading = computed(() => `${formatDate(ui.selectedDate, { month: 'long' })
 
 /** Up to three category colours per day, from one range query. */
 const dots = computed(() => {
-  const map = store.dayMap(days.value[0], days.value[6], collections.visibleCalendarIds)
+  const map = store.dayMap(days.value[0], days.value[6], filter.value)
   const out = new Map()
   for (const [d, list] of map) {
     const colors = []

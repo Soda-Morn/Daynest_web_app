@@ -11,6 +11,7 @@ const props = defineProps({
   groups: { type: Array, required: true },
   showDate: { type: Boolean, default: true },
   showList: { type: Boolean, default: true },
+  showGoal: { type: Boolean, default: true },
   pageSize: { type: Number, default: 80 },
 })
 
@@ -34,7 +35,7 @@ const setSentinel = (el) => (sentinel.value = el ?? null)
       <h3 v-if="r.kind === 'head'" class="g-head" :class="r.tone">
         {{ r.label }}<span class="g-count">{{ r.count }}</span>
       </h3>
-      <TaskItem v-else :inst="r.inst" :show-date="showDate" :show-list="showList" />
+      <TaskItem v-else :inst="r.inst" :show-date="showDate" :show-list="showList" :show-goal="showGoal" />
     </template>
     <div v-if="hasMore" :ref="setSentinel" class="more">
       <button type="button" class="btn btn-ghost btn-sm" @click="more">Show more ({{ total - visible.length }} remaining)</button>

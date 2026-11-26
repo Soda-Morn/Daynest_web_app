@@ -2,7 +2,7 @@
 import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useMediaQuery } from '@/composables/useMediaQuery'
-import { CalendarDays, CalendarRange, CircleCheckBig, Download, ListTodo, PanelLeftClose, PanelLeftOpen, Sun } from 'lucide-vue-next'
+import { CalendarDays, CalendarRange, CircleCheckBig, Download, ListTodo, PanelLeftClose, PanelLeftOpen, Sprout, Sun, Target } from 'lucide-vue-next'
 import CollectionsPanel from './CollectionsPanel.vue'
 import DaynestLogo from '@/components/brand/DaynestLogo.vue'
 import SyncStatus from './SyncStatus.vue'
@@ -13,8 +13,10 @@ import { useSettingsStore } from '@/stores/settings'
 import { useUiStore } from '@/stores/ui'
 import { useTaskStore } from '@/stores/tasks'
 import { useCollectionsStore } from '@/stores/collections'
+import { useHabitStore } from '@/stores/habits'
 import { useTaskActions } from '@/composables/useTaskActions'
 import { addDays, relativeDayLabel } from '@/utils/date'
+import { progressOn } from '@/utils/habits'
 import { isDone } from '@/utils/task'
 
 const settings = useSettingsStore()
@@ -48,6 +50,16 @@ watch(narrow, () => (ui.mobileSidebarOpen = false))
 const todayCount = computed(() => (store.dayMap(ui.today, ui.today).get(ui.today) ?? []).filter((i) => !isDone(i.status)).length)
 const overdueCount = computed(() => store.overdueInstances(ui.today).length)
 
+/** Habits still open today: not checked today and the period's goal not reached yet. */
+const habits = useHabitStore()
+const habitsLeft = computed(
+  () =>
+    habits.habits.filter((h) => {
+      const done = habits.doneDates(h.id)
+      return !done.has(ui.today) && !progressOn(h, done, ui.today, settings.settings.weekStartsOn).met
+    }).length,
+)
+
 /** Next open tasks after today, by date (cheap: two weeks of the index). */
 const upcoming = computed(() => {
   const map = store.dayMap(addDays(ui.today, 1), addDays(ui.today, 14))
@@ -67,8 +79,10 @@ const upcoming = computed(() => {
 const nav = computed(() => [
   { to: '/today', label: 'Today', icon: Sun, count: todayCount.value + overdueCount.value },
   { to: '/tasks', label: 'My Tasks', icon: ListTodo, count: 0 },
+  { to: '/goals', label: 'Goals', icon: Target, count: 0 },
   { to: '/calendar', label: 'Calendar', icon: CalendarDays, count: 0 },
   { to: '/upcoming', label: 'Upcoming', icon: CalendarRange, count: 0 },
+  { to: '/habits', label: 'Habits', icon: Sprout, count: habitsLeft.value },
   { to: '/completed', label: 'Completed', icon: CircleCheckBig, count: 0 },
 ])
 </script>

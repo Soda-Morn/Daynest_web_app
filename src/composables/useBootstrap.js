@@ -6,6 +6,8 @@ import { cloudEnabled } from '@/services/supabase'
 import { SyncEngine, hasSyncedBefore, syncStatus } from '@/services/sync'
 import { useTaskStore } from '@/stores/tasks'
 import { useCollectionsStore } from '@/stores/collections'
+import { useGoalStore } from '@/stores/goals'
+import { useHabitStore } from '@/stores/habits'
 import { useSettingsStore } from '@/stores/settings'
 import { useUiStore } from '@/stores/ui'
 import { useToast } from './useToast'
@@ -51,6 +53,8 @@ export function useBootstrap() {
         col.hydrate(c.calendars ?? col.calendars, c.lists ?? col.lists)
       }
       if (c.settings) useSettingsStore().hydrate(c.settings)
+      if (c.habits) useHabitStore().hydrate(c.habits, c.habitLogs)
+      if (c.goals) useGoalStore().hydrate(c.goals, c.milestones)
     })
     // This window's write met newer data and was merged instead of overwriting it.
     persistence.onConflict(({ tasks, deleted, messages }) => {
@@ -66,6 +70,8 @@ export function useBootstrap() {
     if (!snap.calendars.length && seedIfEmpty) collections.seedDefaults()
     else collections.hydrate(snap.calendars, snap.lists)
     useTaskStore().hydrate(snap.tasks)
+    useHabitStore().hydrate(snap.habits, snap.habitLogs)
+    useGoalStore().hydrate(snap.goals, snap.milestones)
     useUiStore().calendarView = settings.settings.calendarView
   }
 
@@ -99,6 +105,14 @@ export function useBootstrap() {
           reloadCollections: async () => {
             const [cals, lists] = await Promise.all([getAll('calendars'), getAll('lists')])
             if (current()) useCollectionsStore().hydrate(cals, lists)
+          },
+          reloadGoals: async () => {
+            const { goals, milestones } = await persistence.loadGoals()
+            if (current()) useGoalStore().hydrate(goals, milestones)
+          },
+          reloadHabits: async () => {
+            const { habits, habitLogs } = await persistence.loadHabits()
+            if (current()) useHabitStore().hydrate(habits, habitLogs)
           },
           applySettings: (s) => current() && useSettingsStore().hydrate(s),
           notify: (m) => toast.show(m, { timeout: 7000 }),
@@ -153,6 +167,8 @@ export function useBootstrap() {
     persistence.reset() // nothing queued may land in the next user's database
     useTaskStore().hydrate([])
     useCollectionsStore().hydrate([], [])
+    useHabitStore().hydrate([], [])
+    useGoalStore().hydrate([], [])
     useSettingsStore().hydrate(undefined)
     const ui = useUiStore()
     ui.closeTask()

@@ -12,32 +12,89 @@
  * cache can never show up for another.
  */
 export const LOCAL_DB_NAME = 'daynest-local'
-export const DB_VERSION = 2
+export const DB_VERSION = 5
 
 let dbName = LOCAL_DB_NAME
 let dbPromise = null
 
-function upgrade(db, oldVersion) {
-  if (oldVersion < 1) {
-    const tasks = db.createObjectStore('tasks', { keyPath: 'id' })
-    // Indexes for the frequently queried fields (range reads / future sync).
-    tasks.createIndex('dueDate', 'dueDate')
-    tasks.createIndex('startDate', 'startDate')
-    tasks.createIndex('status', 'status')
-    tasks.createIndex('calendarId', 'calendarId')
-    tasks.createIndex('listId', 'listId')
-    tasks.createIndex('updatedAt', 'updatedAt')
-    db.createObjectStore('calendars', { keyPath: 'id' })
-    db.createObjectStore('lists', { keyPath: 'id' })
-    db.createObjectStore('settings')
+/**
+ * The schema the app needs: store → options and indexes. Upgrades create
+ * whatever is missing (never dropping data), so a database that was left
+ * half-upgraded — e.g. a dev reload between a version bump and its new
+ * stores — repairs itself on the next open instead of failing.
+ */
+const SCHEMA = {
+  // Indexes for the frequently queried fields (range reads / sync / goals).
+  tasks: { keyPath: 'id', indexes: ['dueDate', 'startDate', 'status', 'calendarId', 'listId', 'updatedAt', 'goalId'] },
+  calendars: { keyPath: 'id' },
+  lists: { keyPath: 'id' },
+  settings: {},
+  // Changes waiting to be pushed to the server (append-only, in order).
+  outbox: { keyPath: 'seq', autoIncrement: true, indexes: ['key'] },
+  // Sync bookkeeping (last pulled timestamps…).
+  meta: {},
+  habits: { keyPath: 'id' },
+  // One record per habit per day, keyed "<habitId>:<YYYY-MM-DD>".
+  habitLogs: { keyPath: 'key', indexes: ['habitId'] },
+  // Goal planner. A goal's action items live in "tasks" (goalId / milestoneId).
+  goals: { keyPath: 'id' },
+  milestones: { keyPath: 'id', indexes: ['goalId'] },
+}
+
+/** Stores or indexes the open database is missing. */
+function missingSchema(db, tx = null) {
+  const missing = []
+  for (const [name, def] of Object.entries(SCHEMA)) {
+    if (!db.objectStoreNames.contains(name)) {
+      missing.push(name)
+      continue
+    }
+    if (!def.indexes?.length) continue
+    const store = (tx ?? db.transaction(name, 'readonly')).objectStore(name)
+    for (const idx of def.indexes) if (!store.indexNames.contains(idx)) missing.push(`${name}.${idx}`)
   }
-  if (oldVersion < 2) {
-    // Changes waiting to be pushed to the server (append-only, in order).
-    const outbox = db.createObjectStore('outbox', { keyPath: 'seq', autoIncrement: true })
-    outbox.createIndex('key', 'key')
-    // Sync bookkeeping (last pulled timestamps…).
-    db.createObjectStore('meta')
+  return missing
+}
+
+/** Creates every missing store and index (runs inside a version change). */
+function upgrade(db, tx) {
+  for (const [name, def] of Object.entries(SCHEMA)) {
+    const opts = {}
+    if (def.keyPath) opts.keyPath = def.keyPath
+    if (def.autoIncrement) opts.autoIncrement = true
+    const store = db.objectStoreNames.contains(name) ? tx.objectStore(name) : db.createObjectStore(name, opts)
+    for (const idx of def.indexes ?? []) if (!store.indexNames.contains(idx)) store.createIndex(idx, idx)
   }
+}
+
+/** Opens `name` at `version` (or its current version when omitted), upgrading the schema if needed. */
+function request(name, version) {
+  return new Promise((resolve, reject) => {
+    const req = version === undefined ? indexedDB.open(name) : indexedDB.open(name, version)
+    req.onupgradeneeded = () => upgrade(req.result, req.transaction)
+    req.onsuccess = () => resolve(req.result)
+    req.onerror = () => reject(req.error ?? new Error('Could not open database'))
+    req.onblocked = () => reject(new Error('Database is blocked by another open tab.'))
+  })
+}
+
+async function openAndRepair(name) {
+  let db
+  try {
+    db = await request(name, DB_VERSION)
+  } catch (e) {
+    // Already repaired past DB_VERSION before: open it as it is.
+    if (e?.name !== 'VersionError') throw e
+    db = await request(name)
+  }
+  const missing = missingSchema(db)
+  if (missing.length) {
+    console.warn('[daynest] repairing local database, missing:', missing.join(', '))
+    const next = db.version + 1
+    db.close()
+    db = await request(name, next)
+  }
+  return db
 }
 
 /** Switches to another local database (e.g. a different signed-in user). */
@@ -66,24 +123,14 @@ export async function closeDb() {
 export function openDb() {
   if (dbPromise) return dbPromise
   const name = dbName
-  dbPromise = new Promise((resolve, reject) => {
-    if (typeof indexedDB === 'undefined') {
-      reject(new Error('IndexedDB is not available in this browser.'))
-      return
+  if (typeof indexedDB === 'undefined') return Promise.reject(new Error('IndexedDB is not available in this browser.'))
+  dbPromise = openAndRepair(name).then((db) => {
+    // Another tab upgraded the schema: close so it can proceed.
+    db.onversionchange = () => {
+      db.close()
+      if (dbPromise) dbPromise = null
     }
-    const req = indexedDB.open(name, DB_VERSION)
-    req.onupgradeneeded = (e) => upgrade(req.result, e.oldVersion)
-    req.onsuccess = () => {
-      const db = req.result
-      // Another tab upgraded the schema: close so it can proceed.
-      db.onversionchange = () => {
-        db.close()
-        if (dbPromise) dbPromise = null
-      }
-      resolve(db)
-    }
-    req.onerror = () => reject(req.error ?? new Error('Could not open database'))
-    req.onblocked = () => reject(new Error('Database is blocked by another open tab.'))
+    return db
   })
   dbPromise.catch(() => (dbPromise = null))
   return dbPromise

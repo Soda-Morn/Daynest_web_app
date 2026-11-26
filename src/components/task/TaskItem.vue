@@ -1,10 +1,11 @@
 <script setup>
 import { computed } from 'vue'
-import { AlignLeft, CalendarClock, GripVertical, ListChecks, Repeat } from 'lucide-vue-next'
+import { AlignLeft, CalendarClock, GripVertical, ListChecks, Repeat, Target } from 'lucide-vue-next'
 import TaskCheck from '@/components/ui/TaskCheck.vue'
 import DateMenu from './DateMenu.vue'
 import PriorityFlag from './PriorityFlag.vue'
 import { useCollectionsStore } from '@/stores/collections'
+import { useGoalStore } from '@/stores/goals'
 import { useUiStore } from '@/stores/ui'
 import { useSettingsStore } from '@/stores/settings'
 import { useTaskActions } from '@/composables/useTaskActions'
@@ -19,6 +20,8 @@ const props = defineProps({
   inst: { type: Object, required: true },
   showDate: { type: Boolean, default: true },
   showList: { type: Boolean, default: true },
+  /** Show which goal the task belongs to (off inside the goal itself). */
+  showGoal: { type: Boolean, default: true },
   reorderable: { type: Boolean, default: false },
   dragging: { type: Boolean, default: false },
 })
@@ -31,6 +34,8 @@ const actions = useTaskActions()
 
 const cal = computed(() => collections.calendarById.get(props.inst.task.calendarId))
 const list = computed(() => (props.inst.task.listId ? collections.listById.get(props.inst.task.listId) : undefined))
+const goals = useGoalStore()
+const goal = computed(() => (props.showGoal && props.inst.task.goalId ? goals.goalById.get(props.inst.task.goalId) : undefined))
 const done = computed(() => isDone(props.inst.status))
 const overdue = computed(() => isOverdue(props.inst, ui.today))
 const subDone = computed(() => props.inst.subtasks.filter((s) => s.done).length)
@@ -102,6 +107,9 @@ function onKey(e) {
         <AlignLeft v-if="inst.description" class="mi" aria-label="Has notes" />
         <span v-if="cal" class="tag"><span class="dot" />{{ cal.name }}</span>
         <span v-if="showList && list" class="tag list">{{ list.name }}</span>
+        <RouterLink v-if="goal" :to="`/goals/${goal.id}`" class="tag goal" :style="{ '--gc': goal.color || 'var(--primary)' }" :title="`Open goal “${goal.title}”`" @click.stop @keydown.stop>
+          <Target class="mi" /><span class="gname">{{ goal.title }}</span>
+        </RouterLink>
       </div>
     </div>
     <DateMenu v-if="!done" :model-value="inst.startDate" :allow-clear="!inst.occurrence" placement="bottom-end" @pick="(d) => actions.move(inst, d)">
@@ -158,6 +166,14 @@ function onKey(e) {
 .tag { display: inline-flex; align-items: center; gap: 5px; }
 .tag .dot { width: 7px; height: 7px; }
 .tag.list::before { content: '·'; margin-right: 2px; }
+.tag.goal {
+  max-width: 180px; padding: 0 7px; border-radius: var(--radius-full); gap: 4px;
+  background: color-mix(in srgb, var(--gc) 16%, transparent); color: color-mix(in srgb, var(--gc), var(--chip-ink) var(--chip-ink-mix));
+  font-size: var(--text-xs); font-weight: var(--weight-medium); line-height: 20px;
+}
+.gname { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tag.goal .mi { flex-shrink: 0; width: 12px; height: 12px; }
+.tag.goal:hover { background: color-mix(in srgb, var(--gc) 26%, transparent); }
 .resched { opacity: 0; margin: -4px -4px -4px 0; }
 .task:hover .resched, .task:focus-within .resched { opacity: 1; }
 @media (pointer: coarse) { .resched { opacity: 0.45; } }

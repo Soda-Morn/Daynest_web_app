@@ -99,6 +99,7 @@ scripts/        icon generator, sample data, DB test runner
 - **Dates** are local calendar dates (`YYYY-MM-DD`) and wall-clock times (`HH:mm`). Timestamps are UTC ISO strings.
 - **Recurring tasks** are one record with a rule; occurrences are calculated only for the visible range. Single-occurrence edits live in `task.overrides`; "this and following" splits the series and keeps any "N times" limit.
 - **Performance:** tasks live in a `shallowRef(Map)` of immutable objects with a per-day index; views read only their visible range; long lists render incrementally; writes are coalesced into one IndexedDB transaction. Tests cover 5,000 tasks.
+- **Goals & planner:** a goal has milestones; its action items are ordinary tasks with `goalId` / `milestoneId` (one record, so they appear in Today, Upcoming, Calendar and Search too). Progress is never stored: it is derived from the tasks in one pass (`computeProgress` in `src/utils/goals.js`, rules documented there), so completing, moving, deleting or restoring a task anywhere updates it at once. Deleting a goal or milestone keeps its tasks; archive keeps everything.
 - **Multiple windows** share the database and update each other (BroadcastChannel). A write based on an older `rev` is merged, not overwritten.
 - **PWA:** the service worker precaches the app shell; its cache name is a hash of the build, so each deploy shows an update prompt.
 - **Brand:** the Lavender & Cream palette and Plus Jakarta Sans tokens are in `src/assets/styles/tokens.css`, with light and dark themes. All text pairs meet WCAG AA.
@@ -111,4 +112,6 @@ scripts/        icon generator, sample data, DB test runner
 
 - Reminders fire while Daynest is open or running in the background. Delivery when it is fully closed would need server push.
 - Restoring a JSON backup is available only in local-only mode. With an account, data comes from the server.
-- The events, habits and reminders tables exist in the database, but their screens are not built yet.
+- The events and reminders tables exist in the database, but their screens are not built yet.
+- Habits are not included in JSON backups yet (goals and milestones are).
+- Tasks move between milestones from the task panel (Goal / Milestone fields), not by dragging between milestone sections.

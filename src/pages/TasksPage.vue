@@ -7,6 +7,7 @@ import InlineAdd from '@/components/task/InlineAdd.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import { useTaskStore } from '@/stores/tasks'
 import { useCollectionsStore } from '@/stores/collections'
+import { useGoalStore } from '@/stores/goals'
 import { useUiStore } from '@/stores/ui'
 import { emptyFilter, makePredicate } from '@/utils/filters'
 import { compareByDate, compareInstances } from '@/utils/task'
@@ -16,6 +17,7 @@ const route = useRoute()
 const router = useRouter()
 const store = useTaskStore()
 const collections = useCollectionsStore()
+const goals = useGoalStore()
 const ui = useUiStore()
 
 const listId = computed(() => (typeof route.query.list === 'string' ? route.query.list : null))
@@ -36,6 +38,7 @@ watch(
 const names = {
   calendar: (id) => collections.calendarById.get(id)?.name ?? '',
   list: (id) => (id ? (collections.listById.get(id)?.name ?? '') : ''),
+  goal: (id) => goals.goalById.get(id)?.title ?? '',
 }
 
 const matched = computed(() => {

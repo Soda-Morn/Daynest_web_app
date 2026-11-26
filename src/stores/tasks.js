@@ -20,6 +20,8 @@ import { normalizeTask, uid } from '@/utils/validation'
 
 /** Previous versions of touched tasks (undefined = did not exist). Used for undo. */
 const OVERRIDABLE = ['title', 'description', 'priority', 'startTime', 'endTime', 'subtasks', 'status']
+/** Fields that belong to a recurring series as a whole, even when editing one occurrence. */
+const SERIES_FIELDS = ['calendarId', 'listId', 'reminders', 'goalId', 'milestoneId', 'estimateMinutes', 'actualMinutes']
 const MAX_INDEXED_SPAN = 400 // days; guards against absurd multi-year spans
 
 export const useTaskStore = defineStore('tasks', () => {
@@ -71,12 +73,16 @@ export const useTaskStore = defineStore('tasks', () => {
     return byId.value.get(id)
   }
 
-  /** Unique instances that touch [start, end], optionally limited to some calendars. */
-  function instancesInRange(start, end, calendarFilter) {
+  /**
+   * Unique instances that touch [start, end]. `filter` limits which tasks
+   * show: a Set of calendar ids, or a predicate on the task (e.g. calendar
+   * visibility plus a goal filter).
+   */
+  function instancesInRange(start, end, filter) {
     const { byDay, recurring } = index.value
     const seen = new Set()
     const out = []
-    const allow = (t) => !calendarFilter || calendarFilter.has(t.calendarId)
+    const allow = typeof filter === 'function' ? filter : (t) => !filter || filter.has(t.calendarId)
     for (const day of eachDay(start, end)) {
       const list = byDay.get(day)
       if (!list) continue
@@ -316,7 +322,7 @@ export const useTaskStore = defineStore('tasks', () => {
       if (patch.status !== undefined) o.completedAt = patch.status === 'completed' ? new Date().toISOString() : null
       if (patch.startDate) o.date = patch.startDate
       const seriesPatch = {}
-      for (const k of ['calendarId', 'listId', 'reminders']) if (patch[k] !== undefined) seriesPatch[k] = patch[k]
+      for (const k of SERIES_FIELDS) if (patch[k] !== undefined) seriesPatch[k] = patch[k]
       setOverride(task, occ, o, snap)
       if (Object.keys(seriesPatch).length) updateTask(task.id, seriesPatch, snap)
       commit()
@@ -411,6 +417,9 @@ export const useTaskStore = defineStore('tasks', () => {
         priority: inst.priority,
         calendarId: t.calendarId,
         listId: t.listId,
+        goalId: t.goalId,
+        milestoneId: t.milestoneId,
+        estimateMinutes: t.estimateMinutes,
         subtasks: inst.subtasks.map((s) => ({ ...s, id: uid(), done: false })),
         recurrence: t.recurrence,
         reminders: t.reminders,
@@ -445,6 +454,20 @@ export const useTaskStore = defineStore('tasks', () => {
   function clearList(listId) {
     for (const t of [...byId.value.values()]) if (t.listId === listId) put({ ...t, listId: null })
     commit()
+  }
+
+  /**
+   * Applies the same patch to many tasks in one change (goal planner:
+   * unlinking a removed milestone, deleting a goal). Returns an undo snapshot.
+   */
+  function patchTasks(ids, patch, snap = new Map()) {
+    const now = new Date().toISOString()
+    for (const id of ids) {
+      const t = byId.value.get(id)
+      if (t) put(normalizeTask({ ...t, ...patch, id, updatedAt: now }), snap)
+    }
+    commit()
+    return snap
   }
 
   function restore(snap) {
@@ -509,6 +532,7 @@ export const useTaskStore = defineStore('tasks', () => {
     reorder,
     reassignCalendar,
     clearList,
+    patchTasks,
     restore,
     replaceAll,
     importTasks,

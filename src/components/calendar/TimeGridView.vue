@@ -1,10 +1,11 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue'
-import { Check, Repeat } from 'lucide-vue-next'
+import { Check, Repeat, Sprout } from 'lucide-vue-next'
+import { useHabitCalendar } from '@/composables/useHabitCalendar'
+import { useCalendarFilter } from '@/composables/useCalendarFilter'
 import EventChip from './EventChip.vue'
 import { HOUR_HEIGHT, SNAP_MINUTES } from '@/constants'
 import { useTaskStore } from '@/stores/tasks'
-import { useCollectionsStore } from '@/stores/collections'
 import { useUiStore } from '@/stores/ui'
 import { useSettingsStore } from '@/stores/settings'
 import { useTaskActions } from '@/composables/useTaskActions'
@@ -27,7 +28,6 @@ const props = defineProps({
 const emit = defineEmits(['openDay'])
 
 const store = useTaskStore()
-const collections = useCollectionsStore()
 const ui = useUiStore()
 const settings = useSettingsStore()
 const actions = useTaskActions()
@@ -40,7 +40,12 @@ const hours = Array.from({ length: 24 }, (_, h) => h)
 const fmt = computed(() => settings.settings.timeFormat)
 
 const range = computed(() => ({ start: props.days[0], end: props.days[props.days.length - 1] }))
-const instances = computed(() => store.instancesInRange(range.value.start, range.value.end, collections.visibleCalendarIds))
+const habitCal = useHabitCalendar()
+const { filter } = useCalendarFilter()
+const instances = computed(() => {
+  const { start, end } = range.value
+  return habitCal.withHabits(store.instancesInRange(start, end, filter.value), start, end)
+})
 
 /** All-day + multi-day items share the top lane. */
 const allDay = computed(() => {
@@ -149,14 +154,17 @@ function blockStyle(b) {
   }
 }
 
+// Habits keep their set time: they are checked off, not dragged.
 function onBlockDown(e, inst) {
-  startTaskDrag(e, inst, actions.move)
+  if (!inst.habit) startTaskDrag(e, inst, actions.move)
 }
 function onResizeDown(e, inst) {
-  startTaskDrag(e, inst, actions.move, 'resize')
+  if (!inst.habit) startTaskDrag(e, inst, actions.move, 'resize')
 }
 function onBlockClick(inst) {
-  if (!wasDragging()) ui.openTask(inst)
+  if (wasDragging()) return
+  if (inst.habit) habitCal.toggle(inst)
+  else ui.openTask(inst)
 }
 
 /** How much fits in a card: title only, + time, + description. */
@@ -179,7 +187,7 @@ const draggingKey = computed(() => dragState.value?.inst.key ?? null)
 
 const blockTime = (i) =>
   i.endTime ? `${formatTime(i.startTime, fmt.value)} – ${formatTime(i.endTime, fmt.value)}` : formatTime(i.startTime, fmt.value)
-const colorOf = (i) => collections.colorOf(i.task.calendarId)
+const colorOf = (i) => habitCal.colorOf(i)
 const isSingle = computed(() => props.days.length === 1)
 </script>
 
@@ -255,19 +263,20 @@ const isSingle = computed(() => props.days.length === 1)
               :style="{ ...blockStyle(b), '--c': colorOf(b.inst) }"
               role="button"
               tabindex="0"
-              :aria-label="`${b.inst.title}, ${blockTime(b.inst)}`"
+              :aria-label="`${b.inst.habit ? 'Habit: ' : ''}${b.inst.title}, ${blockTime(b.inst)}${isDone(b.inst.status) ? ', completed' : ''}`"
               @pointerdown.stop="onBlockDown($event, b.inst)"
               @click.stop="onBlockClick(b.inst)"
-              @keydown.enter="ui.openTask(b.inst)"
+              @keydown.enter="onBlockClick(b.inst)"
             >
               <span class="b-title">
                 <Check v-if="b.inst.status === 'completed'" class="b-ic" :stroke-width="3" />
                 {{ b.inst.title }}
-                <Repeat v-if="b.inst.task.recurrence" class="b-ic rep" />
+                <Sprout v-if="b.inst.habit" class="b-ic rep" />
+                <Repeat v-else-if="b.inst.task.recurrence" class="b-ic rep" />
               </span>
               <span v-if="cards && cardSize(b) === 'lg' && b.inst.description" class="b-desc">{{ b.inst.description }}</span>
               <span v-if="!cards || cardSize(b) !== 'xs'" class="b-time">{{ blockTime(b.inst) }}</span>
-              <span class="resize" aria-hidden="true" @pointerdown.stop="onResizeDown($event, b.inst)" />
+              <span v-if="!b.inst.habit" class="resize" aria-hidden="true" @pointerdown.stop="onResizeDown($event, b.inst)" />
             </div>
 
             <div

@@ -4,12 +4,13 @@ import EventChip from './EventChip.vue'
 import DayListModal from './DayListModal.vue'
 import SunnyMascot from '@/components/brand/SunnyMascot.vue'
 import { useTaskStore } from '@/stores/tasks'
-import { useCollectionsStore } from '@/stores/collections'
 import { useUiStore } from '@/stores/ui'
 import { useSettingsStore } from '@/stores/settings'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { dragState } from '@/composables/useDragTask'
 import { useCalendarNav } from '@/composables/useCalendarNav'
+import { useHabitCalendar } from '@/composables/useHabitCalendar'
+import { useCalendarFilter } from '@/composables/useCalendarFilter'
 import { layoutWeekRow } from '@/utils/calendarLayout'
 import { addDays, formatDate, isSameMonth, monthGrid, weekday, weekdayNames } from '@/utils/date'
 
@@ -23,7 +24,6 @@ import { addDays, formatDate, isSameMonth, monthGrid, weekday, weekdayNames } fr
  */
 const emit = defineEmits(['openDay'])
 const store = useTaskStore()
-const collections = useCollectionsStore()
 const ui = useUiStore()
 const settings = useSettingsStore()
 const isMobile = useIsMobile()
@@ -39,8 +39,13 @@ const names = computed(() => {
 })
 const range = computed(() => ({ start: weeks.value[0][0], end: weeks.value[weeks.value.length - 1][6] }))
 
-/** Only the visible range, only visible calendars. */
-const instances = computed(() => store.instancesInRange(range.value.start, range.value.end, collections.visibleCalendarIds))
+/** Only the visible range, only visible calendars (plus habits that have a time). */
+const habitCal = useHabitCalendar()
+const { filter } = useCalendarFilter()
+const instances = computed(() => {
+  const { start, end } = range.value
+  return habitCal.withHabits(store.instancesInRange(start, end, filter.value), start, end)
+})
 
 const gridEl = ref(null)
 const gridHeight = ref(600)

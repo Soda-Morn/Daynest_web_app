@@ -27,7 +27,7 @@ const TAB_ID = uid()
 /* ---------------- Cloud outbox hook ---------------- */
 
 /** Data stores whose changes are synced to the server. */
-const SYNCED = ['tasks', 'calendars', 'lists', 'settings']
+const SYNCED = ['tasks', 'calendars', 'lists', 'settings', 'habits', 'habitLogs', 'goals', 'milestones']
 
 let outboxEnabled = false
 let onOutboxAppended = (_keys) => {}
@@ -223,13 +223,17 @@ queue.onCommitted = ({ ops, notes }) => {
     calendars: false,
     lists: false,
     settings: false,
+    habits: false,
+    habitLogs: false,
+    goals: false,
+    milestones: false,
   }
   for (const op of ops) {
     if (op.store === 'outbox' || op.store === 'meta') continue
     if (op.store === 'tasks') {
       if (op.type === 'put') msg.tasks.push(String(op.key))
       else if (op.type === 'delete') msg.deletedTasks.push(String(op.key))
-      else msg.calendars = msg.lists = true // clear (import): others reload everything
+      else msg.calendars = msg.lists = msg.goals = true // clear (import): others reload everything
     } else msg[op.store] = true
   }
   for (const n of notes) {
@@ -260,6 +264,14 @@ if (channel) {
       if (m.calendars) change.calendars = await getAll('calendars')
       if (m.lists) change.lists = await getAll('lists')
       if (m.settings) change.settings = await getOne('settings', 'app')
+      if (m.goals || m.milestones) {
+        change.goals = await getAll('goals')
+        change.milestones = await getAll('milestones')
+      }
+      if (m.habits || m.habitLogs) {
+        change.habits = await getAll('habits')
+        change.habitLogs = await getAll('habitLogs')
+      }
       // Records deleted by the other window are absent from getMany.
       const found = new Set(change.tasks.map((t) => t.id))
       for (const id of m.tasks) if (!found.has(id)) change.deletedTasks.push(id)
@@ -330,13 +342,29 @@ const del = (store, key) => queue.enqueue({ store, type: 'delete', key })
 
 export const persistence = {
   async loadAll() {
-    const [tasks, calendars, lists, settings] = await Promise.all([
+    const [tasks, calendars, lists, settings, habits, habitLogs, goals, milestones] = await Promise.all([
       getAll('tasks'),
       getAll('calendars'),
       getAll('lists'),
       getOne('settings', 'app'),
+      getAll('habits'),
+      getAll('habitLogs'),
+      getAll('goals'),
+      getAll('milestones'),
     ])
-    return { tasks, calendars, lists, settings }
+    return { tasks, calendars, lists, settings, habits, habitLogs, goals, milestones }
+  },
+
+  /** Goals and their milestones (their tasks live in "tasks"). */
+  async loadGoals() {
+    const [goals, milestones] = await Promise.all([getAll('goals'), getAll('milestones')])
+    return { goals, milestones }
+  },
+
+  /** Habits and their day-by-day check-ins. */
+  async loadHabits() {
+    const [habits, habitLogs] = await Promise.all([getAll('habits'), getAll('habitLogs')])
+    return { habits, habitLogs }
   },
 
   /** `base` = the version this window had before the change (undefined for new tasks). */
@@ -346,14 +374,24 @@ export const persistence = {
   deleteCalendar: (id) => del('calendars', id),
   saveList: (l) => put('lists', l),
   deleteList: (id) => del('lists', id),
+  saveGoal: (g) => put('goals', g),
+  deleteGoal: (id) => del('goals', id),
+  saveMilestone: (m) => put('milestones', m),
+  deleteMilestone: (id) => del('milestones', id),
+  saveHabit: (h) => put('habits', h),
+  deleteHabit: (id) => del('habits', id),
+  saveHabitLog: (log) => queue.enqueue({ store: 'habitLogs', type: 'put', key: log.key, value: log }),
+  deleteHabitLog: (key) => del('habitLogs', key),
   saveSettings: (s) => queue.enqueue({ store: 'settings', type: 'put', key: 'app', value: { ...s } }),
 
   /** Replaces all data (used by import). Unchecked: the user chose to overwrite. */
   replaceAll(snap) {
-    for (const store of ['tasks', 'calendars', 'lists']) queue.enqueue({ store, type: 'clear' })
+    for (const store of ['tasks', 'calendars', 'lists', 'goals', 'milestones']) queue.enqueue({ store, type: 'clear' })
     snap.tasks.forEach((t) => put('tasks', t))
     snap.calendars.forEach((c) => put('calendars', c))
     snap.lists.forEach((l) => put('lists', l))
+    snap.goals?.forEach((g) => put('goals', g))
+    snap.milestones?.forEach((m) => put('milestones', m))
   },
 
   flush: () => queue.flush(),
@@ -378,6 +416,13 @@ export const persistence = {
     c.deletedCalendars?.forEach((id) => add('calendars', 'delete', id))
     c.lists?.forEach((x) => add('lists', 'put', x.id, x))
     c.deletedLists?.forEach((id) => add('lists', 'delete', id))
+    c.goals?.forEach((x) => add('goals', 'put', x.id, x))
+    c.deletedGoals?.forEach((id) => add('goals', 'delete', id))
+    c.milestones?.forEach((x) => add('milestones', 'put', x.id, x))
+    c.deletedMilestones?.forEach((id) => add('milestones', 'delete', id))
+    c.habits?.forEach((x) => add('habits', 'put', x.id, x))
+    c.deletedHabits?.forEach((id) => add('habits', 'delete', id))
+    c.habitLogs?.forEach((x) => add('habitLogs', 'put', x.key, x))
     if (c.settings) add('settings', 'put', 'app', { ...c.settings })
     return queue.writeDirect(ops, alive)
   },

@@ -1,9 +1,10 @@
 <script setup>
 import { computed } from 'vue'
-import { Check, Flag, SlidersHorizontal, X } from 'lucide-vue-next'
+import { Check, Flag, SlidersHorizontal, Target, X } from 'lucide-vue-next'
 import Dropdown from '@/components/ui/Dropdown.vue'
 import { PRIORITIES } from '@/constants'
 import { useCollectionsStore } from '@/stores/collections'
+import { useGoalStore } from '@/stores/goals'
 const props = defineProps({
   modelValue: { type: Object, required: true },
   quick: { type: Array, default: () => ['all', 'today', 'upcoming', 'overdue', 'unscheduled', 'completed'] },
@@ -11,6 +12,9 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:modelValue'])
 const collections = useCollectionsStore()
+const goals = useGoalStore()
+const goalIds = computed(() => props.modelValue.goalIds ?? [])
+const goalOptions = computed(() => goals.sortedGoals.filter((g) => g.status !== 'archived' || goalIds.value.includes(g.id)))
 
 const LABELS = {
   all: 'All',
@@ -22,14 +26,14 @@ const LABELS = {
 }
 
 const extraCount = computed(
-  () => props.modelValue.priorities.length + props.modelValue.calendarIds.length + props.modelValue.listIds.length,
+  () => props.modelValue.priorities.length + props.modelValue.calendarIds.length + props.modelValue.listIds.length + goalIds.value.length,
 )
 
 function set(patch) {
   emit('update:modelValue', { ...props.modelValue, ...patch })
 }
 function toggle(key, value) {
-  const arr = props.modelValue[key]
+  const arr = props.modelValue[key] ?? []
   set({ [key]: arr.includes(value) ? arr.filter((v) => v !== value) : [...arr, value] })
 }
 </script>
@@ -97,8 +101,24 @@ function toggle(key, value) {
           <Check v-if="modelValue.listIds.includes(l.id)" class="tick" />
         </button>
       </template>
+      <template v-if="goalOptions.length">
+        <div class="menu-sep" />
+        <div class="menu-label">Goal</div>
+        <button
+          v-for="g in goalOptions"
+          :key="g.id"
+          type="button"
+          role="menuitemcheckbox"
+          class="menu-item"
+          :aria-checked="goalIds.includes(g.id)"
+          @click="toggle('goalIds', g.id)"
+        >
+          <Target :style="{ color: g.color || 'var(--primary)' }" />{{ g.title }}
+          <Check v-if="goalIds.includes(g.id)" class="tick" />
+        </button>
+      </template>
     </Dropdown>
-    <button v-if="extraCount" type="button" class="chip" aria-label="Clear filters" @click="set({ priorities: [], calendarIds: [], listIds: [] })">
+    <button v-if="extraCount" type="button" class="chip" aria-label="Clear filters" @click="set({ priorities: [], calendarIds: [], listIds: [], goalIds: [] })">
       <X />Clear
     </button>
   </div>

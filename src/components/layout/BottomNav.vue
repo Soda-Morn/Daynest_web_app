@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue'
 import { CalendarDays, CalendarRange, Ellipsis, ListTodo, Plus, Sun } from 'lucide-vue-next'
 import { useRoute } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
@@ -10,6 +11,12 @@ const route = useRoute()
 function addTask() {
   ui.openQuickAddFor(route.name)
 }
+/**
+ * The "+" adds a plain task. Hidden on the month calendar (clean, like a
+ * paper calendar) and on the Goals pages, which have their own add buttons.
+ */
+const showFab = computed(() => !(route.name === 'calendar' && ui.calendarView === 'month') && route.name !== 'goals' && route.name !== 'goal')
+
 const items = [
   { to: '/today', label: 'Today', icon: Sun },
   { to: '/tasks', label: 'Tasks', icon: ListTodo },
@@ -22,7 +29,7 @@ const items = [
 <template>
   <!-- Hidden on the month calendar, which stays clean like a paper calendar
        (tap a day, or "•••" → New task). -->
-  <button v-if="!(route.name === 'calendar' && ui.calendarView === 'month')" type="button" class="fab" aria-label="New task" @click="addTask">
+  <button v-if="showFab" type="button" class="fab" aria-label="New task" @click="addTask">
     <Plus :stroke-width="2.5" />
   </button>
   <nav class="bottom" aria-label="Main">

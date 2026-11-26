@@ -1,0 +1,162 @@
+import { isValidKey } from './date'
+import { ValidationError } from './validation'
+
+/**
+ * Goal planner rules, kept pure so they are easy to test and reuse.
+ *
+ *   Goal ─< Milestone ─< Task        (tasks may also sit in a goal without a milestone)
+ *
+ * PROGRESS (always derived from tasks, never stored):
+ *  - A task counts toward a goal when `task.goalId` is the goal, and toward a
+ *    milestone when `task.milestoneId` is the milestone *of that same goal*.
+ *  - Cancelled tasks don't count at all; completed tasks count as done.
+ *    A recurring task counts once (by the status of the series).
+ *  - Milestone %: done / total. With no tasks: 100 if marked complete, else 0.
+ *  - Goal %: done / total over all its tasks. With no tasks: 100 if the goal
+ *    is completed, otherwise the share of milestones marked complete, else 0.
+ * Because it is recomputed from the tasks, progress stays correct when tasks
+ * are moved, deleted, restored or completed anywhere in the app.
+ */
+
+export const GOAL_STATUSES = [
+  { value: 'active', label: 'Active' },
+  { value: 'paused', label: 'Paused' },
+  { value: 'completed', label: 'Completed' },
+  { value: 'archived', label: 'Archived' },
+]
+
+/** Icon keys (rendered by GoalIcon.vue). */
+export const GOAL_ICONS = ['target', 'book', 'code', 'dumbbell', 'heart', 'briefcase', 'graduation', 'piggy', 'plane', 'palette', 'music', 'sprout']
+
+export const GOAL_CATEGORIES = ['Learning', 'Career', 'Health', 'Personal', 'Finance', 'Creative', 'Travel']
+
+const STATUS_VALUES = new Set(GOAL_STATUSES.map((s) => s.value))
+const PRIORITY_VALUES = new Set(['low', 'medium', 'high', 'urgent'])
+const HEX = /^#[0-9a-fA-F]{6}$/
+
+const text = (v, max) => String(v ?? '').slice(0, max)
+const date = (v) => (isValidKey(v) ? v : null)
+
+/** Validates a goal; `prev` supplies the fields a patch leaves out. Throws ValidationError. */
+export function normalizeGoal(input, prev = {}) {
+  const v = { ...prev, ...input }
+  const title = String(v.title ?? '').trim().slice(0, 120)
+  if (!title) throw new ValidationError('Give your goal a title')
+  const startDate = date(v.startDate)
+  const targetDate = date(v.targetDate)
+  if (startDate && targetDate && targetDate < startDate) throw new ValidationError('The target date can’t be before the start date')
+  const status = STATUS_VALUES.has(v.status) ? v.status : 'active'
+  return {
+    id: v.id,
+    title,
+    description: text(v.description, 2000),
+    category: String(v.category ?? '').trim().slice(0, 40),
+    startDate,
+    targetDate,
+    priority: PRIORITY_VALUES.has(v.priority) ? v.priority : 'medium',
+    color: HEX.test(v.color ?? '') ? v.color : null,
+    icon: GOAL_ICONS.includes(v.icon) ? v.icon : 'target',
+    notes: text(v.notes, 20000),
+    status,
+    order: Number.isFinite(v.order) ? Math.round(v.order) : 0,
+    completedAt: status === 'completed' ? (v.completedAt ?? new Date().toISOString()) : null,
+    createdAt: v.createdAt ?? new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  }
+}
+
+/** Validates a milestone. Throws ValidationError. */
+export function normalizeMilestone(input, prev = {}) {
+  const v = { ...prev, ...input }
+  const title = String(v.title ?? '').trim().slice(0, 120)
+  if (!title) throw new ValidationError('Give the milestone a title')
+  if (!v.goalId) throw new ValidationError('A milestone belongs to a goal')
+  return {
+    id: v.id,
+    goalId: String(v.goalId),
+    title,
+    description: text(v.description, 2000),
+    dueDate: date(v.dueDate),
+    order: Number.isFinite(v.order) ? Math.round(v.order) : 0,
+    completedAt: v.completedAt ?? null,
+    createdAt: v.createdAt ?? new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  }
+}
+
+const pct = (done, total) => (total ? Math.round((done / total) * 100) : 0)
+
+/**
+ * Progress for every goal and milestone in one pass over the tasks.
+ * Returns { goals: Map<goalId, P>, milestones: Map<milestoneId, P> } where
+ * P = { total, done, remaining, percent, complete }.
+ */
+export function computeProgress(tasks, goals, milestones) {
+  const msById = new Map(milestones.map((m) => [m.id, m]))
+  const g = new Map(goals.map((x) => [x.id, { total: 0, done: 0 }]))
+  const m = new Map(milestones.map((x) => [x.id, { total: 0, done: 0 }]))
+  for (const t of tasks) {
+    if (!t.goalId || t.status === 'cancelled') continue
+    const gc = g.get(t.goalId)
+    if (!gc) continue
+    const done = t.status === 'completed' ? 1 : 0
+    gc.total++
+    gc.done += done
+    const ms = t.milestoneId ? msById.get(t.milestoneId) : null
+    if (ms && ms.goalId === t.goalId) {
+      const mc = m.get(ms.id)
+      mc.total++
+      mc.done += done
+    }
+  }
+
+  const milestoneOut = new Map()
+  const msDoneByGoal = new Map()
+  for (const ms of milestones) {
+    const c = m.get(ms.id)
+    const complete = c.total ? c.done === c.total : !!ms.completedAt
+    const percent = c.total ? pct(c.done, c.total) : complete ? 100 : 0
+    milestoneOut.set(ms.id, { total: c.total, done: c.done, remaining: c.total - c.done, percent, complete })
+    const agg = msDoneByGoal.get(ms.goalId) ?? { n: 0, done: 0 }
+    agg.n++
+    if (complete) agg.done++
+    msDoneByGoal.set(ms.goalId, agg)
+  }
+
+  const goalOut = new Map()
+  for (const goal of goals) {
+    const c = g.get(goal.id)
+    let percent
+    if (c.total) percent = pct(c.done, c.total)
+    else if (goal.status === 'completed') percent = 100
+    else {
+      const agg = msDoneByGoal.get(goal.id)
+      percent = agg ? pct(agg.done, agg.n) : 0
+    }
+    goalOut.set(goal.id, { total: c.total, done: c.done, remaining: c.total - c.done, percent, complete: percent === 100 })
+  }
+  return { goals: goalOut, milestones: milestoneOut }
+}
+
+/** An unfinished goal whose target date has passed. */
+export function isGoalOverdue(goal, progress, today) {
+  return (goal.status === 'active' || goal.status === 'paused') && !!goal.targetDate && goal.targetDate < today && (progress?.percent ?? 0) < 100
+}
+
+/** Matches a goal against a dashboard filter ("all" hides archived goals). */
+export function goalMatches(goal, filter) {
+  return filter === 'all' ? goal.status !== 'archived' : goal.status === filter
+}
+
+/** Milestones of a goal in display order. */
+export function sortMilestones(list) {
+  return [...list].sort((a, b) => a.order - b.order || (a.createdAt ?? '').localeCompare(b.createdAt ?? ''))
+}
+
+/** "1h 30m", "45m". */
+export function formatMinutes(n) {
+  if (!n) return ''
+  const h = Math.floor(n / 60)
+  const m = n % 60
+  return h ? (m ? `${h}h ${m}m` : `${h}h`) : `${m}m`
+}

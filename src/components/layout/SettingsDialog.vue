@@ -11,6 +11,7 @@ import { useUiStore } from '@/stores/ui'
 import { useSettingsStore } from '@/stores/settings'
 import { useCollectionsStore } from '@/stores/collections'
 import { useTaskStore } from '@/stores/tasks'
+import { useGoalStore } from '@/stores/goals'
 import { useToast } from '@/composables/useToast'
 import { confirmDialog } from '@/composables/useDialogs'
 import { notificationSupport, requestNotificationPermission } from '@/composables/useReminders'
@@ -24,6 +25,7 @@ const ui = useUiStore()
 const settings = useSettingsStore()
 const collections = useCollectionsStore()
 const tasks = useTaskStore()
+const goals = useGoalStore()
 const toast = useToast()
 
 const auth = useAuthStore()
@@ -83,6 +85,8 @@ function exportData() {
     tasks: tasks.tasks,
     calendars: collections.calendars,
     lists: collections.lists,
+    goals: goals.goals,
+    milestones: goals.milestones,
     settings: settings.settings,
   })
   downloadJson(backup, `daynest-backup-${ui.today}.json`)
@@ -104,8 +108,16 @@ async function importData(e) {
     })
     if (!ok) return
     collections.hydrate(backup.calendars, backup.lists)
+    goals.hydrate(backup.goals, backup.milestones)
     tasks.replaceAll(backup.tasks)
-    persistence.replaceAll({ tasks: tasks.tasks, calendars: backup.calendars, lists: backup.lists, settings: undefined })
+    persistence.replaceAll({
+      tasks: tasks.tasks,
+      calendars: backup.calendars,
+      lists: backup.lists,
+      goals: backup.goals,
+      milestones: backup.milestones,
+      settings: undefined,
+    })
     toast.show('Backup imported')
   } catch (err) {
     toast.error(err instanceof ValidationError ? err.message : 'Could not read that file.')

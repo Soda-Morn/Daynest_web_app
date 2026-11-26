@@ -3,11 +3,13 @@ import { useCollectionsStore } from '@/stores/collections'
 import { persistence } from '@/services/persistence'
 import { addDays, todayKey } from '@/utils/date'
 import { normalizeTask, uid } from '@/utils/validation'
+import { clearSampleGoals, seedSampleGoals } from './sampleGoals'
 
 /**
  * DEVELOPMENT ONLY (never bundled in production builds).
  * `__daynest.seed(2000)` creates synthetic tasks for performance testing;
  * `__daynest.clear()` removes them.
+ * `__daynest.seedGoals()` / `__daynest.clearSampleGoals()` add / remove sample goals.
  */
 export function installDevTools() {
   const words = ['Review', 'Write', 'Call', 'Plan', 'Fix', 'Design', 'Test', 'Read', 'Clean', 'Prepare', 'Update', 'Book']
@@ -78,5 +80,7 @@ export function installDevTools() {
       return ids.length
     },
   }
+  api.seedGoals = seedSampleGoals
+  api.clearSampleGoals = clearSampleGoals
   window.__daynest = api
 }

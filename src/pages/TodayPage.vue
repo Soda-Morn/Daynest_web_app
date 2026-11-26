@@ -1,6 +1,9 @@
 <script setup>
 import { computed } from 'vue'
 import { ArrowRight, Flame } from 'lucide-vue-next'
+import GoalIcon from '@/components/goal/GoalIcon.vue'
+import ProgressBar from '@/components/goal/ProgressBar.vue'
+import { useGoalStore } from '@/stores/goals'
 import TaskItem from '@/components/task/TaskItem.vue'
 import InlineAdd from '@/components/task/InlineAdd.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
@@ -12,7 +15,7 @@ import { useSettingsStore } from '@/stores/settings'
 import { useStats } from '@/composables/useStats'
 import { useReorder } from '@/composables/useReorder'
 import { useToast } from '@/composables/useToast'
-import { formatDate } from '@/utils/date'
+import { addDays, formatDate, relativeDayLabel } from '@/utils/date'
 import { compareByOrder, isDone } from '@/utils/task'
 
 const store = useTaskStore()
@@ -73,6 +76,27 @@ const sunnyMood = computed(() => {
   if (overdue.value.length) return 'curious'
   return 'idle'
 })
+
+/* ---- Goals: progress of active goals and milestone deadlines in the next two weeks ---- */
+const goals = useGoalStore()
+const activeGoals = computed(() =>
+  goals.goals
+    .filter((g) => g.status === 'active')
+    .sort((a, b) => (a.targetDate ?? '9999').localeCompare(b.targetDate ?? '9999'))
+    .slice(0, 4),
+)
+const milestoneDeadlines = computed(() => {
+  const until = addDays(ui.today, 14)
+  const out = []
+  for (const m of goals.milestones) {
+    if (!m.dueDate || m.dueDate > until) continue
+    const g = goals.goalById.get(m.goalId)
+    if (!g || g.status !== 'active' || goals.milestoneProgress(m.id).complete) continue
+    out.push({ m, g })
+  }
+  return out.sort((a, b) => (a.m.dueDate < b.m.dueDate ? -1 : 1)).slice(0, 5)
+})
+const nextDeadline = (goalId) => goals.milestonesOf(goalId).find((m) => m.dueDate && !goals.milestoneProgress(m.id).complete)
 
 const addDefaults = computed(() => ({ startDate: ui.today }))
 const maxBar = computed(() => Math.max(1, ...stats.week.value.counts))
@@ -153,6 +177,34 @@ const maxBar = computed(() => Math.max(1, ...stats.week.value.counts))
         <EmptyState v-if="!todayItems.length" mood="happy" title="Your day is wide open" text="Add something you would like to get done today." />
       </section>
 
+      <section v-if="activeGoals.length" class="block" aria-labelledby="today-goals">
+        <div class="block-head">
+          <h2 id="today-goals" class="b-title">Goals</h2>
+          <RouterLink to="/goals" class="all-goals">All goals<ArrowRight /></RouterLink>
+        </div>
+        <div class="goal-list">
+          <RouterLink v-for="g in activeGoals" :key="g.id" :to="`/goals/${g.id}`" class="goal-row">
+            <GoalIcon :icon="g.icon" :color="g.color" :size="32" />
+            <span class="gr-body">
+              <span class="gr-title">{{ g.title }}</span>
+              <ProgressBar :percent="goals.goalProgress(g.id).percent" :color="g.color" :label="`${g.title}: ${goals.goalProgress(g.id).percent}%`" />
+              <span v-if="nextDeadline(g.id)" class="gr-meta" :class="{ late: nextDeadline(g.id).dueDate < ui.today }">
+                Next: {{ nextDeadline(g.id).title }} · {{ relativeDayLabel(nextDeadline(g.id).dueDate, ui.today) }}
+              </span>
+            </span>
+            <span class="gr-pct">{{ goals.goalProgress(g.id).percent }}%</span>
+          </RouterLink>
+        </div>
+        <div v-if="milestoneDeadlines.length" class="ms-due">
+          <p class="ms-due-title">Milestone deadlines</p>
+          <RouterLink v-for="d in milestoneDeadlines" :key="d.m.id" :to="`/goals/${d.g.id}?tab=milestones`" class="ms-due-row">
+            <span class="dot" :style="{ '--c': d.g.color || 'var(--primary)' }" />
+            <span class="mdr-title">{{ d.m.title }} <span class="mdr-goal">· {{ d.g.title }}</span></span>
+            <span class="mdr-date" :class="{ late: d.m.dueDate < ui.today }">{{ relativeDayLabel(d.m.dueDate, ui.today) }}</span>
+          </RouterLink>
+        </div>
+      </section>
+
       <section class="block" aria-label="This week">
         <div class="block-head">
           <h2 class="b-title">This week</h2>
@@ -224,6 +276,28 @@ const maxBar = computed(() => Math.max(1, ...stats.week.value.counts))
 .list { position: relative; display: grid; }
 .add-top { margin-top: 0; margin-bottom: var(--space-1); }
 .see-all { font-size: var(--text-sm); color: var(--primary-text); padding: var(--space-2) var(--space-4); }
+.all-goals { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; align-self: center; font-size: var(--text-sm); color: var(--primary-text); font-weight: var(--weight-medium); }
+.all-goals svg { width: 14px; height: 14px; }
+.goal-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-2); }
+.goal-row {
+  display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3);
+  border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: inherit;
+  transition: box-shadow var(--dur-fast) var(--ease);
+}
+.goal-row:hover { box-shadow: var(--shadow-sm); }
+.gr-body { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.gr-title { font-weight: var(--weight-semibold); font-size: var(--text-sm); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.gr-meta { font-size: var(--text-xs); color: var(--text-3); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.gr-pct { font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
+.ms-due { display: grid; gap: 2px; margin-top: var(--space-2); }
+.ms-due-title { padding: 0 var(--space-1) 4px; font-size: var(--text-xs); color: var(--text-3); font-weight: var(--weight-semibold); text-transform: uppercase; letter-spacing: 0.05em; }
+.ms-due-row { display: flex; align-items: center; gap: var(--space-2); padding: 6px var(--space-2); border-radius: var(--radius-sm); color: inherit; font-size: var(--text-sm); }
+.ms-due-row:hover { background: var(--surface-hover); }
+.ms-due-row .dot { width: 8px; height: 8px; }
+.mdr-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mdr-goal { color: var(--text-3); }
+.mdr-date { flex-shrink: 0; color: var(--text-3); }
+.late { color: var(--overdue); }
 .week-body { display: grid; gap: var(--space-4); padding: var(--space-4) var(--space-5) var(--space-5); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .streak { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--accent-text); }
 .streak svg { width: 15px; height: 15px; }

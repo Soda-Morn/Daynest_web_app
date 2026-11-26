@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import TaskItem from '@/components/task/TaskItem.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import { useTaskStore } from '@/stores/tasks'
-import { useCollectionsStore } from '@/stores/collections'
+import { useCalendarFilter } from '@/composables/useCalendarFilter'
 import { useUiStore } from '@/stores/ui'
 import { useSettingsStore } from '@/stores/settings'
 import { addDays, formatDate, relativeDayLabel, startOfWeek } from '@/utils/date'
@@ -14,13 +14,13 @@ import { useIncremental } from '@/composables/useIncremental'
  * Later. Loads 60 days at a time ("Show more" extends the range).
  */
 const store = useTaskStore()
-const collections = useCollectionsStore()
 const ui = useUiStore()
 const settings = useSettingsStore()
 
 const days = ref(60)
 const end = computed(() => addDays(ui.today, days.value - 1))
-const map = computed(() => store.dayMap(ui.today, end.value, collections.visibleCalendarIds))
+const { filter } = useCalendarFilter()
+const map = computed(() => store.dayMap(ui.today, end.value, filter.value))
 
 const groups = computed(() => {
   const today = ui.today
