@@ -24,15 +24,17 @@ const ui = useUiStore()
 const listId = computed(() => (typeof route.query.list === 'string' ? route.query.list : null))
 const activeList = computed(() => (listId.value ? collections.listById.get(listId.value) : undefined))
 
-const filter = ref({ ...emptyFilter(), quick: route.query.filter || 'all' })
+/** Quick filter when the URL has none: My Tasks opens on Today. */
+const DEFAULT_QUICK = 'today'
+const filter = ref({ ...emptyFilter(), quick: route.query.filter || DEFAULT_QUICK })
 watch(
   () => route.query.filter,
-  (f) => (filter.value = { ...filter.value, quick: f || 'all' }),
+  (f) => (filter.value = { ...filter.value, quick: f || DEFAULT_QUICK }),
 )
 watch(
   () => filter.value.quick,
   (q) => {
-    if ((route.query.filter ?? 'all') !== q) router.replace({ query: { ...route.query, filter: q === 'all' ? undefined : q } })
+    if ((route.query.filter ?? DEFAULT_QUICK) !== q) router.replace({ query: { ...route.query, filter: q === DEFAULT_QUICK ? undefined : q } })
   },
 )
 

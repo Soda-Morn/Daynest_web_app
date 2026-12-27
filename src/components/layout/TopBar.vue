@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { CalendarCheck, Check, ChevronLeft, ChevronRight, Ellipsis, Plus, Search, Settings, X } from 'lucide-vue-next'
+import { CalendarCheck, Check, ChevronLeft, ChevronRight, Ellipsis, Plus, Search, Settings, UserRound, X } from 'lucide-vue-next'
 import Segmented from '@/components/ui/Segmented.vue'
 import Dropdown from '@/components/ui/Dropdown.vue'
 import SyncStatus from './SyncStatus.vue'
@@ -79,10 +79,6 @@ function clearSearch() {
 }
 
 const auth = useAuthStore()
-function openProfile() {
-  if (cloudEnabled) void router.push({ name: 'account' })
-  else ui.settingsOpen = true
-}
 
 const initials = computed(() => {
   const n = settings.settings.userName.trim()
@@ -178,12 +174,21 @@ defineExpose({ focusSearch: () => (compact.value ? router.push({ name: 'search' 
       <!-- Language: flags here on desktop/tablet; on phones it lives in the profile menu. -->
       <LanguageFlags v-if="!isMobile" />
       <button v-if="!isMobile" type="button" class="btn btn-primary btn-sm add" :title="t('nav.quickAdd')" :aria-label="compact ? t('nav.addTask') : undefined" @click="ui.openQuickAddFor(route.name)"><Plus /><span v-if="!compact">{{ t('common.actions.add') }}</span></button>
-      <button v-if="!isMobile" type="button" class="icon-btn" :aria-label="t('nav.settings')" :title="t('nav.settings')" @click="ui.settingsOpen = true"><Settings /></button>
-      <button type="button" class="avatar" :aria-label="settings.settings.userName ? t('nav.profileNamed', { name: settings.settings.userName }) : t('nav.profile')" :title="cloudEnabled ? t('nav.account') : t('nav.profileAndSettings')" @click="openProfile">
-        <img v-if="auth.profile?.avatarUrl" :src="auth.profile.avatarUrl" alt="" class="avatar-img" />
-        <span v-else-if="initials">{{ initials }}</span>
-        <svg v-else viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4" fill="currentColor" /><path d="M4 20c1.5-4 4.5-5.5 8-5.5s6.5 1.5 8 5.5" fill="currentColor" /></svg>
-      </button>
+      <!-- Profile menu: account and settings live behind the avatar. -->
+      <Dropdown placement="bottom-end" :width="220" :label="t('nav.profileAndSettings')">
+        <template #trigger="{ toggle }">
+          <button type="button" class="avatar" :aria-label="settings.settings.userName ? t('nav.profileNamed', { name: settings.settings.userName }) : t('nav.profile')" :title="t('nav.profileAndSettings')" aria-haspopup="menu" @click="toggle">
+            <img v-if="auth.profile?.avatarUrl" :src="auth.profile.avatarUrl" alt="" class="avatar-img" />
+            <span v-else-if="initials">{{ initials }}</span>
+            <svg v-else viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4" fill="currentColor" /><path d="M4 20c1.5-4 4.5-5.5 8-5.5s6.5 1.5 8 5.5" fill="currentColor" /></svg>
+          </button>
+        </template>
+        <template #default="{ close }">
+          <div v-if="settings.settings.userName" class="menu-label">{{ settings.settings.userName }}</div>
+          <button v-if="cloudEnabled" type="button" role="menuitem" class="menu-item" @click="router.push({ name: 'account' }); close()"><UserRound />{{ t('nav.account') }}</button>
+          <button type="button" role="menuitem" class="menu-item" @click="ui.settingsOpen = true; close()"><Settings />{{ t('nav.settings') }}</button>
+        </template>
+      </Dropdown>
     </div>
   </header>
 </template>
