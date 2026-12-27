@@ -35,7 +35,7 @@ import { useGoalStore } from '@/stores/goals'
 import { useSettingsStore } from '@/stores/settings'
 import { useTaskActions } from '@/composables/useTaskActions'
 import { useToast } from '@/composables/useToast'
-import { addDays, diffDays, formatDate, formatTime, relativeDayLabel } from '@/utils/date'
+import { addDays, dateWithRelative, diffDays, formatDate, formatTime, relativeDayLabel } from '@/utils/date'
 import { describeRecurrence } from '@/utils/recurrence'
 import { isOverdue } from '@/utils/task'
 import { intlLocale, t as tr } from '@/i18n'
@@ -217,9 +217,7 @@ function toggleDetails(force) {
 const dateLabel = computed(() => {
   const i = inst.value
   if (!i?.startDate) return tr('common.date.noDate')
-  const rel = relativeDayLabel(i.startDate, ui.today)
-  const abs = formatDate(i.startDate, { month: 'short', day: 'numeric' })
-  return rel === abs ? abs : `${abs}, ${rel}`
+  return dateWithRelative(i.startDate, ui.today, ', ')
 })
 const timeLabel = computed(() => {
   const i = inst.value

@@ -5,6 +5,7 @@ import { Check, Pencil, Plus } from 'lucide-vue-next'
 import { useCollectionsStore } from '@/stores/collections'
 import { useTaskStore } from '@/stores/tasks'
 import { openCollectionDialog } from '@/composables/useCollectionDialog'
+import SidebarSection from './SidebarSection.vue'
 import { isDone } from '@/utils/task'
 import { t } from '@/i18n'
 
@@ -16,18 +17,17 @@ const route = useRoute()
 /** Open task count per list — one pass over the tasks. */
 const openByList = computed(() => {
   const m = new Map()
-  for (const task of store.byId.values()) if (task.listId && !isDone(task.status)) m.set(task.listId, (m.get(t.listId) ?? 0) + 1)
+  for (const task of store.byId.values()) if (task.listId && !isDone(task.status)) m.set(task.listId, (m.get(task.listId) ?? 0) + 1)
   return m
 })
 const activeList = computed(() => (route.path === '/tasks' && typeof route.query.list === 'string' ? route.query.list : null))
 </script>
 
 <template>
-  <section class="sec" aria-labelledby="sec-cals">
-    <div class="sec-head">
-      <h2 id="sec-cals" class="section-title">{{ t('nav.collections.myCalendars') }}</h2>
+  <SidebarSection id="cals" :title="t('nav.collections.myCalendars')">
+    <template #actions>
       <button type="button" class="icon-btn sm" :aria-label="t('nav.collections.newCalendar')" :title="t('nav.collections.newCalendar')" @click="openCollectionDialog('calendar')"><Plus /></button>
-    </div>
+    </template>
     <ul>
       <li v-for="c in collections.sortedCalendars" :key="c.id" class="row">
         <button
@@ -45,13 +45,12 @@ const activeList = computed(() => (route.path === '/tasks' && typeof route.query
         <button type="button" class="icon-btn sm edit" :aria-label="t('nav.collections.edit', { name: c.name })" @click="openCollectionDialog('calendar', c.id)"><Pencil /></button>
       </li>
     </ul>
-  </section>
+  </SidebarSection>
 
-  <section class="sec" aria-labelledby="sec-lists">
-    <div class="sec-head">
-      <h2 id="sec-lists" class="section-title">{{ t('nav.collections.taskLists') }}</h2>
+  <SidebarSection id="lists" :title="t('nav.collections.taskLists')">
+    <template #actions>
       <button type="button" class="icon-btn sm" :aria-label="t('nav.collections.newList')" :title="t('nav.collections.newList')" @click="openCollectionDialog('list')"><Plus /></button>
-    </div>
+    </template>
     <ul>
       <li v-for="l in collections.sortedLists" :key="l.id" class="row">
         <RouterLink :to="{ path: '/tasks', query: { list: l.id } }" class="link" :class="{ active: activeList === l.id }" :aria-current="activeList === l.id ? 'page' : undefined">
@@ -62,12 +61,10 @@ const activeList = computed(() => (route.path === '/tasks' && typeof route.query
         <button type="button" class="icon-btn sm edit" :aria-label="t('nav.collections.edit', { name: l.name })" @click="openCollectionDialog('list', l.id)"><Pencil /></button>
       </li>
     </ul>
-  </section>
+  </SidebarSection>
 </template>
 
 <style scoped>
-.sec { display: grid; gap: 2px; }
-.sec-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 2px 12px; }
 .row { position: relative; display: flex; align-items: center; }
 .toggle, .link {
   flex: 1;

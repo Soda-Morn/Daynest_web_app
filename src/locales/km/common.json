@@ -97,5 +97,11 @@
   "count": {
     "tasks": "កិច្ចការ {count}",
     "of": "{done} ក្នុងចំណោម {total}"
+  },
+  "pagination": {
+    "label": "ការបែងចែកទំព័រ",
+    "previous": "ទំព័រមុន",
+    "next": "ទំព័របន្ទាប់",
+    "status": "ទំព័រ {page} នៃ {total}"
   }
 }

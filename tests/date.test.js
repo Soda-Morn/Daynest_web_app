@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   addDays,
   addMonths,
+  dateWithRelative,
   diffDays,
   eachDay,
   endOfMonth,
@@ -62,5 +63,11 @@ describe('date utils', () => {
     expect(relativeDayLabel('2026-11-17', '2026-11-17')).toBe('Today')
     expect(relativeDayLabel('2026-11-18', '2026-11-17')).toBe('Tomorrow')
     expect(relativeDayLabel('2026-11-16', '2026-11-17')).toBe('Yesterday')
+  })
+  it('shows a far-off date only once', () => {
+    expect(dateWithRelative('2026-12-16', '2026-12-15')).toBe('Dec 16 · Tomorrow')
+    expect(dateWithRelative('2026-12-30', '2026-12-15')).toBe('Dec 30')
+    expect(dateWithRelative('2027-01-14', '2026-12-15')).toBe('Jan 14, 2027')
+    expect(dateWithRelative('2026-12-15', '2026-12-15', ', ')).toBe('Dec 15, Today')
   })
 })

@@ -97,5 +97,11 @@
   "count": {
     "tasks": { "one": "{count} task", "other": "{count} tasks" },
     "of": "{done} of {total}"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "status": "Page {page} of {total}"
   }
 }

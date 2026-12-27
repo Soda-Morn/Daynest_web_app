@@ -202,6 +202,18 @@ export function relativeDayLabel(key, today) {
   return formatDate(key, sameYear ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
+/**
+ * "Jan 14 · Tomorrow" when the day has a word (yesterday … next 6 days),
+ * otherwise just the date ("Jan 14", or "Jan 14, 2027" in another year), so
+ * far-off dates are not shown twice.
+ */
+export function dateWithRelative(key, today, sep = ' · ') {
+  const diff = diffDays(today, key)
+  const rel = relativeDayLabel(key, today)
+  if (diff >= -1 && diff < 7) return `${formatDate(key, { month: 'short', day: 'numeric' })}${sep}${rel}`
+  return rel
+}
+
 export function weekdayNames(weekStartsOn, style = 'short') {
   // 2023-01-01 was a Sunday.
   const base = '2023-01-01'

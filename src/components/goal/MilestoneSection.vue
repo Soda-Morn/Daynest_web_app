@@ -10,7 +10,7 @@ import { useTaskStore } from '@/stores/tasks'
 import { useUiStore } from '@/stores/ui'
 import { useGoalActions } from '@/composables/useGoalActions'
 import { useReorder } from '@/composables/useReorder'
-import { formatDate, relativeDayLabel } from '@/utils/date'
+import { dateWithRelative } from '@/utils/date'
 import { t } from '@/i18n'
 
 /**
@@ -43,10 +43,7 @@ const percent = computed(() => (props.milestone ? p.value.percent : p.value.tota
 const late = computed(() => !!props.milestone?.dueDate && props.milestone.dueDate < ui.today && !p.value.complete)
 const due = computed(() => {
   const d = props.milestone?.dueDate
-  if (!d) return ''
-  const rel = relativeDayLabel(d, ui.today)
-  const abs = formatDate(d, { month: 'short', day: 'numeric' })
-  return rel === abs ? abs : `${abs} · ${rel}`
+  return d ? dateWithRelative(d, ui.today) : ''
 })
 
 const addDefaults = computed(() => ({ goalId: props.goal.id, milestoneId: props.milestone?.id ?? null }))

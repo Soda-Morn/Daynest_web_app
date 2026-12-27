@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { useMediaQuery } from '@/composables/useMediaQuery'
 import { CalendarDays, CalendarRange, CircleCheckBig, Download, ListTodo, PanelLeftClose, PanelLeftOpen, Sprout, Sun, Target } from 'lucide-vue-next'
 import CollectionsPanel from './CollectionsPanel.vue'
+import SidebarSection from './SidebarSection.vue'
 import DaynestLogo from '@/components/brand/DaynestLogo.vue'
 import SyncStatus from './SyncStatus.vue'
 import { canInstall, promptInstall } from '@/pwa/pwa'
@@ -119,9 +120,8 @@ const nav = computed(() => [
     <div v-if="!collapsed" class="scroll">
       <CollectionsPanel />
 
-      <section v-if="upcoming.length" class="up" aria-labelledby="sec-up">
-        <h2 id="sec-up" class="section-title up-title">{{ t('nav.upcoming') }}</h2>
-        <ul>
+      <SidebarSection v-if="upcoming.length" id="up" :title="t('nav.upcoming')">
+        <ul class="up">
           <li v-for="i in upcoming" :key="i.key" class="up-row">
             <TaskCheck size="sm" :checked="i.status === 'completed'" :priority="i.priority" :label="t('nav.completeTask', { title: i.title })" @toggle="actions.toggleComplete(i)" />
             <button type="button" class="up-btn" @click="ui.openTask(i)">
@@ -130,7 +130,7 @@ const nav = computed(() => [
             </button>
           </li>
         </ul>
-      </section>
+      </SidebarSection>
     </div>
     <div v-else class="flex-spacer" />
 
@@ -199,7 +199,6 @@ const nav = computed(() => [
 .router-link-active .badge { color: var(--primary-text); }
 .scroll { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: var(--space-5); padding-top: var(--space-3); margin: 0 calc(var(--space-3) * -1); padding-left: var(--space-3); padding-right: var(--space-3); }
 .up { display: grid; gap: 2px; }
-.up-title { padding: 0 12px 4px; }
 .up-row { display: flex; align-items: center; gap: 10px; padding: 0 0 0 14px; border-radius: var(--radius-sm); }
 .up-row:hover { background: var(--surface-hover); }
 .up-btn { flex: 1; min-width: 0; display: grid; padding: 5px 8px 5px 0; border: 0; background: none; text-align: left; }
