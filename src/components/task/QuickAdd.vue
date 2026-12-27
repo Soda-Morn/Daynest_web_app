@@ -1,9 +1,10 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { AlignLeft, CalendarDays, Clock, Flag, FolderOpen, Repeat, Sparkles, X } from 'lucide-vue-next'
+import { AlignLeft, CalendarDays, CalendarRange, CircleCheck, Clock, Flag, FolderOpen, Repeat, Sparkles, X } from 'lucide-vue-next'
 import Modal from '@/components/ui/Modal.vue'
 import Dropdown from '@/components/ui/Dropdown.vue'
 import DateMenu from './DateMenu.vue'
+import PlanForm from '@/components/goal/PlanForm.vue'
 import { PRIORITIES } from '@/constants'
 import { useUiStore } from '@/stores/ui'
 import { useCollectionsStore } from '@/stores/collections'
@@ -16,9 +17,11 @@ import { locale, t as tr } from '@/i18n'
 import { priorityLabel } from '@/i18n/labels'
 
 /**
- * Quick Add: type naturally ("Gym every weekday at 7am #fitness"), or use
- * the chips. Enter saves. Opens as a dialog on desktop and a bottom sheet on
- * mobile.
+ * Quick Add, two modes:
+ *  - Task: type naturally ("Gym every weekday at 7am #fitness"), or use the
+ *    chips. Enter saves.
+ *  - Plan: something learned or built over days or weeks (see PlanForm).
+ * Opens as a dialog on desktop and a bottom sheet on mobile.
  */
 const ui = useUiStore()
 const collections = useCollectionsStore()
@@ -31,6 +34,7 @@ const descEl = ref(null)
 const overrides = ref({})
 const defaults = computed(() => ui.quickAddDefaults)
 const keepOpen = ref(false)
+const mode = ref('task')
 const { parsed, draft } = useQuickParse(text, defaults, overrides)
 
 watch(
@@ -42,6 +46,7 @@ watch(
 )
 
 function reset() {
+  mode.value = 'task'
   text.value = ''
   description.value = ''
   overrides.value = {}
@@ -105,7 +110,16 @@ const enterParts = computed(() => tr('tasks.quickAdd.enterToSave').split('{key}'
 
 <template>
   <Modal :open="ui.quickAddOpen" :title="tr('tasks.quickAdd.title')" size="md" top hide-header @close="ui.closeQuickAdd()">
-    <form class="qa" autocomplete="off" @submit.prevent="save">
+    <div class="qa-head">
+      <div class="modes" role="tablist" :aria-label="tr('goals.plan.modeLabel')">
+        <button type="button" role="tab" class="mode" :aria-selected="mode === 'task'" @click="mode = 'task'"><CircleCheck />{{ tr('goals.plan.modeTask') }}</button>
+        <button type="button" role="tab" class="mode" :aria-selected="mode === 'plan'" @click="mode = 'plan'"><CalendarRange />{{ tr('goals.plan.modePlan') }}</button>
+      </div>
+      <button type="button" class="icon-btn sm" :aria-label="tr('common.actions.close')" @click="ui.closeQuickAdd()"><X /></button>
+    </div>
+
+    <PlanForm v-if="mode === 'plan'" @done="ui.closeQuickAdd()" />
+    <form v-else class="qa" autocomplete="off" @submit.prevent="save">
       <div class="input-wrap">
         <Sparkles class="lead" aria-hidden="true" />
         <input
@@ -123,7 +137,6 @@ const enterParts = computed(() => tr('tasks.quickAdd.enterToSave').split('{key}'
           data-form-type="other"
           data-autofocus
         />
-        <button type="button" class="icon-btn sm" :aria-label="tr('common.actions.close')" @click="ui.closeQuickAdd()"><X /></button>
       </div>
 
       <p v-if="understood" class="understood" aria-live="polite">
@@ -253,7 +266,15 @@ const enterParts = computed(() => tr('tasks.quickAdd.enterToSave').split('{key}'
 </template>
 
 <style scoped>
-.qa { display: grid; gap: var(--space-3); padding-top: var(--space-3); }
+.qa-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.modes { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius); background: var(--surface-sunken); }
+.mode {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 0; border-radius: calc(var(--radius) - 2px);
+  background: none; color: var(--text-2); font-size: var(--text-sm); font-weight: var(--weight-semibold);
+}
+.mode svg { width: 15px; height: 15px; }
+.mode[aria-selected='true'] { background: var(--surface); color: var(--primary-text); box-shadow: var(--shadow-xs); }
+.qa { display: grid; gap: var(--space-3); padding-top: var(--space-1); }
 .input-wrap { display: flex; align-items: center; gap: var(--space-2); }
 .lead { width: 20px; height: 20px; color: var(--primary); flex-shrink: 0; }
 .qa-input {

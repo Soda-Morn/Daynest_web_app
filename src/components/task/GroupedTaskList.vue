@@ -15,6 +15,8 @@ const props = defineProps({
   showDate: { type: Boolean, default: true },
   showList: { type: Boolean, default: true },
   showGoal: { type: Boolean, default: true },
+  /** Change it (e.g. when filters change) to go back to page 1. */
+  resetKey: { type: [String, Number], default: '' },
 })
 
 const isMobile = useIsMobile()
@@ -39,9 +41,9 @@ const rows = computed(() => {
   return out
 })
 
-// Back to page 1 for a new list, filter, search or page size; stay in range when tasks disappear.
+// Back to page 1 for a new list, filter, search, page size or reset key; stay in range when tasks disappear.
 const route = useRoute()
-watch([() => route.fullPath, pageSize], () => (page.value = 1))
+watch([() => route.fullPath, pageSize, () => props.resetKey], () => (page.value = 1))
 watch(pageCount, (n) => {
   if (page.value > n) page.value = n
 })

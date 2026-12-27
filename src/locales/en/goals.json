@@ -52,11 +52,20 @@
     "overdue": "Overdue",
     "progress": "Progress",
     "newGoal": "New goal",
+    "greeting": "Little steps, big goals",
+    "inProgressCount": { "one": "{count} goal in progress", "other": "{count} goals in progress" },
+    "reachedCount": { "one": "{count} reached", "other": "{count} reached" },
+    "overdueCount": { "one": "{count} goal is past its target date", "other": "{count} goals are past their target date" },
+    "filters": {
+      "progress": "In progress",
+      "reached": "Reached"
+    },
     "showGoals": "Show goals",
     "all": "All",
     "noneHereTitle": "No goals here",
     "noneHereText": {
       "all": "You have no goals right now.",
+      "progress": "Nothing in progress. Start a new goal!",
       "active": "You have no active goals right now.",
       "completed": "You have no completed goals right now.",
       "paused": "You have no paused goals right now.",
@@ -77,7 +86,10 @@
     "target": "Target {date}",
     "started": "Started {date}",
     "range": "{start} → {end}",
-    "overdue": "Overdue"
+    "overdue": "Overdue",
+    "next": "Next",
+    "allDone": "All steps done!",
+    "noSteps": "No steps yet — open it to plan"
   },
   "dialog": {
     "newTitle": "New goal",
@@ -161,6 +173,10 @@
     "addMilestone": "Add a milestone",
     "firstTaskPlaceholder": "Add a first task — try “Read the docs tomorrow”",
     "nextUp": "Next up",
+    "steps": "Steps",
+    "schedule": "Schedule",
+    "groupIntoMilestones": "Group tasks into milestones",
+    "celebrate": "You did it! Every task is done.",
     "allTasksDone": "Every task is done. 🎉 Add more, or mark the goal completed.",
     "noTasks": "No tasks yet.",
     "currentMilestone": "Current milestone",
@@ -205,6 +221,34 @@
       "other": "{n} days left"
     },
     "noTargetDate": "No target date yet"
+  },
+  "plan": {
+    "modeLabel": "What do you want to add?",
+    "modeTask": "Task",
+    "modePlan": "Plan",
+    "whatLabel": "What do you want to learn or do?",
+    "whatPlaceholder": "e.g. Learn Python",
+    "topicsLabel": "What will you cover?",
+    "topicsPlaceholder": "Add a topic and press Enter — e.g. Variables",
+    "topicsHint": "Each topic gets its own study day, in this order. Skip this to just repeat on your days.",
+    "removeTopic": "Remove {name}",
+    "whenLabel": "When will you do it?",
+    "days": "Days",
+    "duration": "For how long",
+    "durations": {
+      "w1": "1 week",
+      "w2": "2 weeks",
+      "m1": "1 month",
+      "m3": "3 months"
+    },
+    "starting": "Starting",
+    "preview": { "one": "{count} session · {start} → {end}", "other": "{count} sessions · {start} → {end}" },
+    "practiceTitle": "Practice: {title}",
+    "fillPractice": "Practice on the days left after the last topic",
+    "overflow": "Your topics need more days, so the plan runs until {date}.",
+    "noDays": "Pick at least one day.",
+    "create": "Create plan",
+    "created": { "one": "Plan created with {count} session", "other": "Plan created with {count} sessions" }
   },
   "toast": {
     "completed": "Goal completed — well done!",

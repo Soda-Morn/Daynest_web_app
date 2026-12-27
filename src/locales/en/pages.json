@@ -25,6 +25,42 @@
     "thisMonth": "This month",
     "dayStreak": "Day streak",
     "allTime": "All time",
+    "subtitle": "Look back at what you’ve accomplished.",
+    "thisYear": "This year",
+    "custom": "Custom",
+    "periodLabel": "Time period",
+    "from": "From",
+    "to": "To",
+    "stats": {
+      "total": "Total completed",
+      "rate": "Completion rate",
+      "rateHint": "of tasks planned in this period"
+    },
+    "activity": {
+      "title": "Activity",
+      "total": { "one": "{count} done", "other": "{count} done" },
+      "chartLabel": "Completed tasks over time: {summary}",
+      "bar": "{label}: {count}",
+      "empty": "Nothing completed in this period yet."
+    },
+    "highlights": {
+      "title": "Highlights",
+      "tasks": { "one": "{count} task completed", "other": "{count} tasks completed" },
+      "goals": { "one": "Moved {count} goal forward", "other": "Moved {count} goals forward" },
+      "bestDay": "Most productive day: {date} ({count})",
+      "streak": { "one": "Longest streak: {count} day in a row", "other": "Longest streak: {count} days in a row" },
+      "reached": { "one": "{count} goal reached 🎉", "other": "{count} goals reached 🎉" }
+    },
+    "history": {
+      "title": "History",
+      "search": "Search completed tasks",
+      "sortLabel": "Sort",
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "noMatchesTitle": "No matching tasks",
+      "noMatchesText": "Try another period, word or filter.",
+      "clear": "Clear search and filters"
+    },
     "empty": {
       "title": "Nothing completed yet",
       "text": "Finished tasks collect here so you can look back on your progress."

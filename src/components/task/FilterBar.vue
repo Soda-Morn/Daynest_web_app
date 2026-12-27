@@ -42,7 +42,7 @@ function toggle(key, value) {
 
 <template>
   <div class="filters">
-    <div class="quick" role="toolbar" :aria-label="t('tasks.filters.quickFilters')">
+    <div v-if="quick.length" class="quick" role="toolbar" :aria-label="t('tasks.filters.quickFilters')">
       <button
         v-for="q in quick"
         :key="q"

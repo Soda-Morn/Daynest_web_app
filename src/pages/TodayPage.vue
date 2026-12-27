@@ -201,7 +201,7 @@ const maxBar = computed(() => Math.max(1, ...stats.week.value.counts))
         </div>
         <div v-if="milestoneDeadlines.length" class="ms-due">
           <p class="ms-due-title">{{ t('today.goals.milestoneDeadlines') }}</p>
-          <RouterLink v-for="d in milestoneDeadlines" :key="d.m.id" :to="`/goals/${d.g.id}?tab=milestones`" class="ms-due-row">
+          <RouterLink v-for="d in milestoneDeadlines" :key="d.m.id" :to="`/goals/${d.g.id}`" class="ms-due-row">
             <span class="dot" :style="{ '--c': d.g.color || 'var(--primary)' }" />
             <span class="mdr-title">{{ d.m.title }} <span class="mdr-goal">· {{ d.g.title }}</span></span>
             <span class="mdr-date" :class="{ late: d.m.dueDate < ui.today }">{{ relativeDayLabel(d.m.dueDate, ui.today) }}</span>

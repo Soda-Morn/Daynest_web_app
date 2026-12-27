@@ -1,4 +1,5 @@
 import { isValidKey } from './date'
+import { compareByDate, compareByOrder, isDone } from './task'
 import { ValidationError } from './validation'
 import { t } from '@/i18n'
 
@@ -151,9 +152,21 @@ export function isGoalOverdue(goal, progress, today) {
   return (goal.status === 'active' || goal.status === 'paused') && !!goal.targetDate && goal.targetDate < today && (progress?.percent ?? 0) < 100
 }
 
-/** Matches a goal against a dashboard filter ("all" hides archived goals). */
+/**
+ * Matches a goal against a dashboard filter: "progress" is active + paused,
+ * "reached" is completed, "all" is everything but archived.
+ */
 export function goalMatches(goal, filter) {
+  if (filter === 'progress') return goal.status === 'active' || goal.status === 'paused'
+  if (filter === 'reached') return goal.status === 'completed'
   return filter === 'all' ? goal.status !== 'archived' : goal.status === filter
+}
+
+/** The task to do next: the earliest dated open task, else the first open one by order. */
+export function pickNextTask(items) {
+  const open = items.filter((i) => !isDone(i.status))
+  const dated = open.filter((i) => i.startDate).sort(compareByDate)
+  return dated[0] ?? open.sort(compareByOrder)[0] ?? null
 }
 
 /** Milestones of a goal in display order. */
